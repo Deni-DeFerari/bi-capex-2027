@@ -260,13 +260,6 @@
                   "Value": "21L"
                 }
               }
-            },
-            "preferredCategoryWidth": {
-              "expr": {
-                "Literal": {
-                  "Value": "46D"
-                }
-              }
             }
           }
         }

@@ -59,7 +59,8 @@ pr = d['visual']['query']['queryState']['Values']['projections'][0]
 pr.update(field={"Column": {"Expression": {"SourceRef": {"Entity": "Dim_Unidad"}}, "Property": "Unidad"}},
           queryRef="Dim_Unidad.Unidad", nativeQueryRef="Unidad")
 d['visual']['objects']['general'][0]['properties']['selfFilterEnabled'] = lit("true")
-d['syncGroup'] = {"groupName": "Dim_Unidad_Unidad_Resumen", "fieldChanges": True, "filterChanges": True}
+d['visual'].pop('syncGroup', None)   # syncGroup va dentro de 'visual', no en la raíz
+d['visual']['syncGroup'] = {"groupName": "Dim_Unidad_Unidad_Resumen", "fieldChanges": True, "filterChanges": True}
 wr(V(RES, d['name']), d)
 p = V(RES, 'b6aa9b8d' + [x for x in os.listdir(os.path.join(P, RES, 'visuals')) if x.startswith('b6aa9b8d')][0][8:]); d = rd(p)
 d['position']['x'] = 1580; wr(p, d)

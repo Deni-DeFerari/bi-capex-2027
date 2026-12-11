@@ -70,15 +70,10 @@
       ]
     },
     "syncGroup": {
-      "groupName": "Dim_Sede_Sede",
+      "groupName": "Dim_Unidad_Unidad_Resumen",
       "fieldChanges": true,
       "filterChanges": true
     },
     "drillFilterOtherVisuals": true
-  },
-  "syncGroup": {
-    "groupName": "Dim_Unidad_Unidad_Resumen",
-    "fieldChanges": true,
-    "filterChanges": true
   }
 }

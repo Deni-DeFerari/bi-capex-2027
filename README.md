@@ -96,6 +96,7 @@ Cifras de control 2027 (MM$): IP 26.284 · FD 3.849 · Liceo 525 · **Total 30.6
   - Los colores de las barras llevan una entrada `dataPoint` sin selector (color por defecto) además de la entrada por serie.
   - Los tooltips de página van en `visualContainerObjects.visualTooltip` con `type 'Canvas'`. En una tabla aparecen sobre cualquier celda; no se pueden limitar a una columna.
   - El navegador de páginas muestra las páginas ocultas por defecto: hay que poner `showHiddenPages false`.
+  - En PBIR, `syncGroup` de un segmentador va dentro de `visual`, no en la raíz del visual.json; si no, Power BI no abre el proyecto.
 - **Diseño del modelo:**
   - `Dim_Agrupacion` no debe referenciar `Dim_Sociedad`, para no crear una dependencia circular.
   - Las subagrupaciones se repiten entre sociedades, por eso `Orden_Subagrupacion` es global.
