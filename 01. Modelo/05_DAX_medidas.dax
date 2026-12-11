@@ -1,5 +1,8 @@
--- Copia de lectura. La fuente de verdad es la carpeta 'BI CAPEX 2027.SemanticModel':
--- si se edita algo, se edita allá o en Power BI Desktop.
+-- Copia de lectura generada por exportar_lectura.py desde los TMDL de 'BI CAPEX 2027.SemanticModel'.
+-- Si se edita algo, se edita allá o en Power BI Desktop, y se vuelve a exportar.
+
+
+-- ═══ 1. Montos MM$ ═══
 
 -- Presupuesto final: Post_Resolucion de la Matriz CAPEX 2027, en MM$.
 [Presupuesto 2027] =
@@ -21,12 +24,16 @@ DIVIDE ( SUM ( Base_CAPEX_2026[Ejecucion_Real] ), 1000000 )
 [Plan mensual 2027] =
 DIVIDE ( SUM ( Plan_Mensual_2027[Monto] ), 1000000 )
 
+-- Presupuesto 2027 para las barras: la etiqueta muestra el monto y el % del total de lo que muestra el gráfico.
+-- (oculta)
+[Presupuesto 2027 etiqueta] =
+[Presupuesto 2027]
+-- Formato dinámico: "#,0"" · " & SUBSTITUTE ( FORMAT ( [% del total 2027], "0.0 %" ), ".", "," ) & """"
+
+-- ═══ 2. Comparación 2026 - 2027 ═══
+
 [% Ejecución 2026] =
 DIVIDE ( [Ejecución 2026], [Post Resolución 2026] )
-
--- Participación en el Presupuesto 2027 de lo seleccionado en la página.
-[% del total 2027] =
-DIVIDE ( [Presupuesto 2027], CALCULATE ( [Presupuesto 2027], ALLSELECTED () ) )
 
 -- (Presupuesto 2027 - Post Resolución 2026) / Post Resolución 2026.
 [Var. vs Post Res. 2026] =
@@ -44,27 +51,33 @@ IF ( NOT ISBLANK ( [Presupuesto 2027] ) || NOT ISBLANK ( [Post Resolución 2026]
 [Diferencia vs Ejecución 2026] =
 IF ( NOT ISBLANK ( [Presupuesto 2027] ) || NOT ISBLANK ( [Post Resolución 2026] ), [Presupuesto 2027] - [Ejecución 2026] )
 
+-- Participación en el Presupuesto 2027 de lo seleccionado en la página.
+[% del total 2027] =
+DIVIDE ( [Presupuesto 2027], CALCULATE ( [Presupuesto 2027], ALLSELECTED () ) )
+
 -- Cascada: Post Resolución 2026 en la primera barra y, en cada paso, Presupuesto 2027 - Post Resolución 2026.
 [Cascada] =
 VAR T = IF ( HASONEVALUE ( Cascada_Pasos[Tipo] ), VALUES ( Cascada_Pasos[Tipo] ) )
 RETURN
     SWITCH ( T,
-        "Inicio", [Post Resolución 2026],
+        "Inicio", [Ejecución 2026],
         "Paso",
             VAR H = FILTER ( Cascada_Pasos, Cascada_Pasos[Tipo] = "Paso" )
-            VAR V = CALCULATE ( [Presupuesto 2027] - [Post Resolución 2026],
+            VAR V = CALCULATE ( [Presupuesto 2027] - [Ejecución 2026],
                 TREATAS ( SELECTCOLUMNS ( H, "K", Cascada_Pasos[Clave_Detalle] ), Dim_Agrupacion[Clave_Detalle] ) )
             RETURN IF ( V <> 0, V ) )
 
 -- Orden de las barras: primero Post Resolución 2026, luego los pasos de mayor a menor variación.
+-- (oculta)
 [Cascada Orden] =
 IF ( SELECTEDVALUE ( Cascada_Pasos[Tipo] ) = "Inicio", -1E12, - ABS ( [Cascada] ) )
 
 -- Inicio del eje de la cascada, para que las variaciones se vean (como en el BI OPEX).
+-- (oculta)
 [Cascada Eje Mínimo] =
-VAR C0 = [Post Resolución 2026]
+VAR C0 = [Ejecución 2026]
 VAR C1 = [Presupuesto 2027]
-VAR P = ADDCOLUMNS ( VALUES ( Dim_Agrupacion[Agrupacion] ), "D", [Presupuesto 2027] - [Post Resolución 2026] )
+VAR P = ADDCOLUMNS ( VALUES ( Dim_Agrupacion[Agrupacion] ), "D", [Presupuesto 2027] - [Ejecución 2026] )
 VAR Acum =
     ADDCOLUMNS ( P, "Nivel",
         VAR A0 = ABS ( [D] ) VAR N0 = Dim_Agrupacion[Agrupacion]
@@ -73,53 +86,39 @@ VAR Lo = MIN ( MIN ( C0, C1 ), COALESCE ( MINX ( Acum, [Nivel] ), C0 ) )
 VAR Hi = MAX ( MAX ( C0, C1 ), COALESCE ( MAXX ( Acum, [Nivel] ), C0 ) )
 RETURN IF ( NOT HASONEVALUE ( Cascada_Pasos[Paso] ) && Lo > 0, MAX ( 0, Lo - ( Hi - Lo ) * 0.6 ) )
 
-[Título Cascada] =
-"Variación Post Resolución 2026 → Presupuesto 2027 · MM$"
-    & IF ( ISFILTERED ( Dim_Sociedad[Entidad] ) && HASONEVALUE ( Dim_Sociedad[Entidad] ), " · " & VALUES ( Dim_Sociedad[Entidad] ) )
-
--- Presupuesto 2027 para las barras: la etiqueta muestra el monto y el % del total de lo que muestra el gráfico.
-[Presupuesto 2027 etiqueta] =
-[Presupuesto 2027]
-
--- Título de los tooltips: lo que está bajo el mouse (tipo de ítem, ejecutor, sede o escuela / unidad).
-[Tooltip Título] =
-VAR t = IF ( ISFILTERED ( Presupuesto_CAPEX_2027[Tipo_Item] ) && HASONEVALUE ( Presupuesto_CAPEX_2027[Tipo_Item] ), VALUES ( Presupuesto_CAPEX_2027[Tipo_Item] ) )
-VAR e = IF ( ISFILTERED ( Presupuesto_CAPEX_2027[Ejecutor] ) && HASONEVALUE ( Presupuesto_CAPEX_2027[Ejecutor] ), "Ejecutor " & VALUES ( Presupuesto_CAPEX_2027[Ejecutor] ) )
-VAR s = IF ( ISFILTERED ( Dim_Sede[Sede] ) && HASONEVALUE ( Dim_Sede[Sede] ), "Sede " & VALUES ( Dim_Sede[Sede] ) )
-VAR u = IF ( ISFILTERED ( Dim_Unidad[Unidad] ) && HASONEVALUE ( Dim_Unidad[Unidad] ), VALUES ( Dim_Unidad[Unidad] ) )
-VAR c = SWITCH ( TRUE (),
-    ISFILTERED ( Cascada_Pasos[Detalle] ) && HASONEVALUE ( Cascada_Pasos[Detalle] ), VALUES ( Cascada_Pasos[Detalle] ),
-    ISFILTERED ( Cascada_Pasos[Subagrupacion] ) && HASONEVALUE ( Cascada_Pasos[Subagrupacion] ), VALUES ( Cascada_Pasos[Subagrupacion] ),
-    ISFILTERED ( Cascada_Pasos[Paso] ) && HASONEVALUE ( Cascada_Pasos[Paso] ), VALUES ( Cascada_Pasos[Paso] ) )
-VAR p = FILTER ( { ( 1, t ), ( 2, e ), ( 3, s ), ( 4, u ), ( 5, c ) }, [Value2] <> "" )
-RETURN IF ( ISEMPTY ( p ), "Total (Presupuesto 2027)", CONCATENATEX ( p, [Value2], " · ", [Value1], ASC ) ) & " · MM$"
-
 -- Para el tooltip de tipo de ítem y ejecutor: participación en el Presupuesto 2027 de lo seleccionado en los segmentadores.
+-- (oculta)
 [% del total 2027 (tooltip)] =
 DIVIDE ( [Presupuesto 2027], CALCULATE ( [Presupuesto 2027], REMOVEFILTERS ( Presupuesto_CAPEX_2027[Tipo_Item] ), REMOVEFILTERS ( Presupuesto_CAPEX_2027[Ejecutor] ) ) )
 
 -- Tooltip de la cascada: Post Resolución 2026 del paso bajo el mouse.
+-- (oculta)
 [Cascada Post Res. 2026] =
 VAR K = FILTER ( VALUES ( Cascada_Pasos[Clave_Detalle] ), Cascada_Pasos[Clave_Detalle] <> "" )
-RETURN IF ( SELECTEDVALUE ( Cascada_Pasos[Tipo] ) = "Inicio", [Post Resolución 2026],
-    CALCULATE ( [Post Resolución 2026], TREATAS ( K, Dim_Agrupacion[Clave_Detalle] ) ) )
+RETURN IF ( SELECTEDVALUE ( Cascada_Pasos[Tipo] ) = "Inicio", [Ejecución 2026],
+    CALCULATE ( [Ejecución 2026], TREATAS ( K, Dim_Agrupacion[Clave_Detalle] ) ) )
 
 -- Tooltip de la cascada: Presupuesto 2027 del paso bajo el mouse.
+-- (oculta)
 [Cascada Presupuesto 2027] =
 VAR K = FILTER ( VALUES ( Cascada_Pasos[Clave_Detalle] ), Cascada_Pasos[Clave_Detalle] <> "" )
 RETURN IF ( SELECTEDVALUE ( Cascada_Pasos[Tipo] ) = "Inicio", [Presupuesto 2027],
     CALCULATE ( [Presupuesto 2027], TREATAS ( K, Dim_Agrupacion[Clave_Detalle] ) ) )
 
+-- (oculta)
 [Cascada Variación] =
 [Cascada Presupuesto 2027] - [Cascada Post Res. 2026]
 
+-- (oculta)
 [Cascada Var. %] =
 VAR b = [Cascada Post Res. 2026]
 RETURN IF ( NOT ISBLANK ( b ) && b <> 0, DIVIDE ( [Cascada Variación], b ) )
 
--- Cifra de la lámina del mismo nivel que la fila (agrupación, subagrupación o detalle). En blanco si se filtra por sede o unidad, que las láminas no traen.
-[Cifra Lámina] =
+-- ═══ 3. Láminas ═══
 
+-- Cifra de la lámina del mismo nivel que la fila (agrupación, subagrupación o detalle). En blanco si se filtra por sede o unidad, que las láminas no traen.
+-- (oculta)
+[Cifra Lámina] =
 VAR nivelVisual = SWITCH ( TRUE (),
     ISINSCOPE ( Dim_Agrupacion[Detalle] ), 3,
     ISINSCOPE ( Dim_Agrupacion[Subagrupacion] ), 2,
@@ -140,7 +139,6 @@ RETURN
             CALCULATE ( SUM ( Cifras_Presentacion[Monto_MM] ), Cifras_Presentacion[Nivel] = 3,
                 TREATAS ( VALUES ( Dim_Agrupacion[Clave_Detalle] ), Cifras_Presentacion[Clave_Detalle] ) ) ) )
 
-
 [Ejecución 2025 (lámina)] =
 CALCULATE ( [Cifra Lámina], Cifras_Presentacion[Escenario] = "Ejecución 2025" )
 
@@ -158,6 +156,14 @@ CALCULATE ( [Cifra Lámina], Cifras_Presentacion[Escenario] = "Presupuesto 2027"
 VAR l = [Presupuesto 2027 (lámina)]
 RETURN IF ( NOT ISBLANK ( l ), [Presupuesto 2027] - l )
 
+-- ═══ 4. Cascada ═══
+
+-- Valor del puente por escenario: Ejecución 2026 o Presupuesto 2027 (MM$).
+[Cascada Escenario] =
+SWITCH ( SELECTEDVALUE ( Escenario_Cascada[Escenario] ), "Ejecución 2026", [Ejecución 2026], "Presupuesto 2027", [Presupuesto 2027] )
+
+-- ═══ 4. Textos ═══
+
 [Estado de aprobación] =
 IF ( NOT ISBLANK ( [Presupuesto 2027] ) || NOT ISBLANK ( [Post Resolución 2026] ),
     IF ( HASONEVALUE ( Dim_Agrupacion[Estado] ), VALUES ( Dim_Agrupacion[Estado] ), "Varios" ) )
@@ -168,6 +174,25 @@ RETURN "Ejecución 2026 · SAP al " & IF ( ISBLANK ( f ), MAX ( Fecha_SAP[Fecha_
 
 [Título Resumen] =
 "Presupuesto CAPEX 2027 frente a 2026 · MM$ · " & [Corte SAP]
+
+[Título Cascada] =
+"Variación Post Resolución 2026 → Presupuesto 2027 · MM$"
+    & IF ( ISFILTERED ( Dim_Sociedad[Entidad] ) && HASONEVALUE ( Dim_Sociedad[Entidad] ), " · " & VALUES ( Dim_Sociedad[Entidad] ) )
+
+-- Título de los tooltips: lo que está bajo el mouse (tipo de ítem, ejecutor, sede o escuela / unidad).
+[Tooltip Título] =
+VAR t = IF ( ISFILTERED ( Presupuesto_CAPEX_2027[Tipo_Item] ) && HASONEVALUE ( Presupuesto_CAPEX_2027[Tipo_Item] ), VALUES ( Presupuesto_CAPEX_2027[Tipo_Item] ) )
+VAR e = IF ( ISFILTERED ( Presupuesto_CAPEX_2027[Ejecutor] ) && HASONEVALUE ( Presupuesto_CAPEX_2027[Ejecutor] ), "Ejecutor " & VALUES ( Presupuesto_CAPEX_2027[Ejecutor] ) )
+VAR s = SWITCH ( TRUE (), ISFILTERED ( Dim_Sede[Sede] ) && HASONEVALUE ( Dim_Sede[Sede] ), "Sede " & VALUES ( Dim_Sede[Sede] ), ISFILTERED ( Dim_Sede[Sede_2027] ) && HASONEVALUE ( Dim_Sede[Sede_2027] ), "Sede " & VALUES ( Dim_Sede[Sede_2027] ) )
+VAR u = SWITCH ( TRUE (), ISFILTERED ( Dim_Unidad[Unidad] ) && HASONEVALUE ( Dim_Unidad[Unidad] ), VALUES ( Dim_Unidad[Unidad] ), ISFILTERED ( Dim_Unidad[Unidad_2027] ) && HASONEVALUE ( Dim_Unidad[Unidad_2027] ), VALUES ( Dim_Unidad[Unidad_2027] ) )
+VAR c = SWITCH ( TRUE (),
+    ISFILTERED ( Cascada_Pasos[Detalle] ) && HASONEVALUE ( Cascada_Pasos[Detalle] ), VALUES ( Cascada_Pasos[Detalle] ),
+    ISFILTERED ( Cascada_Pasos[Subagrupacion] ) && HASONEVALUE ( Cascada_Pasos[Subagrupacion] ), VALUES ( Cascada_Pasos[Subagrupacion] ),
+    ISFILTERED ( Cascada_Pasos[Paso] ) && HASONEVALUE ( Cascada_Pasos[Paso] ), VALUES ( Cascada_Pasos[Paso] ) )
+VAR p = FILTER ( { ( 1, t ), ( 2, e ), ( 3, s ), ( 4, u ), ( 5, c ) }, [Value2] <> "" )
+RETURN IF ( ISEMPTY ( p ), "Total (Presupuesto 2027)", CONCATENATEX ( p, [Value2], " · ", [Value1], ASC ) ) & " · MM$"
+
+-- ═══ 5. Detalle ═══
 
 [Presupuesto 2027 $] =
 SUM ( Presupuesto_CAPEX_2027[Monto] )
@@ -187,6 +212,15 @@ DISTINCTCOUNT ( Presupuesto_CAPEX_2027[Nombre_Solicitud] )
 [Líneas 2026] =
 COUNTROWS ( Base_CAPEX_2026 ) + 0
 
+-- Proyectos con Presupuesto 2027: cada combinación nombre de solicitud + sede es un proyecto.
+[N° de proyectos 2027] =
+COUNTROWS ( SUMMARIZE ( FILTER ( Presupuesto_CAPEX_2027, Presupuesto_CAPEX_2027[Monto] <> 0 ), Presupuesto_CAPEX_2027[Nombre_Solicitud], Presupuesto_CAPEX_2027[Sede] ) ) + 0
+
+[Total del proyecto 2027 $] =
+CALCULATE ( [Presupuesto 2027 $], ALLSELECTED (), VALUES ( Presupuesto_CAPEX_2027[Nombre_Solicitud] ) )
+
+-- ═══ 6. Conciliación ═══
+
 -- Total Presupuesto 2027 presentado en las láminas para las entidades seleccionadas (IP con la lámina SIS-ERP de la imagen del 27-11).
 [Presentado 2027 (láminas)] =
 CALCULATE ( SUM ( Cifras_Presentacion[Monto_MM] ), Cifras_Presentacion[Nivel] = 0, Cifras_Presentacion[Escenario] = "Presupuesto 2027" )
@@ -204,3 +238,62 @@ RETURN FORMAT ( ok, "0" ) & " de " & FORMAT ( t, "0" )
 VAR n = COUNTROWS ( FILTER ( ALL ( Control_Calidad ), Control_Calidad[Tipo] = "Control" && Control_Calidad[Estado] = "Revisar" ) ) + 0
 RETURN IF ( n = 0, "Sin observaciones", FORMAT ( n, "0" ) & IF ( n = 1, " control por revisar", " controles por revisar" ) )
 
+-- ═══ 9. Interactivo ═══
+
+-- 1 si la sede tiene Presupuesto 2027 o Ejecución 2026 en la sociedad elegida, sin mirar Agrupación, Subagrupación, Escuela ni Obra de verano.
+-- (oculta)
+[Sede visible] =
+CALCULATE ( NOT ISBLANK ( [Presupuesto 2027] ) || ( NOT ISBLANK ( [Ejecución 2026] ) && [Ejecución 2026] <> 0 ), REMOVEFILTERS ( Dim_Agrupacion[Agrupacion] ), REMOVEFILTERS ( Dim_Agrupacion[Subagrupacion] ), REMOVEFILTERS ( Dim_Unidad ), REMOVEFILTERS ( Dim_ODV ) )
+
+-- Hoja Sede: Ejecución 2026 en 0 (no en blanco) para las sedes de la sociedad, aunque un filtro las deje sin monto.
+[Ejecución 2026 (sede)] =
+IF ( [Sede visible], [Ejecución 2026] + 0 )
+
+-- Hoja Sede: Presupuesto 2027 en 0 (no en blanco) para las sedes de la sociedad.
+[Presupuesto 2027 (sede)] =
+IF ( [Sede visible], [Presupuesto 2027] + 0 )
+
+-- Hoja Sede: etiqueta «MM$ · %» del gráfico, en 0 para las sedes sin monto.
+-- (oculta)
+[Presupuesto 2027 etiqueta (sede)] =
+IF ( [Sede visible], [Presupuesto 2027] + 0 )
+-- Formato dinámico: "#,0"" · " & SUBSTITUTE ( FORMAT ( [% del total 2027], "0.0 %" ), ".", "," ) & """"
+
+[Dif. 2027 vs Ejec. 2026] =
+IF ( ISBLANK ( [Presupuesto 2027] ) && ISBLANK ( [Ejecución 2026] ), BLANK (), [Presupuesto 2027] - [Ejecución 2026] )
+
+-- Amarillo si sube, gris si baja.
+[Color dif. 2027] =
+IF ( [Dif. 2027 vs Ejec. 2026] >= 0, "#F2B300", "#5B6770" )
+
+-- Titular del resumen.
+[Titular 2027] =
+VAR p = [Presupuesto 2027] VAR e = [Ejecución 2026] VAR v = DIVIDE ( p - e, e ) RETURN SUBSTITUTE ( FORMAT ( p, "#,0" ), ",", "." ) & " MM$ de presupuesto 2027 · " & IF ( ISBLANK ( v ), "sin ejecución 2026 para comparar", IF ( v >= 0, "+", "−" ) & SUBSTITUTE ( FORMAT ( ABS ( v ), "0.0 %" ), ".", "," ) & " frente a la ejecución 2026 (" & SUBSTITUTE ( FORMAT ( e, "#,0" ), ",", "." ) & " MM$)" )
+
+-- Nombre de la sociedad seleccionada.
+[Resumen Entidad] =
+SWITCH ( SELECTEDVALUE ( Dim_Sociedad[Sociedad] ), "IP", "Instituto Profesional DuocUC", "FD", "Fundación DuocUC", "Liceo", "Liceo Politécnico Andes", "Varias sociedades" )
+
+-- Rótulo de lo aprobado (regla de la lámina).
+[Resumen Aprobado] =
+VAR a = COALESCE ( CALCULATE ( [Presupuesto 2027], Presupuesto_CAPEX_2027[Aprobacion_2027] = "Aprobado" ), 0 ) RETURN "Aprobado · MM$ " & SUBSTITUTE ( FORMAT ( a, "#,0" ), ",", "." ) & " (" & SUBSTITUTE ( FORMAT ( DIVIDE ( a, [Presupuesto 2027], 0 ), "0 %" ), ".", "," ) & ")"
+
+-- Rótulo de lo por aprobar (regla de la lámina).
+[Resumen Por aprobar] =
+VAR a = COALESCE ( CALCULATE ( [Presupuesto 2027], Presupuesto_CAPEX_2027[Aprobacion_2027] = "Por aprobar" ), 0 ) RETURN "Por aprobar · MM$ " & SUBSTITUTE ( FORMAT ( a, "#,0" ), ",", "." ) & " (" & SUBSTITUTE ( FORMAT ( DIVIDE ( a, [Presupuesto 2027], 0 ), "0 %" ), ".", "," ) & ")"
+
+-- Fondo de las celdas del resumen, como la lámina.
+[Resumen Fondo] =
+VAR e = SELECTEDVALUE ( Dim_Agrupacion[Estado_Aprobacion] ) RETURN IF ( NOT ISINSCOPE ( Dim_Agrupacion[Agrupacion] ), "#1B1A17", IF ( ISINSCOPE ( Dim_Agrupacion[Subagrupacion] ), IF ( e = "Por aprobar", "#FBEFCB", "#FFFDF8" ), IF ( e = "Por aprobar", "#F7DC8C", "#E6E1D6" ) ) )
+
+-- Color de texto del resumen.
+[Resumen Texto] =
+IF ( NOT ISINSCOPE ( Dim_Agrupacion[Agrupacion] ), "#FFFFFF", "#1B1A17" )
+
+-- Color de texto del Presupuesto 2027 (total en amarillo).
+[Resumen Texto P27] =
+IF ( NOT ISINSCOPE ( Dim_Agrupacion[Agrupacion] ), "#F2B300", "#1B1A17" )
+
+-- Presupuesto 2027 menos Ejecución 2026, en MM$. 1 si la fila tiene Ejecución 2026 o Presupuesto 2027 (para ocultar filas en cero sin cambiar los totales).
+[Fila con datos] =
+IF ( NOT ISBLANK ( [Presupuesto 2027] ) || ( NOT ISBLANK ( [Ejecución 2026] ) && [Ejecución 2026] <> 0 ), 1 )

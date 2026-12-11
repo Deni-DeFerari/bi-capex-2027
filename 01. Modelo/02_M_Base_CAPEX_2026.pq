@@ -1,6 +1,7 @@
-// Copia de lectura. La fuente de verdad es la carpeta 'BI CAPEX 2027.SemanticModel':
-// si se edita algo, se edita allá o en Power BI Desktop.
+// Copia de lectura generada por exportar_lectura.py desde los TMDL de 'BI CAPEX 2027.SemanticModel'.
+// Si se edita algo, se edita allá o en Power BI Desktop, y se vuelve a exportar.
 
+// ── Base_CAPEX_2026 ──
 // ═══════════════════════════════════════════════════════════════════════════════
 //  CONSULTA · Base_CAPEX_2026
 //
@@ -169,7 +170,28 @@ let
                     Peso_OCO           = r[Peso_OCO] * f,
                     Ejecucion_Real     = r[Ejecucion_Real] * f,
                     Ejecucion_Asignada = r[Ejecucion_Asignada] * f])),
-    ConClave = Table.AddColumn(Tabla, "Clave_Detalle", each
+    //═══ 5 · EJECUCIÓN EN PESOS ENTEROS (v2_9, 02-12-2026) ═══════════════════════
+    // Por OCO se trunca cada línea y el residuo se entrega de a 1 peso a las líneas mayores:
+    // cada línea queda en pesos enteros y cada OCO sigue sumando exacto lo que informa SAP.
+    Enteros = (t as table, col as text) as table =>
+        let
+            Idx    = Table.AddIndexColumn(t, "__i", 0, 1, Int64.Type),
+            Grupos = Table.Group(Idx, {"OCO"}, {{"g", (g) =>
+                let
+                    Vals = List.Transform(Table.Column(g, col), each Number.Round(Num(_), 6)),
+                    Tot  = Number.Round(List.Sum(Vals)),
+                    Ord  = Table.Sort(Table.AddColumn(g, "__v", each Number.Round(Num(Record.Field(_, col)), 6)), {{"__v", Order.Descending}, {"__i", Order.Ascending}}),
+                    Bas  = List.Transform(Ord[__v], each Number.RoundDown(_)),
+                    Res  = Tot - List.Sum(Bas),
+                    Val  = List.Transform(List.Positions(Bas), (k) => Bas{k} + (if k < Res then 1 else 0)),
+                    Sin  = Table.RemoveColumns(Ord, {col, "__v"})
+                in
+                    Table.FromColumns(Table.ToColumns(Sin) & {Val}, Table.ColumnNames(Sin) & {col}), type table}}),
+            Unido  = Table.Sort(Table.Combine(Grupos[g]), {{"__i", Order.Ascending}})
+        in
+            Table.RemoveColumns(Unido, {"__i"}),
+    TablaEnt = Enteros(Enteros(Tabla, "Ejecucion_Asignada"), "Ejecucion_Real"),
+    ConClave = Table.AddColumn(TablaEnt, "Clave_Detalle", each
                    Text.Combine({[Sociedad], [Agrupacion], [Subagrupacion], [Detalle]}, "|"), type text),
     Tipos = Table.TransformColumnTypes(ConClave, {
         {"Sociedad", type text}, {"Agrupacion", type text}, {"Subagrupacion", type text}, {"Detalle", type text},

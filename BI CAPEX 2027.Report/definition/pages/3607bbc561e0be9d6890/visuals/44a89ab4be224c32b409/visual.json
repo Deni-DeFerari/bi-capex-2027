@@ -3,7 +3,7 @@
   "name": "44a89ab4be224c32b409",
   "position": {
     "x": 628,
-    "y": 252,
+    "y": 226,
     "z": 4000,
     "height": 38,
     "width": 420,
@@ -91,7 +91,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1B1A17'"
+                      "Value": "'#5C4A00'"
                     }
                   }
                 }
@@ -129,7 +129,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#F2B300'"
+                      "Value": "'#FFF6DB'"
                     }
                   }
                 }

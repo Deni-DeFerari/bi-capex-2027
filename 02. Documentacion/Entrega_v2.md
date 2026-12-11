@@ -210,3 +210,29 @@ Se comparó con el Cuadro de Mando 2026, con SAP al 30-11.
 - Sede: sin filas en cero (medida «Fila con datos»); totales sin cambio.
 - Escuela: nombre a 200 px con ajuste de texto en la tabla; en el gráfico, nombre abreviado (Dim_Unidad[Unidad_Corta]) porque el eje de barras no ajusta texto.
 - Rótulos Aprobado / Por aprobar muestran 0 cuando no hay monto. Script: 04. Formato/generador/patch_v215.py. Respaldo previo: proyecto_dispositivo_02Dec_2205.tgz.
+
+## v2_16 · 11-dic-2026 · Franja de filtros, títulos centrados y tooltips en las tablas
+- Todas las hojas:
+  - la franja de filtros es más baja (y 86–158) y está más arriba;
+  - los segmentadores quedan en y=114 con alto 38;
+  - el contenido sube 26 px y gana ese alto abajo.
+- Títulos: centrados en el área de contenido (centro x=1056). Fondos 01–08 regenerados con gen_fondos_capex.py (v2_16).
+- Resumen:
+  - la sociedad (Resumen Entidad) va centrada bajo el título;
+  - Aprobado y Por aprobar usan colores tenues (#E8EDF2 / #FFF6DB);
+  - filtro nuevo «Escuela / Unidad» (Dim_Unidad[Unidad], con búsqueda) después de Sede;
+  - Obra de verano se corrió a x=1580.
+- Sede y Escuela:
+  - el tooltip de página pasa del gráfico de barras a la tabla;
+  - el gráfico vuelve al tooltip normal;
+  - en Sede se quitó el subtítulo del gráfico.
+- Fichas de tooltip:
+  - medida nueva «N° de proyectos 2027», que cuenta cada combinación nombre de solicitud + sede con monto;
+  - en «Tooltip 2027» reemplaza a Solicitudes;
+  - Tooltip Título reconoce Sede_2027 y Unidad_2027.
+- Respaldo previo: proyecto_dispositivo_11dic_1210.tgz. Script: 04. Formato/generador/patch_v216.py.
+- v2_16b · Hoja Sede: todas las sedes de la sociedad siempre visibles, cada una en su propia fila (fila por Dim_Sede[Sede], sin «Sin presupuesto 2027»).
+  - Si un filtro de Agrupación, Subagrupación, Escuela u Obra de verano las deja sin monto, aparecen en 0.
+  - Medidas nuevas: Sede visible (oculta), Ejecución 2026 (sede), Presupuesto 2027 (sede) y Presupuesto 2027 etiqueta (sede).
+  - El filtro «Fila con datos» de la tabla se reemplazó por «Presupuesto 2027 (sede) no en blanco».
+  - Casa Central sigue fuera, porque no es sede. Script: patch_v216b.py.

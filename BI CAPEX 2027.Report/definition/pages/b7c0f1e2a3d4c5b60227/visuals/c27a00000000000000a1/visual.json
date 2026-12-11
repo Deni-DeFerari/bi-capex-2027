@@ -38,12 +38,12 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "% del total 2027 (tooltip)"
+                  "Property": "N° de proyectos 2027"
                 }
               },
-              "queryRef": "_Medidas.% del total 2027 (tooltip)",
-              "nativeQueryRef": "% del total 2027 (tooltip)",
-              "displayName": "% del total"
+              "queryRef": "_Medidas.N° de proyectos 2027",
+              "nativeQueryRef": "N° de proyectos 2027",
+              "displayName": "N° de proyectos"
             },
             {
               "field": {
@@ -53,12 +53,12 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Solicitudes 2027"
+                  "Property": "% del total 2027 (tooltip)"
                 }
               },
-              "queryRef": "_Medidas.Solicitudes 2027",
-              "nativeQueryRef": "Solicitudes 2027",
-              "displayName": "Solicitudes"
+              "queryRef": "_Medidas.% del total 2027 (tooltip)",
+              "nativeQueryRef": "% del total 2027 (tooltip)",
+              "displayName": "% del total"
             },
             {
               "field": {

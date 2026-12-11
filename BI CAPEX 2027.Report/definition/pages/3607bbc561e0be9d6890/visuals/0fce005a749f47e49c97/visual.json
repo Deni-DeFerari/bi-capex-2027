@@ -2,8 +2,8 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "0fce005a749f47e49c97",
   "position": {
-    "x": 200,
-    "y": 188,
+    "x": 706,
+    "y": 162,
     "z": 3000,
     "height": 56,
     "width": 700,
@@ -68,7 +68,7 @@
             "horizontalAlignment": {
               "expr": {
                 "Literal": {
-                  "Value": "'left'"
+                  "Value": "'center'"
                 }
               }
             },
@@ -76,13 +76,6 @@
               "expr": {
                 "Literal": {
                   "Value": "'middle'"
-                }
-              }
-            },
-            "leftMargin": {
-              "expr": {
-                "Literal": {
-                  "Value": "12D"
                 }
               }
             },
