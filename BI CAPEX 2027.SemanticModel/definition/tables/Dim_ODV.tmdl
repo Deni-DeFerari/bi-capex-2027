@@ -1,0 +1,29 @@
+/// Obra de Verano: dimensión común a 2026 (listas del Cuadro de Mando) y 2027 (prefijo ODV_ en la matriz).
+table Dim_ODV
+	lineageTag: 8b19da4e-bcea-43da-a69f-5abcbc91fcf6
+
+	column ODV
+		dataType: string
+		lineageTag: 0749d096-b1c9-4259-9639-c51c0a2f4ddc
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [ODV]
+		sortByColumn: Orden_ODV
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden_ODV
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 69fd58b3-2f73-42d6-a7c8-bd86256cc153
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden_ODV]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_ODV = calculated
+		mode: import
+		source = DATATABLE ( "ODV", STRING, "Orden_ODV", INTEGER, { { "Obra de verano", 1 }, { "Resto", 2 } } )
+

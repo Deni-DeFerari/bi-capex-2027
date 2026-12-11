@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "7ae6e77ed5e79470e17f",
+  "position": {
+    "x": 542,
+    "y": 196,
+    "z": 4000,
+    "height": 120,
+    "width": 334,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Presentado 2027 (láminas)"
+                }
+              },
+              "queryRef": "_Medidas.Presentado 2027 (láminas)",
+              "nativeQueryRef": "Presentado 2027 (láminas)",
+              "displayName": "Presentado al directorio · MM$"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

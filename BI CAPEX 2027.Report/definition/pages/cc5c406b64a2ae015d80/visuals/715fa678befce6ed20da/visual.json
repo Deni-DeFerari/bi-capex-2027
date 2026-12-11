@@ -1,0 +1,72 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "715fa678befce6ed20da",
+  "position": {
+    "x": 624,
+    "y": 132,
+    "z": 6000,
+    "height": 40,
+    "width": 312,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "slicer",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Agrupacion"
+                    }
+                  },
+                  "Property": "Agrupacion"
+                }
+              },
+              "queryRef": "Dim_Agrupacion.Agrupacion",
+              "nativeQueryRef": "Agrupacion",
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "data": [
+        {
+          "properties": {
+            "mode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Dropdown'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "orientation": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true,
+    "syncGroup": {
+      "groupName": "Dim_Agrupacion_Agrupacion",
+      "fieldChanges": true,
+      "filterChanges": true
+    }
+  }
+}

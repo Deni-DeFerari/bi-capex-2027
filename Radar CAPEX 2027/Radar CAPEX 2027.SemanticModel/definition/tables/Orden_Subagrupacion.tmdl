@@ -1,0 +1,40 @@
+table Orden_Subagrupacion
+	isHidden
+	lineageTag: 6c96db4a-cc41-5a3e-b17c-ec02968b5606
+
+	column Subagrupacion
+		dataType: string
+		lineageTag: a9e7d587-7696-583d-bc5d-5eff3f955fa9
+		summarizeBy: none
+		sourceColumn: Subagrupacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden_Subagrupacion
+		dataType: int64
+		formatString: 0
+		lineageTag: c4c692da-d35b-5e7e-9a16-95cbb545ad90
+		summarizeBy: none
+		sourceColumn: Orden_Subagrupacion
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Orden_Subagrupacion = m
+		mode: import
+		source =
+				// Orden de las subagrupaciones (subcarteras). Es uno solo para todas las entidades,
+				// porque Directo e Infraestructura (normalización) se repiten en IP, FD y Liceo.
+				let
+				    Lista = {"SIS", "ERP", "Renovación tecnológica segmentada", "PC CAPE (A&N 2024 y Diseño 2026)",
+				             "CAPE 2024", "CAPE 2025", "CAPE 2026", "APCA 2026", "CAPE 2027", "APCA 2027",
+				             "Reposición Equipamiento Escuela", "Continuidad", "Directo", "Centralizado",
+				             "Infraestructura (normalización)", "Campus Virtual", "Inversión Corporativo",
+				             "Renovación de switches", "Cartera FD 2026"}
+				in
+				    #table(type table [Subagrupacion = text, Orden_Subagrupacion = Int64.Type],
+				           List.Transform(List.Positions(Lista), (i) => {Lista{i}, i + 1}))
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+

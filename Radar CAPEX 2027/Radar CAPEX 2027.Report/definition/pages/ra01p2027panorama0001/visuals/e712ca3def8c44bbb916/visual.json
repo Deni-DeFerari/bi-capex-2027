@@ -1,0 +1,57 @@
+{
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Radar Titular"
+                }
+              },
+              "queryRef": "_Medidas.Radar Titular",
+              "nativeQueryRef": "Radar Titular",
+              "displayName": "En una línea"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "value": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "26D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "e712ca3def8c44bbb916",
+  "position": {
+    "x": 40,
+    "y": 190,
+    "z": 13000,
+    "height": 100,
+    "width": 1840,
+    "tabOrder": 13000
+  }
+}

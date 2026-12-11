@@ -1,0 +1,208 @@
+/// Presupuesto 2027 de cada lámina frente al BI.
+table Conciliacion_Laminas
+	lineageTag: dcecf042-c1b4-5574-bf41-891ece26274c
+
+	column Sociedad
+		dataType: string
+		lineageTag: be120e5d-5505-5057-8b3d-fc57ee432d40
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Sociedad]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Nivel
+		dataType: int64
+		formatString: 0
+		lineageTag: d16ae432-44c5-5c5b-9c6b-df249310a8b3
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Nivel]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Agrupacion
+		dataType: string
+		lineageTag: f1466749-ea31-5030-88a9-5caf6e037be6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Agrupacion]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Subagrupacion
+		dataType: string
+		lineageTag: 04dc44aa-d6ec-5e57-8d2b-9a25e1f26821
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Subagrupacion]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Detalle
+		dataType: string
+		lineageTag: 3d8d9e10-407c-5a7e-976e-7f6b0c9eba84
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Detalle]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Lamina
+		dataType: string
+		lineageTag: abc84285-21e1-5954-830c-8d73c22057f1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Lamina]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Origen
+		dataType: string
+		lineageTag: fc165fa8-a5e9-5e8c-906d-cf76c4f411e6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Origen]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Monto_Lamina
+		dataType: double
+		formatString: #,0
+		lineageTag: 0cf64e46-174c-597e-b75e-805125d315dc
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Monto_Lamina]
+
+		annotation SummarizationSetBy = Automatic
+
+	column K1
+		dataType: string
+		isHidden
+		lineageTag: 7b269aac-09b1-52b3-a6cb-dd5e1a4af016
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [K1]
+
+		annotation SummarizationSetBy = Automatic
+
+	column K2
+		dataType: string
+		isHidden
+		lineageTag: 7a983bde-9a65-55b1-9463-9b9eb5f8def1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [K2]
+
+		annotation SummarizationSetBy = Automatic
+
+	column K3
+		dataType: string
+		isHidden
+		lineageTag: 3b104e86-1f34-5f09-a0a8-645eb2917d33
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [K3]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Monto_BI
+		dataType: double
+		formatString: #,0
+		lineageTag: 1600bcb0-8414-524b-9e08-760ea9afc949
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Monto_BI]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Diferencia
+		dataType: double
+		formatString: #,0;-#,0;0
+		lineageTag: 06f12159-2258-53ee-9d64-07f0d6d40614
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Diferencia]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden_Fila
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 38296176-9b04-5bbf-aaff-2c75d306341a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden_Fila]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Estado
+		dataType: string
+		lineageTag: cc2f7858-45fa-5bc0-94d3-9512806d403a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Estado]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Explicacion
+		dataType: string
+		lineageTag: f3a21358-4b12-55b5-979c-1d62bf7211cf
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Explicacion]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Conciliacion_Laminas = calculated
+		mode: import
+		source =
+				// Cada cifra "Presupuesto 2027" de las láminas frente a lo que suma el BI en el mismo nivel.
+				VAR c = FILTER ( Cifras_Presentacion, Cifras_Presentacion[Escenario] = "Presupuesto 2027" )
+				VAR cv = DIVIDE ( SUMX ( FILTER ( Presupuesto_CAPEX_2027, Presupuesto_CAPEX_2027[Subagrupacion] = "Campus Virtual" ), Presupuesto_CAPEX_2027[Monto] ), 1000000 ) + 0
+				VAR t1 = ADDCOLUMNS (
+				    SELECTCOLUMNS ( c,
+				        "Sociedad", Cifras_Presentacion[Sociedad], "Nivel", Cifras_Presentacion[Nivel],
+				        "Agrupacion", Cifras_Presentacion[Agrupacion], "Subagrupacion", Cifras_Presentacion[Subagrupacion],
+				        "Detalle", Cifras_Presentacion[Detalle], "Lamina", Cifras_Presentacion[Lamina],
+				        "Origen", Cifras_Presentacion[Origen], "Monto_Lamina", Cifras_Presentacion[Monto_MM],
+				        "K1", Cifras_Presentacion[Clave_Agrupacion], "K2", Cifras_Presentacion[Clave_Subagrupacion],
+				        "K3", Cifras_Presentacion[Clave_Detalle] ),
+				    "Monto_BI",
+				        VAR n = [Nivel] VAR s = [Sociedad] VAR k1 = [K1] VAR k2 = [K2] VAR k3 = [K3]
+				        RETURN DIVIDE ( SUMX ( FILTER ( Presupuesto_CAPEX_2027,
+				            SWITCH ( n,
+				                0, Presupuesto_CAPEX_2027[Sociedad] = s,
+				                1, Presupuesto_CAPEX_2027[Sociedad] & "|" & Presupuesto_CAPEX_2027[Agrupacion] = k1,
+				                2, Presupuesto_CAPEX_2027[Sociedad] & "|" & Presupuesto_CAPEX_2027[Agrupacion] & "|" & Presupuesto_CAPEX_2027[Subagrupacion] = k2,
+				                Presupuesto_CAPEX_2027[Clave_Detalle] = k3 ) ),
+				            Presupuesto_CAPEX_2027[Monto] ), 1000000 ) + 0
+				)
+				VAR t2 = ADDCOLUMNS ( t1,
+				    "Diferencia", [Monto_BI] - [Monto_Lamina],
+				    "Orden_Fila",
+				        VAR s = [Sociedad] VAR a = [Agrupacion] VAR b = [Subagrupacion]
+				        VAR oe = SWITCH ( s, "IP", 1, "FD", 2, 3 )
+				        VAR oa = IF ( [Nivel] = 0, 0, COALESCE ( MINX ( FILTER ( Orden_Agrupacion, Orden_Agrupacion[Sociedad] = s && Orden_Agrupacion[Agrupacion] = a ), Orden_Agrupacion[Orden_Agrupacion] ), 98 ) )
+				        VAR ob = IF ( [Nivel] < 2, 0, COALESCE ( MINX ( FILTER ( Orden_Agrupacion, Orden_Agrupacion[Sociedad] = s && Orden_Agrupacion[Subagrupacion] = b ), Orden_Agrupacion[Orden_Subagrupacion] ), 98 ) )
+				        RETURN oe * 1000000 + oa * 10000 + ob * 100 + [Nivel]
+				)
+				RETURN
+				    ADDCOLUMNS ( t2,
+				        "Estado",
+				            VAR d = [Diferencia]
+				            VAR explicable = ( [Nivel] = 0 && [Sociedad] = "IP" ) || [K1] = "IP|Inversión Sedes"
+				            RETURN IF ( ABS ( d ) <= 1, "Cuadra", IF ( explicable && cv > 0 && ABS ( d - cv ) <= 1, "Explicada", "No cuadra" ) ),
+				        "Explicacion",
+				            VAR d = [Diferencia]
+				            VAR explicable = ( [Nivel] = 0 && [Sociedad] = "IP" ) || [K1] = "IP|Inversión Sedes"
+				            RETURN
+				                IF ( ABS ( d ) <= 1,
+				                    IF ( d <> 0, "Redondeo de la lámina (lámina en MM$ enteros)", "" ),
+				                    IF ( explicable && cv > 0 && ABS ( d - cv ) <= 1,
+				                        "El BI incluye Campus Virtual (MM$ " & FORMAT ( cv, "#,0" ) & "), que está en la matriz y no en las láminas",
+				                        "Revisar: la matriz y la lámina no coinciden" ) )
+				    )
+
+	annotation PBI_Id = dcecf042c1b45574bf41891ece26274c

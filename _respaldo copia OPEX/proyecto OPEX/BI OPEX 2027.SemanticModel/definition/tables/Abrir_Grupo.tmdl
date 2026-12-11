@@ -1,0 +1,27 @@
+/// Grupo de cuenta que se abre en cuentas dentro de la cascada comparativa. Se filtra con la agrupación abierta.
+table Abrir_Grupo
+	lineageTag: dffa38f1-140d-4217-bfad-30ae993344fe
+
+	column Agrupacion
+		dataType: string
+		isHidden
+		lineageTag: eecbc175-d8b4-4331-8826-b2dca23e8a6e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Agrupacion]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Grupo
+		dataType: string
+		lineageTag: 398d6196-61f7-4714-9141-cbae9a3500b6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Grupo]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Abrir_Grupo = calculated
+		mode: import
+		source = DISTINCT ( SELECTCOLUMNS ( Mapa_Cuenta_Directorio, "Agrupacion", Mapa_Cuenta_Directorio[Agrupacion_Directorio], "Grupo", Mapa_Cuenta_Directorio[Grupo_Directorio] ) )
+

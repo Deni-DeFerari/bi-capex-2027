@@ -1,0 +1,53 @@
+table Orden_Agrupacion
+	isHidden
+	lineageTag: 50107155-7673-525b-a802-dfc5fef0c590
+
+	column Sociedad
+		dataType: string
+		lineageTag: 64436b76-eddc-5fc2-95c0-e145f4127087
+		summarizeBy: none
+		sourceColumn: Sociedad
+
+		annotation SummarizationSetBy = Automatic
+
+	column Agrupacion
+		dataType: string
+		lineageTag: 0686a8ec-3dee-5abc-9da5-3ae160bff48b
+		summarizeBy: none
+		sourceColumn: Agrupacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden_Agrupacion
+		dataType: int64
+		formatString: 0
+		lineageTag: f9ad9dd6-dd83-5e16-8b10-af1d0ee30db1
+		summarizeBy: none
+		sourceColumn: Orden_Agrupacion
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Orden_Agrupacion = m
+		mode: import
+		source =
+				// Orden de las agrupaciones (carteras) como en la matriz. Una nueva queda al final (99).
+				#table(
+				    type table [Sociedad = text, Agrupacion = text, Orden_Agrupacion = Int64.Type],
+				    {
+				        {"IP", "SIS-ERP",                         1},
+				        {"IP", "Renovación tecnológica (RT)",     2},
+				        {"IP", "CAPE continuidad",                3},
+				        {"IP", "CAPE y APCA",                     4},
+				        {"IP", "Reposición Equipamiento Escuela", 5},
+				        {"IP", "Inversión Sedes",                 6},
+				        {"IP", "Inversión Corporativo",           7},
+				        {"IP", "Renovación de switches",          8},
+				        {"FD", "Infraestructura",                 1},
+				        {"Liceo", "Liceo Renca",                  1}
+				    }
+				)
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+

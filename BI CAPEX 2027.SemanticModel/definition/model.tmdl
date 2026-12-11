@@ -1,0 +1,46 @@
+model Model
+	culture: es-MX
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-CL
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+queryGroup Parámetros
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup Funciones
+
+	annotation PBI_QueryGroupOrder = 1
+
+queryGroup 'CM 2026'
+
+	annotation PBI_QueryGroupOrder = 2
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["Sitio_SharePoint", "Ruta_Fuentes", "fnArchivoFuentes", "fnTexto", "fnSede", "fnUnidad", "CapexRegular26 FD", "CapexRegular26 IP y FD", "CapexRegular26 IP Especiales", "CapexRegular26 IP +esp y FD", "Ejecución 2026", "CAPE & APCA CONSOLIDADO", "Presupuesto_CAPEX_2027", "Base_CAPEX_2026", "Ejecucion_SAP_2026", "Fecha_SAP", "Cifras_Presentacion", "Dim_Sociedad", "Orden_Agrupacion", "Orden_Subagrupacion", "_Medidas"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Presupuesto_CAPEX_2027
+ref table Base_CAPEX_2026
+ref table Ejecucion_SAP_2026
+ref table Fecha_SAP
+ref table Cifras_Presentacion
+ref table Dim_Sociedad
+ref table Orden_Agrupacion
+ref table Dim_Agrupacion
+ref table Dim_Sede
+ref table Dim_Unidad
+ref table Plan_Mensual_2027
+ref table Conciliacion_Laminas
+ref table Control_Calidad
+ref table _Medidas
+ref table Orden_Subagrupacion
+ref table Cascada_Pasos
+ref table ODV_2027
+ref table Dim_ODV
+ref table Escenario_Cascada
+

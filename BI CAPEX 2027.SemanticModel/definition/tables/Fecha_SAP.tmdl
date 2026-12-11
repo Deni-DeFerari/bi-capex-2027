@@ -1,0 +1,40 @@
+table Fecha_SAP
+	isHidden
+	lineageTag: b6815c39-8d8a-57d2-82bf-4c0e858e67e5
+
+	column Fecha_SAP
+		dataType: dateTime
+		formatString: dd-mm-yyyy
+		lineageTag: 8f4d4c12-29fe-598d-9ceb-12358945225a
+		summarizeBy: none
+		sourceColumn: Fecha_SAP
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Fecha_SAP_Texto
+		dataType: string
+		lineageTag: 21656cd2-73f1-5b5c-b47f-d1152acf2dc2
+		summarizeBy: none
+		sourceColumn: Fecha_SAP_Texto
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fecha_SAP = m
+		mode: import
+		source =
+				// Fecha del reporte SAP 2026 (capex.txt): misma lectura que "fecha SAP" del Cuadro de Mando.
+				let
+				    Origen = Csv.Document(Web.Contents("https://duoccl0.sharepoint.com/sites/SDPSub-direccindeProyectos/Documentos%20compartidos/Otros/Automatizaci%C3%B3n%20BI/Archivo%20base%20ERP%20Capex%202026/capex.txt"), [Delimiter = "	", Columns = 19, Encoding = 1252, QuoteStyle = QuoteStyle.None]),
+				    Fila   = Table.FirstN(Table.Skip(Table.SelectColumns(Origen, {"Column4"}), 5), 1),
+				    Texto  = Text.Trim(Text.From(Fila{0}[Column4] ?? "")),
+				    Fecha  = try Date.FromText(Text.Replace(Texto, ".", "-"), [Format = "dd-MM-yyyy"]) otherwise null,
+				    Tabla  = #table(type table [Fecha_SAP = nullable date, Fecha_SAP_Texto = text], {{Fecha, Texto}})
+				in
+				    Tabla
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+

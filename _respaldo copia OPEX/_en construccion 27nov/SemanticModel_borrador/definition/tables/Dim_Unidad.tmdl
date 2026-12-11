@@ -1,0 +1,32 @@
+/// Escuelas y unidades de 2026 y 2027.
+table Dim_Unidad
+	lineageTag: 4a2dad86-6bbf-5cf9-9ad3-c9e86683e7fb
+
+	column Unidad
+		dataType: string
+		lineageTag: f16b8e3b-e709-5540-b4bd-08afcccae389
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Unidad]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tipo_Unidad
+		dataType: string
+		lineageTag: 6bb03da2-09e1-5c08-ab14-7f78ffab66c1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Tipo_Unidad]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Unidad = calculated
+		mode: import
+		source =
+				VAR u = DISTINCT ( UNION (
+				    SELECTCOLUMNS ( Presupuesto_CAPEX_2027, "Unidad", Presupuesto_CAPEX_2027[Unidad] ),
+				    SELECTCOLUMNS ( Base_CAPEX_2026, "Unidad", Base_CAPEX_2026[Unidad] )
+				) )
+				RETURN ADDCOLUMNS ( u, "Tipo_Unidad", IF ( LEFT ( [Unidad], 10 ) = "Escuela de", "Escuela", "Unidad / dirección" ) )
+
+	annotation PBI_Id = 4a2dad866bbf5cf99ad3c9e86683e7fb

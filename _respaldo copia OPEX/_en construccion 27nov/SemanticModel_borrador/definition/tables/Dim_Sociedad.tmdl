@@ -1,0 +1,47 @@
+/// Entidades del selector.
+table Dim_Sociedad
+	lineageTag: ad2e99f6-a6bc-52dc-bb36-12342f07af96
+
+	column Sociedad
+		dataType: string
+		lineageTag: 19e98116-a804-5627-aaaa-35d9cce8d552
+		summarizeBy: none
+		sourceColumn: Sociedad
+
+		annotation SummarizationSetBy = Automatic
+
+	column Entidad
+		dataType: string
+		lineageTag: afe692ff-80e4-5467-9925-3c4d474d9fb5
+		summarizeBy: none
+		sourceColumn: Entidad
+		sortByColumn: Orden_Entidad
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden_Entidad
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 34fbec75-5722-5039-babd-8754881e0d52
+		summarizeBy: none
+		sourceColumn: Orden_Entidad
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Sociedad = m
+		mode: import
+		source =
+				// Entidades del selector. Sociedad = código de la matriz.
+				#table(
+				    type table [Sociedad = text, Entidad = text, Orden_Entidad = Int64.Type],
+				    {
+				        {"IP",    "Instituto Profesional",   1},
+				        {"FD",    "Fundación Duoc UC",       2},
+				        {"Liceo", "Liceo Politécnico Andes", 3}
+				    }
+				)
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table

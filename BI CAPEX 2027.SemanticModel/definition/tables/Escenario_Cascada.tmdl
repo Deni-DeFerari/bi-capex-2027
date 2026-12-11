@@ -1,0 +1,29 @@
+/// Escenarios del puente del Resumen (barras de total: Ejecución 2026 y Presupuesto 2027).
+table Escenario_Cascada
+	lineageTag: 08fce1d6-7e50-42f4-b954-a63a74548e90
+
+	column Escenario
+		dataType: string
+		lineageTag: b862f8cc-a994-4f29-916b-ddef67a156a7
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Escenario]
+		sortByColumn: Orden_Escenario
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden_Escenario
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6fa6077a-3d9a-4127-8a85-aff6dd6fa0ee
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden_Escenario]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Escenario_Cascada = calculated
+		mode: import
+		source = DATATABLE ( "Escenario", STRING, "Orden_Escenario", INTEGER, { { "Ejecución 2026", 1 }, { "Presupuesto 2027", 2 } } )
+

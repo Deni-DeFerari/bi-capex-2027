@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "767f35648753b371013a",
+  "position": {
+    "x": 1568,
+    "y": 196,
+    "z": 7000,
+    "height": 120,
+    "width": 334,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Estado del Modelo"
+                }
+              },
+              "queryRef": "_Medidas.Estado del Modelo",
+              "nativeQueryRef": "Estado del Modelo",
+              "displayName": "Control de calidad"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

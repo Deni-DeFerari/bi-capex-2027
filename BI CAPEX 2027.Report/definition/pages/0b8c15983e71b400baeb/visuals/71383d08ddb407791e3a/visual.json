@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "71383d08ddb407791e3a",
+  "position": {
+    "x": 884,
+    "y": 196,
+    "z": 5000,
+    "height": 120,
+    "width": 334,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Diferencia BI - láminas"
+                }
+              },
+              "queryRef": "_Medidas.Diferencia BI - láminas",
+              "nativeQueryRef": "Diferencia BI - láminas",
+              "displayName": "Diferencia con lo presentado · MM$"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

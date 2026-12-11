@@ -1,0 +1,238 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "767af8a6f02c52af3490",
+  "displayName": "Detalle de proyectos 2027",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "c60ce517d1bc7187c224",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Agrupacion"
+              }
+            },
+            "Property": "Sociedad"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "3c043b1d8eb5e4f8b846",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Agrupacion"
+              }
+            },
+            "Property": "Agrupacion"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "fe043233d39c59e4e607",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Agrupacion"
+              }
+            },
+            "Property": "Subagrupacion"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "ebcc6acea125e2c3bbd8",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Sede"
+              }
+            },
+            "Property": "Sede"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "d",
+              "Entity": "Dim_Sede",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "d"
+                          }
+                        },
+                        "Property": "Sede"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'Viña del Mar'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "1ae2696b48f5ae9d54d7",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Unidad"
+              }
+            },
+            "Property": "Unidad"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      }
+    ]
+  },
+  "pageBinding": {
+    "name": "325997350bd75da9d8c6",
+    "type": "Drillthrough",
+    "parameters": [
+      {
+        "name": "f0bb5ff4437214dd7fad",
+        "boundFilter": "c60ce517d1bc7187c224",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Agrupacion"
+              }
+            },
+            "Property": "Sociedad"
+          }
+        }
+      },
+      {
+        "name": "01d6732a3120ba3788d7",
+        "boundFilter": "3c043b1d8eb5e4f8b846",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Agrupacion"
+              }
+            },
+            "Property": "Agrupacion"
+          }
+        }
+      },
+      {
+        "name": "94b78fc8b6b9214b9126",
+        "boundFilter": "fe043233d39c59e4e607",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Agrupacion"
+              }
+            },
+            "Property": "Subagrupacion"
+          }
+        }
+      },
+      {
+        "name": "c2cc17e10ad12c54d557",
+        "boundFilter": "ebcc6acea125e2c3bbd8",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Sede"
+              }
+            },
+            "Property": "Sede"
+          }
+        }
+      },
+      {
+        "name": "b313ed1a7169370953d5",
+        "boundFilter": "1ae2696b48f5ae9d54d7",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Unidad"
+              }
+            },
+            "Property": "Unidad"
+          }
+        }
+      }
+    ]
+  },
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "image": {
+            "image": {
+              "name": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'fondo_06.png'"
+                  }
+                }
+              },
+              "url": {
+                "expr": {
+                  "ResourcePackageItem": {
+                    "PackageName": "RegisteredResources",
+                    "PackageType": 1,
+                    "ItemName": "fondo_06.png"
+                  }
+                }
+              },
+              "scaling": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'Fit'"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visibility": "HiddenInViewMode"
+}

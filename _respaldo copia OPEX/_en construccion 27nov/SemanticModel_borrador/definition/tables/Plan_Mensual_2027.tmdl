@@ -1,0 +1,125 @@
+/// Plan mensual 2027 de la matriz.
+table Plan_Mensual_2027
+	lineageTag: 9464fdf0-362a-56bf-a99e-5d2a330948c3
+
+	column Clave_Detalle
+		dataType: string
+		isHidden
+		lineageTag: 666d3f70-7083-5b85-b496-56878256a1d7
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Clave_Detalle]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sede
+		dataType: string
+		isHidden
+		lineageTag: 93b762dd-509b-583a-ac0a-d42e328294f1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Sede]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Unidad
+		dataType: string
+		isHidden
+		lineageTag: ef84fe26-a4ae-5d5c-9669-fb13ab9096c6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Unidad]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tipo_Item
+		dataType: string
+		lineageTag: 7a1205f4-cc39-5244-9e0f-10ee10332259
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Tipo_Item]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ejecutor
+		dataType: string
+		lineageTag: f2857645-ef77-5ed2-ba47-59583613682e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Ejecutor]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden_Mes
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1b8606f9-0e63-5878-97d9-1e355302afac
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden_Mes]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mes
+		dataType: string
+		lineageTag: ebe241f8-a0ce-51e8-83c6-4b72a873307d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mes]
+		sortByColumn: Orden_Mes
+
+		annotation SummarizationSetBy = Automatic
+
+	column Monto
+		dataType: double
+		formatString: #,0
+		lineageTag: e952e3e3-aace-5cbd-b4ee-2db99d981695
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Monto]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Plan_Mensual_2027 = calculated
+		mode: import
+		source =
+				// Plan mensual 2027 de la matriz (columnas 01_Enero a 12_Diciembre), una fila por línea y mes.
+				VAR meses = DATATABLE ( "Orden_Mes", INTEGER, "Mes", STRING, {
+				    { 1, "Enero" },
+				    { 2, "Febrero" },
+				    { 3, "Marzo" },
+				    { 4, "Abril" },
+				    { 5, "Mayo" },
+				    { 6, "Junio" },
+				    { 7, "Julio" },
+				    { 8, "Agosto" },
+				    { 9, "Septiembre" },
+				    { 10, "Octubre" },
+				    { 11, "Noviembre" },
+				    { 12, "Diciembre" }
+				} )
+				VAR lineas = SELECTCOLUMNS ( Presupuesto_CAPEX_2027,
+				    "Clave_Detalle", Presupuesto_CAPEX_2027[Clave_Detalle], "Sede", Presupuesto_CAPEX_2027[Sede],
+				    "Unidad", Presupuesto_CAPEX_2027[Unidad], "Tipo_Item", Presupuesto_CAPEX_2027[Tipo_Item],
+				    "Ejecutor", Presupuesto_CAPEX_2027[Ejecutor],
+				    "M01", Presupuesto_CAPEX_2027[Mes_01],
+				    "M02", Presupuesto_CAPEX_2027[Mes_02],
+				    "M03", Presupuesto_CAPEX_2027[Mes_03],
+				    "M04", Presupuesto_CAPEX_2027[Mes_04],
+				    "M05", Presupuesto_CAPEX_2027[Mes_05],
+				    "M06", Presupuesto_CAPEX_2027[Mes_06],
+				    "M07", Presupuesto_CAPEX_2027[Mes_07],
+				    "M08", Presupuesto_CAPEX_2027[Mes_08],
+				    "M09", Presupuesto_CAPEX_2027[Mes_09],
+				    "M10", Presupuesto_CAPEX_2027[Mes_10],
+				    "M11", Presupuesto_CAPEX_2027[Mes_11],
+				    "M12", Presupuesto_CAPEX_2027[Mes_12] )
+				VAR cruce = ADDCOLUMNS ( GENERATE ( lineas, meses ), "Monto",
+				    SWITCH ( [Orden_Mes], 1, [M01], 2, [M02], 3, [M03], 4, [M04], 5, [M05], 6, [M06], 7, [M07], 8, [M08], 9, [M09], 10, [M10], 11, [M11], 12, [M12] ) )
+				RETURN
+				    SELECTCOLUMNS ( FILTER ( cruce, [Monto] <> 0 ),
+				        "Clave_Detalle", [Clave_Detalle], "Sede", [Sede], "Unidad", [Unidad], "Tipo_Item", [Tipo_Item],
+				        "Ejecutor", [Ejecutor], "Orden_Mes", [Orden_Mes], "Mes", [Mes], "Monto", [Monto] )
+
+	annotation PBI_Id = 9464fdf0362a56bfa99e5d2a330948c3

@@ -1,0 +1,439 @@
+// Copia de lectura. La fuente de verdad es la carpeta 'BI OPEX 2027.SemanticModel':
+// si se edita algo, se edita allá (archivo por archivo) o en Power BI Desktop.
+
+
+//═══ 1. Base ═══════════════════════════════════════════════════════════════
+
+// MM$ con el signo de la presentación: ingresos +, egresos -.
+Monto MM =
+DIVIDE ( SUM ( Presupuesto_OPEX[Monto_Resultado] ), 1000000 )
+// formatString: #,0;-#,0;0  ·  displayFolder: 1. Base
+
+Ingresos MM =
+CALCULATE ( [Monto MM], KEEPFILTERS ( Presupuesto_OPEX[Es_Egreso] = FALSE () ) )
+// formatString: #,0;-#,0;0  ·  displayFolder: 1. Base
+
+Egresos MM =
+CALCULATE ( [Monto MM], KEEPFILTERS ( Presupuesto_OPEX[Es_Egreso] = TRUE () ) )
+// formatString: #,0;-#,0;0  ·  displayFolder: 1. Base
+
+// Egresos del libro BBDD VF, sin provisiones centrales.
+Egresos Libro MM =
+CALCULATE ( [Egresos MM], KEEPFILTERS ( Presupuesto_OPEX[Es_Linea_Libro] = TRUE () ) )
+// formatString: #,0;-#,0;0  ·  displayFolder: 1. Base
+
+Provisiones Centrales MM =
+CALCULATE ( [Monto MM], KEEPFILTERS ( Presupuesto_OPEX[Es_Provision] = TRUE () ) )
+// formatString: #,0;-#,0;0  ·  displayFolder: 1. Base
+
+Resultado Operacional MM =
+[Ingresos MM] + [Egresos MM]
+// formatString: #,0;-#,0;0  ·  displayFolder: 1. Base
+
+Margen Operacional =
+DIVIDE ( [Resultado Operacional MM], [Ingresos MM] )
+// formatString: 0.0 %;-0.0 %;0.0 %  ·  displayFolder: 1. Base
+
+Monto con IPC $ =
+SUM ( Presupuesto_OPEX[Monto_IPC] )
+// formatString: #,0  ·  displayFolder: 1. Base
+
+Monto sin IPC $ =
+SUM ( Presupuesto_OPEX[Monto] )
+// formatString: #,0  ·  displayFolder: 1. Base
+
+
+//═══ 2. Escenarios ═════════════════════════════════════════════════════════
+
+Ejecución 2025 =
+CALCULATE ( [Monto MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Ejecución 2025" )
+// formatString: #,0;-#,0;0  ·  displayFolder: 2. Escenarios
+
+Presupuesto 2026 =
+CALCULATE ( [Monto MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2026" )
+// formatString: #,0;-#,0;0  ·  displayFolder: 2. Escenarios
+
+Estimación Cierre 2026 =
+CALCULATE ( [Monto MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Estimación cierre 2026" )
+// formatString: #,0;-#,0;0  ·  displayFolder: 2. Escenarios
+
+Presupuesto 2027 =
+CALCULATE ( [Monto MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+// formatString: #,0;-#,0;0  ·  displayFolder: 2. Escenarios
+
+// Misma convención que la presentación: (2027 - 2026) / 2026 sobre montos con signo.
+Var. Ppto 2026 =
+VAR B = [Presupuesto 2026]
+RETURN IF ( NOT ISBLANK ( B ) && B <> 0, DIVIDE ( [Presupuesto 2027] - B, B ) )
+// formatString: 0.0 %;-0.0 %;0.0 %  ·  displayFolder: 2. Escenarios
+
+Var. Cierre 2026 =
+VAR B = [Estimación Cierre 2026]
+RETURN IF ( NOT ISBLANK ( B ) && B <> 0, DIVIDE ( [Presupuesto 2027] - B, B ) )
+// formatString: 0.0 %;-0.0 %;0.0 %  ·  displayFolder: 2. Escenarios
+
+Margen Ejecución 2025 =
+CALCULATE ( [Margen Operacional], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Ejecución 2025" )
+// formatString: 0.0 %;-0.0 %;0.0 %  ·  displayFolder: 2. Escenarios
+
+Margen Presupuesto 2026 =
+CALCULATE ( [Margen Operacional], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2026" )
+// formatString: 0.0 %;-0.0 %;0.0 %  ·  displayFolder: 2. Escenarios
+
+Margen Estimación Cierre 2026 =
+CALCULATE ( [Margen Operacional], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Estimación cierre 2026" )
+// formatString: 0.0 %;-0.0 %;0.0 %  ·  displayFolder: 2. Escenarios
+
+Margen Presupuesto 2027 =
+CALCULATE ( [Margen Operacional], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+// formatString: 0.0 %;-0.0 %;0.0 %  ·  displayFolder: 2. Escenarios
+
+// Sin total general: las entidades no se consolidan entre sí.
+Ejecución 2025 por Entidad =
+IF ( ISINSCOPE ( Presupuesto_OPEX[Entidad] ), [Ejecución 2025] )
+// formatString: #,0;-#,0;0  ·  displayFolder: 2. Escenarios
+
+// Sin total general: las entidades no se consolidan entre sí.
+Presupuesto 2026 por Entidad =
+IF ( ISINSCOPE ( Presupuesto_OPEX[Entidad] ), [Presupuesto 2026] )
+// formatString: #,0;-#,0;0  ·  displayFolder: 2. Escenarios
+
+// Sin total general: las entidades no se consolidan entre sí.
+Estimación Cierre 2026 por Entidad =
+IF ( ISINSCOPE ( Presupuesto_OPEX[Entidad] ), [Estimación Cierre 2026] )
+// formatString: #,0;-#,0;0  ·  displayFolder: 2. Escenarios
+
+// Sin total general: las entidades no se consolidan entre sí.
+Presupuesto 2027 por Entidad =
+IF ( ISINSCOPE ( Presupuesto_OPEX[Entidad] ), [Presupuesto 2027] )
+// formatString: #,0;-#,0;0  ·  displayFolder: 2. Escenarios
+
+// Sin total general: las entidades no se consolidan entre sí.
+Var. Ppto 2026 por Entidad =
+IF ( ISINSCOPE ( Presupuesto_OPEX[Entidad] ), [Var. Ppto 2026] )
+// formatString: 0.0 %;-0.0 %;0.0 %  ·  displayFolder: 2. Escenarios
+
+// Sin total general: las entidades no se consolidan entre sí.
+Var. Cierre 2026 por Entidad =
+IF ( ISINSCOPE ( Presupuesto_OPEX[Entidad] ), [Var. Cierre 2026] )
+// formatString: 0.0 %;-0.0 %;0.0 %  ·  displayFolder: 2. Escenarios
+
+Ejecución 2025 Lámina =
+IF (
+    ISFILTERED ( Presupuesto_OPEX[Sede] ),
+    CALCULATE ( [Ejecución 2025], KEEPFILTERS ( Presupuesto_OPEX[Incluido_Lamina_Sede] = TRUE () ) ),
+    [Ejecución 2025]
+)
+// formatString: #,0;-#,0;0  ·  displayFolder: 2. Escenarios
+
+Presupuesto 2026 Lámina =
+IF (
+    ISFILTERED ( Presupuesto_OPEX[Sede] ),
+    CALCULATE ( [Presupuesto 2026], KEEPFILTERS ( Presupuesto_OPEX[Incluido_Lamina_Sede] = TRUE () ) ),
+    [Presupuesto 2026]
+)
+// formatString: #,0;-#,0;0  ·  displayFolder: 2. Escenarios
+
+Estimación Cierre 2026 Lámina =
+IF (
+    ISFILTERED ( Presupuesto_OPEX[Sede] ),
+    CALCULATE ( [Estimación Cierre 2026], KEEPFILTERS ( Presupuesto_OPEX[Incluido_Lamina_Sede] = TRUE () ) ),
+    [Estimación Cierre 2026]
+)
+// formatString: #,0;-#,0;0  ·  displayFolder: 2. Escenarios
+
+Presupuesto 2027 Lámina =
+IF (
+    ISFILTERED ( Presupuesto_OPEX[Sede] ),
+    CALCULATE ( [Presupuesto 2027], KEEPFILTERS ( Presupuesto_OPEX[Incluido_Lamina_Sede] = TRUE () ) ),
+    [Presupuesto 2027]
+)
+// formatString: #,0;-#,0;0  ·  displayFolder: 2. Escenarios
+
+Var. Ppto 2026 Lámina =
+VAR B = [Presupuesto 2026 Lámina]
+RETURN IF ( NOT ISBLANK ( B ) && B <> 0, DIVIDE ( [Presupuesto 2027 Lámina] - B, B ) )
+// formatString: 0.0 %;-0.0 %;0.0 %  ·  displayFolder: 2. Escenarios
+
+Var. Cierre 2026 Lámina =
+VAR B = [Estimación Cierre 2026 Lámina]
+RETURN IF ( NOT ISBLANK ( B ) && B <> 0, DIVIDE ( [Presupuesto 2027 Lámina] - B, B ) )
+// formatString: 0.0 %;-0.0 %;0.0 %  ·  displayFolder: 2. Escenarios
+
+
+//═══ 3. Sedes ══════════════════════════════════════════════════════════════
+
+// Resultado operacional con costos directos, como la primera parte de las láminas de sede.
+Resultado Directo MM =
+CALCULATE ( [Resultado Operacional MM], KEEPFILTERS ( Presupuesto_OPEX[Tipo_Costo] = "Directo" ), KEEPFILTERS ( Presupuesto_OPEX[Incluido_Lamina_Sede] = TRUE () ) )
+// formatString: #,0;-#,0;0  ·  displayFolder: 3. Sedes
+
+Margen Directo =
+DIVIDE ( [Resultado Directo MM], CALCULATE ( [Ingresos MM], KEEPFILTERS ( Presupuesto_OPEX[Incluido_Lamina_Sede] = TRUE () ) ) )
+// formatString: 0.0 %;-0.0 %;0.0 %  ·  displayFolder: 3. Sedes
+
+// Excluye el cargo distribuido de RFID de bibliotecas, como la presentación.
+Costos Distribuidos MM =
+CALCULATE ( [Egresos MM], KEEPFILTERS ( Presupuesto_OPEX[Tipo_Costo] = "Distribuido" ), KEEPFILTERS ( Presupuesto_OPEX[Incluido_Lamina_Sede] = TRUE () ) )
+// formatString: #,0;-#,0;0  ·  displayFolder: 3. Sedes
+
+Resultado Tras Distribuidos MM =
+[Resultado Directo MM] + [Costos Distribuidos MM]
+// formatString: #,0;-#,0;0  ·  displayFolder: 3. Sedes
+
+Resultado Directo 2027 =
+CALCULATE ( [Resultado Directo MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+// formatString: #,0;-#,0;0  ·  displayFolder: 3. Sedes
+
+Margen Directo 2027 =
+CALCULATE ( [Margen Directo], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+// formatString: 0.0 %;-0.0 %;0.0 %  ·  displayFolder: 3. Sedes
+
+Costos Distribuidos 2027 =
+CALCULATE ( [Costos Distribuidos MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+// formatString: #,0;-#,0;0  ·  displayFolder: 3. Sedes
+
+Resultado Tras Distribuidos 2027 =
+CALCULATE ( [Resultado Tras Distribuidos MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+// formatString: #,0;-#,0;0  ·  displayFolder: 3. Sedes
+
+
+//═══ 4. Alcance ════════════════════════════════════════════════════════════
+
+N Líneas =
+CALCULATE ( COUNTROWS ( Presupuesto_OPEX ), KEEPFILTERS ( Presupuesto_OPEX[Es_Linea_Libro] = TRUE () ) )
+// formatString: #,0  ·  displayFolder: 4. Alcance
+
+N Centros de Costo =
+CALCULATE ( DISTINCTCOUNT ( Presupuesto_OPEX[CeCo] ), KEEPFILTERS ( Presupuesto_OPEX[Es_Linea_Libro] = TRUE () ) )
+// formatString: #,0  ·  displayFolder: 4. Alcance
+
+N Áreas Responsables =
+CALCULATE ( DISTINCTCOUNT ( Presupuesto_OPEX[Entrega] ), KEEPFILTERS ( Presupuesto_OPEX[Es_Linea_Libro] = TRUE () ) )
+// formatString: #,0  ·  displayFolder: 4. Alcance
+
+
+//═══ 5. Conciliación ═══════════════════════════════════════════════════════
+
+Es Vista Institucional =
+VAR E = [Egresos MM]
+VAR Todo =
+    CALCULATE (
+        [Egresos MM],
+        REMOVEFILTERS ( Presupuesto_OPEX ),
+        REMOVEFILTERS ( Mapa_Cuenta_Directorio ),
+        REMOVEFILTERS ( Maestro_CeCo ),
+        VALUES ( Dim_Escenario[Escenario] ),
+        Presupuesto_OPEX[Entidad] = "Instituto Profesional"
+    )
+RETURN
+    // Solo el total del Instituto Profesional se compara con la lámina 6.
+    SELECTEDVALUE ( Presupuesto_OPEX[Entidad] ) = "Instituto Profesional"
+        && NOT ISBLANK ( E ) && ABS ( E - Todo ) < 0.000001
+// displayFolder: 5. Conciliación
+
+Egresos Directorio MM =
+CALCULATE (
+    SUM ( Directorio_Agrupacion[Monto_MM] ),
+    KEEPFILTERS ( Directorio_Agrupacion[Linea] = "Total Gastos Operacionales" )
+)
+// formatString: #,0;-#,0;0  ·  displayFolder: 5. Conciliación
+
+// Parte de los egresos aprobados que está en el libro; el resto son las provisiones centrales.
+Cobertura del Libro =
+IF ( [Es Vista Institucional], DIVIDE ( [Egresos Libro MM], [Egresos Directorio MM] ) )
+// formatString: 0.0 %;-0.0 %;0.0 %  ·  displayFolder: 5. Conciliación
+
+Diferencia Egresos vs Directorio MM =
+IF ( [Es Vista Institucional], [Egresos MM] - [Egresos Directorio MM] )
+// formatString: #,0.0;-#,0.0;0.0  ·  displayFolder: 5. Conciliación
+
+Línea BI MM =
+VAR L = SELECTEDVALUE ( Lineas_Resultado[Linea] )
+RETURN
+    SWITCH (
+        L,
+        "Ingresos de Operación", CALCULATE ( [Monto MM], KEEPFILTERS ( Presupuesto_OPEX[Agrupacion] = "1-Ingresos" ) ),
+        "Costo Docente", CALCULATE ( [Monto MM], KEEPFILTERS ( Presupuesto_OPEX[Agrupacion] = "2-Costo Docente" ) ),
+        "Costo Planta", CALCULATE ( [Monto MM], KEEPFILTERS ( Presupuesto_OPEX[Agrupacion] = "3-Costo Planta" ) ),
+        "Gastos Generales", CALCULATE ( [Monto MM], KEEPFILTERS ( Presupuesto_OPEX[Agrupacion] = "4-Gastos Generales" ) ),
+        "Beca Materiales", CALCULATE ( [Provisiones Centrales MM], KEEPFILTERS ( Presupuesto_OPEX[Grupo_Cuenta] = "Beca Materiales" ) ),
+        "Plan Estratégico", CALCULATE ( [Provisiones Centrales MM], KEEPFILTERS ( Presupuesto_OPEX[Grupo_Cuenta] = "Plan Estratégico" ) ),
+        "Total Gastos Operacionales", [Egresos MM],
+        "Resultado Operacional", [Resultado Operacional MM],
+        "Margen Operacional", [Margen Operacional]
+    )
+// displayFolder: 5. Conciliación  ·  formato dinámico: IF ( SELECTEDVALUE ( Lineas_Resultado[Linea] ) = "Margen Operacional", "0.0 %", "#,0;-#,0;0" )
+
+Línea Directorio MM =
+IF (
+    HASONEVALUE ( Lineas_Resultado[Linea] ) && [Es Vista Institucional],
+    CALCULATE (
+        SUM ( Directorio_Agrupacion[Monto_MM] ),
+        TREATAS ( VALUES ( Lineas_Resultado[Linea] ), Directorio_Agrupacion[Linea] )
+    )
+)
+// displayFolder: 5. Conciliación  ·  formato dinámico: IF ( SELECTEDVALUE ( Lineas_Resultado[Linea] ) = "Margen Operacional", "0.0 %", "#,0;-#,0;0" )
+
+Línea Diferencia MM =
+VAR D = [Línea Directorio MM]
+RETURN IF ( NOT ISBLANK ( D ), [Línea BI MM] - D )
+// displayFolder: 5. Conciliación  ·  formato dinámico: IF ( SELECTEDVALUE ( Lineas_Resultado[Linea] ) = "Margen Operacional", "+0.0 %;-0.0 %;0.0 %", "+#,0.0;-#,0.0;0.0" )
+
+
+//═══ 6. Calidad ════════════════════════════════════════════════════════════
+
+N Chequeos OK =
+COUNTROWS ( FILTER ( Control_Calidad_OPEX, Control_Calidad_OPEX[Semaforo] = "OK" ) ) + 0
+// formatString: 0  ·  displayFolder: 6. Calidad
+
+N Avisos =
+COUNTROWS ( FILTER ( Control_Calidad_OPEX, Control_Calidad_OPEX[Semaforo] = "AVISO" ) ) + 0
+// formatString: 0  ·  displayFolder: 6. Calidad
+
+N Revisar =
+COUNTROWS ( FILTER ( Control_Calidad_OPEX, Control_Calidad_OPEX[Semaforo] = "REVISAR" ) ) + 0
+// formatString: 0  ·  displayFolder: 6. Calidad
+
+Estado del Modelo =
+SWITCH (
+    TRUE (),
+    [N Revisar] = 0 && [N Avisos] = 0, "🟢 Consistente",
+    [N Revisar] = 0, "🟡 Con avisos",
+    "🔴 " & [N Revisar] & " por revisar"
+)
+// displayFolder: 6. Calidad
+
+Última Actualización =
+VAR f = MAX ( Control_Calidad_OPEX[Fecha_Refresh] )
+RETURN IF ( ISBLANK ( f ), "Sin datos", FORMAT ( f, "dd-MM-yyyy HH:mm" ) )
+// displayFolder: 6. Calidad
+
+
+//═══ 7. Tarjetas ═══════════════════════════════════════════════════════════
+
+Tarjeta Ingresos 2027 =
+VAR v = CALCULATE ( [Ingresos MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+RETURN IF ( ISBLANK ( v ), "—", SUBSTITUTE ( FORMAT ( v, "#,0", "en-US" ), ",", "." ) )
+// displayFolder: 7. Tarjetas
+
+Tarjeta Egresos 2027 =
+VAR v = CALCULATE ( [Egresos MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+RETURN IF ( ISBLANK ( v ), "—", SUBSTITUTE ( FORMAT ( v, "#,0", "en-US" ), ",", "." ) )
+// displayFolder: 7. Tarjetas
+
+Tarjeta Resultado 2027 =
+VAR v = CALCULATE ( [Resultado Operacional MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+RETURN IF ( ISBLANK ( v ), "—", SUBSTITUTE ( FORMAT ( v, "#,0", "en-US" ), ",", "." ) )
+// displayFolder: 7. Tarjetas
+
+Tarjeta Margen 2027 =
+VAR v = CALCULATE ( [Margen Operacional], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+RETURN IF ( ISBLANK ( v ), "—", SUBSTITUTE ( FORMAT ( v, "0.0 %", "en-US" ), ".", "," ) )
+// displayFolder: 7. Tarjetas
+
+Tarjeta Egresos Directorio 2027 =
+VAR v = CALCULATE ( [Egresos Directorio MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+RETURN IF ( ISBLANK ( v ), "—", SUBSTITUTE ( FORMAT ( v, "#,0", "en-US" ), ",", "." ) )
+// displayFolder: 7. Tarjetas
+
+Tarjeta Diferencia Directorio 2027 =
+VAR v = CALCULATE ( [Diferencia Egresos vs Directorio MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+RETURN IF ( ISBLANK ( v ), "—", SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( FORMAT ( v, "#,0.0", "en-US" ), ",", "|" ), ".", "," ), "|", "." ) )
+// displayFolder: 7. Tarjetas
+
+Tarjeta Cobertura 2027 =
+VAR v = CALCULATE ( [Cobertura del Libro], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+RETURN IF ( ISBLANK ( v ), "—", SUBSTITUTE ( FORMAT ( v, "0.0 %", "en-US" ), ".", "," ) )
+// displayFolder: 7. Tarjetas
+
+Tarjeta Resultado Directo 2027 =
+VAR v = CALCULATE ( [Resultado Directo MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+RETURN IF ( ISBLANK ( v ), "—", SUBSTITUTE ( FORMAT ( v, "#,0", "en-US" ), ",", "." ) )
+// displayFolder: 7. Tarjetas
+
+Tarjeta Margen Directo 2027 =
+VAR v = CALCULATE ( [Margen Directo], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+RETURN IF ( ISBLANK ( v ), "—", SUBSTITUTE ( FORMAT ( v, "0.0 %", "en-US" ), ".", "," ) )
+// displayFolder: 7. Tarjetas
+
+Tarjeta Distribuidos 2027 =
+VAR v = CALCULATE ( [Costos Distribuidos MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+RETURN IF ( ISBLANK ( v ), "—", SUBSTITUTE ( FORMAT ( v, "#,0", "en-US" ), ",", "." ) )
+// displayFolder: 7. Tarjetas
+
+Tarjeta Resultado Tras Distribuidos 2027 =
+VAR v = CALCULATE ( [Resultado Tras Distribuidos MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+RETURN IF ( ISBLANK ( v ), "—", SUBSTITUTE ( FORMAT ( v, "#,0", "en-US" ), ",", "." ) )
+// displayFolder: 7. Tarjetas
+
+Tarjeta Monto Selección =
+VAR v = [Monto MM]
+RETURN IF ( ISBLANK ( v ), "—", SUBSTITUTE ( FORMAT ( v, "#,0", "en-US" ), ",", "." ) )
+// displayFolder: 7. Tarjetas
+
+Tarjeta Líneas =
+VAR v = [N Líneas]
+RETURN IF ( ISBLANK ( v ), "0", SUBSTITUTE ( FORMAT ( v, "#,0", "en-US" ), ",", "." ) )
+// displayFolder: 7. Tarjetas
+
+Tarjeta Centros de Costo =
+VAR v = [N Centros de Costo]
+RETURN IF ( ISBLANK ( v ), "0", SUBSTITUTE ( FORMAT ( v, "#,0", "en-US" ), ",", "." ) )
+// displayFolder: 7. Tarjetas
+
+Tarjeta Áreas Responsables =
+VAR v = [N Áreas Responsables]
+RETURN IF ( ISBLANK ( v ), "0", SUBSTITUTE ( FORMAT ( v, "#,0", "en-US" ), ",", "." ) )
+// displayFolder: 7. Tarjetas
+
+
+//═══ 8. Títulos ════════════════════════════════════════════════════════════
+
+// Lo que está filtrado, para que una captura se entienda sola.
+Texto Selección =
+IF ( ISFILTERED ( Presupuesto_OPEX[Entidad] ) && HASONEVALUE ( Presupuesto_OPEX[Entidad] ), " · " & SELECTEDVALUE ( Presupuesto_OPEX[Entidad] ), "" )
+    & IF ( ISFILTERED ( Presupuesto_OPEX[Vicerrectoria_Direccion] ) && HASONEVALUE ( Presupuesto_OPEX[Vicerrectoria_Direccion] ), " · " & SELECTEDVALUE ( Presupuesto_OPEX[Vicerrectoria_Direccion] ), "" )
+    & IF ( ISFILTERED ( Presupuesto_OPEX[Unidad_Presentacion] ) && HASONEVALUE ( Presupuesto_OPEX[Unidad_Presentacion] ), " · " & SELECTEDVALUE ( Presupuesto_OPEX[Unidad_Presentacion] ), "" )
+    & IF ( ISFILTERED ( Presupuesto_OPEX[Sede] ) && HASONEVALUE ( Presupuesto_OPEX[Sede] ), " · Sede " & SELECTEDVALUE ( Presupuesto_OPEX[Sede] ), "" )
+    & IF ( ISFILTERED ( Presupuesto_OPEX[CeCo_Etiqueta] ) && HASONEVALUE ( Presupuesto_OPEX[CeCo_Etiqueta] ), " · CeCo " & SELECTEDVALUE ( Presupuesto_OPEX[CeCo_Etiqueta] ), "" )
+    & IF ( ISFILTERED ( Presupuesto_OPEX[Segmento_Presentacion] ) && HASONEVALUE ( Presupuesto_OPEX[Segmento_Presentacion] ), " · " & SELECTEDVALUE ( Presupuesto_OPEX[Segmento_Presentacion] ), "" )
+    & IF ( ISFILTERED ( Presupuesto_OPEX[Tipo_Partida] ) && HASONEVALUE ( Presupuesto_OPEX[Tipo_Partida] ), " · " & SELECTEDVALUE ( Presupuesto_OPEX[Tipo_Partida] ), "" )
+    & IF ( ISFILTERED ( Presupuesto_OPEX[Tipo_Costo] ) && HASONEVALUE ( Presupuesto_OPEX[Tipo_Costo] ), " · Costo " & SELECTEDVALUE ( Presupuesto_OPEX[Tipo_Costo] ), "" )
+    & IF ( ISFILTERED ( Mapa_Cuenta_Directorio[Agrupacion_Directorio] ) && HASONEVALUE ( Mapa_Cuenta_Directorio[Agrupacion_Directorio] ), " · " & SELECTEDVALUE ( Mapa_Cuenta_Directorio[Agrupacion_Directorio] ), "" )
+    & IF ( ISFILTERED ( Presupuesto_OPEX[Entrega] ) && HASONEVALUE ( Presupuesto_OPEX[Entrega] ), " · " & SELECTEDVALUE ( Presupuesto_OPEX[Entrega] ), "" )
+// displayFolder: 8. Títulos
+
+Título Consolidado =
+"Resultado operacional por entidad · láminas 5 y 6 · MM$" & [Texto Selección]
+// displayFolder: 8. Títulos
+
+Título Margen por Entidad =
+"Margen operacional por entidad" & [Texto Selección]
+// displayFolder: 8. Títulos
+
+Título Resultado IP =
+"Resultado Instituto Profesional por vicerrectoría, unidad, grupo de cuenta y cuenta · MM$" & [Texto Selección]
+// displayFolder: 8. Títulos
+
+Título Unidades =
+"Margen operacional por vicerrectoría, dirección y escuela · láminas 20 a 40 · MM$" & [Texto Selección]
+// displayFolder: 8. Títulos
+
+Título Sedes =
+"Margen operacional por sede · Presupuesto 2027 · láminas 42 a 60 · MM$" & [Texto Selección]
+// displayFolder: 8. Títulos
+
+Título Lámina Selección =
+"Lámina de la selección · MM$" & [Texto Selección]
+// displayFolder: 8. Títulos
+
+Título Liceo y Fundación =
+"Liceo Politécnico Andes, Fundación Duoc UC y P&S · MM$" & [Texto Selección]
+// displayFolder: 8. Títulos
+
+Título Detalle =
+VAR Esc = IF ( HASONEVALUE ( Dim_Escenario[Escenario] ), VALUES ( Dim_Escenario[Escenario] ), "Todos los escenarios" )
+RETURN "Detalle de partidas presupuestarias · " & Esc & [Texto Selección] & " · " & SUBSTITUTE ( FORMAT ( [N Líneas], "#,0", "en-US" ), ",", "." ) & " líneas del libro"
+// displayFolder: 8. Títulos
+

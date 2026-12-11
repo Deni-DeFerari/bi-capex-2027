@@ -1,0 +1,57 @@
+{
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Radar Concentración"
+                }
+              },
+              "queryRef": "_Medidas.Radar Concentración",
+              "nativeQueryRef": "Radar Concentración",
+              "displayName": "Concentración"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "value": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "18D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "8e023bd3b5764aff90b2",
+  "position": {
+    "x": 1435,
+    "y": 306,
+    "z": 17000,
+    "height": 110,
+    "width": 445,
+    "tabOrder": 17000
+  }
+}

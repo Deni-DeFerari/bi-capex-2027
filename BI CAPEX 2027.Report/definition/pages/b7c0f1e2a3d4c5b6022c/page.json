@@ -1,0 +1,15 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "b7c0f1e2a3d4c5b6022c",
+  "displayName": "Tooltip cascada",
+  "displayOption": "ActualSize",
+  "height": 150,
+  "width": 520,
+  "pageBinding": {
+    "name": "b7c0f1e2a3d4c5b6022cb",
+    "type": "Tooltip",
+    "parameters": []
+  },
+  "visibility": "HiddenInViewMode",
+  "type": "Tooltip"
+}

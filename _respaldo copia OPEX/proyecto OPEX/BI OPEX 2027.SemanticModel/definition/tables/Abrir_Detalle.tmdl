@@ -1,0 +1,31 @@
+/// Unidad que se abre en grupos de cuenta dentro del puente (página de Python). Se filtra con el paso abierto.
+table Abrir_Detalle
+	lineageTag: ef77f089-54bb-428f-a271-537c445250ff
+
+	column Paso
+		dataType: string
+		isHidden
+		lineageTag: 1646a11b-8d3b-4f05-9ddf-1bcacd44bc6f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Paso]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Detalle
+		dataType: string
+		lineageTag: cf22b3b1-6529-4335-bfa5-cfee191491c9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Detalle]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Abrir_Detalle = calculated
+		mode: import
+		source =
+				UNION (
+				    DISTINCT ( SELECTCOLUMNS ( FILTER ( Presupuesto_OPEX, Presupuesto_OPEX[Escenario] IN { "Estimación cierre 2026", "Presupuesto 2027" } ), "Paso", Presupuesto_OPEX[Vicerrectoria_Direccion], "Detalle", Presupuesto_OPEX[Unidad_Presentacion] ) ),
+				    DISTINCT ( SELECTCOLUMNS ( FILTER ( Presupuesto_OPEX, Presupuesto_OPEX[Escenario] IN { "Estimación cierre 2026", "Presupuesto 2027" } ), "Paso", "Otras unidades", "Detalle", Presupuesto_OPEX[Vicerrectoria_Direccion] ) )
+				)
+

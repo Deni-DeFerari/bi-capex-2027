@@ -1,0 +1,372 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "934b6b1e8f187a7f5f65",
+  "displayName": "Detalle de partidas",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "image": {
+            "image": {
+              "name": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'fondo_05.png'"
+                  }
+                }
+              },
+              "url": {
+                "expr": {
+                  "ResourcePackageItem": {
+                    "PackageName": "RegisteredResources",
+                    "PackageType": 1,
+                    "ItemName": "fondo_05.png"
+                  }
+                }
+              },
+              "scaling": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'Fit'"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "edd2f3bbab9912f0d6a9",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Presupuesto_OPEX"
+              }
+            },
+            "Property": "Sociedad"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "0403208c84c859a78c4f",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Presupuesto_OPEX"
+              }
+            },
+            "Property": "Vicerrectoria_Direccion"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "083518e213c572cde5ec",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Presupuesto_OPEX"
+              }
+            },
+            "Property": "Unidad_Presentacion"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "63b268d2438f42c4d5cf",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Presupuesto_OPEX"
+              }
+            },
+            "Property": "Sede"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "4966aed7995b7c83acc3",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Presupuesto_OPEX"
+              }
+            },
+            "Property": "Segmento_Presentacion"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "ebaf829bc6264a2b259c",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Presupuesto_OPEX"
+              }
+            },
+            "Property": "Tipo_Partida"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "6c3b236c0dbea0c38f99",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Presupuesto_OPEX"
+              }
+            },
+            "Property": "Tipo_Costo"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "592d474b966fd32458de",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Presupuesto_OPEX"
+              }
+            },
+            "Property": "CeCo_Etiqueta"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "ba834b8af0c8f674894f",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Mapa_Cuenta_Directorio"
+              }
+            },
+            "Property": "Agrupacion_Directorio"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "dc16bd163444b5357610",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Mapa_Cuenta_Directorio"
+              }
+            },
+            "Property": "Grupo_Directorio"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "265918359acd0b1a4dfc",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Mapa_Cuenta_Directorio"
+              }
+            },
+            "Property": "Grupo_Cuenta"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      }
+    ]
+  },
+  "pageBinding": {
+    "name": "001a249da602f82e2d14",
+    "type": "Drillthrough",
+    "parameters": [
+      {
+        "name": "8b2803d5f8f74a405175",
+        "boundFilter": "edd2f3bbab9912f0d6a9",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Presupuesto_OPEX"
+              }
+            },
+            "Property": "Sociedad"
+          }
+        }
+      },
+      {
+        "name": "627bb1b672066d6f57e5",
+        "boundFilter": "0403208c84c859a78c4f",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Presupuesto_OPEX"
+              }
+            },
+            "Property": "Vicerrectoria_Direccion"
+          }
+        }
+      },
+      {
+        "name": "5402550d0e287ca280c6",
+        "boundFilter": "083518e213c572cde5ec",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Presupuesto_OPEX"
+              }
+            },
+            "Property": "Unidad_Presentacion"
+          }
+        }
+      },
+      {
+        "name": "e5ebcd35d1e8f478f7c6",
+        "boundFilter": "63b268d2438f42c4d5cf",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Presupuesto_OPEX"
+              }
+            },
+            "Property": "Sede"
+          }
+        }
+      },
+      {
+        "name": "b04ddb0c7419021d0d45",
+        "boundFilter": "4966aed7995b7c83acc3",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Presupuesto_OPEX"
+              }
+            },
+            "Property": "Segmento_Presentacion"
+          }
+        }
+      },
+      {
+        "name": "2c07eff56aeb2a635646",
+        "boundFilter": "ebaf829bc6264a2b259c",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Presupuesto_OPEX"
+              }
+            },
+            "Property": "Tipo_Partida"
+          }
+        }
+      },
+      {
+        "name": "8f440fdd6bee35aa0f46",
+        "boundFilter": "6c3b236c0dbea0c38f99",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Presupuesto_OPEX"
+              }
+            },
+            "Property": "Tipo_Costo"
+          }
+        }
+      },
+      {
+        "name": "a3f73529b3308b0acd11",
+        "boundFilter": "592d474b966fd32458de",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Presupuesto_OPEX"
+              }
+            },
+            "Property": "CeCo_Etiqueta"
+          }
+        }
+      },
+      {
+        "name": "5fad5b86c79f1544a264",
+        "boundFilter": "ba834b8af0c8f674894f",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Mapa_Cuenta_Directorio"
+              }
+            },
+            "Property": "Agrupacion_Directorio"
+          }
+        }
+      },
+      {
+        "name": "aed4aafdd571c077afeb",
+        "boundFilter": "dc16bd163444b5357610",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Mapa_Cuenta_Directorio"
+              }
+            },
+            "Property": "Grupo_Directorio"
+          }
+        }
+      },
+      {
+        "name": "b792051bb90361dc1190",
+        "boundFilter": "265918359acd0b1a4dfc",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Mapa_Cuenta_Directorio"
+              }
+            },
+            "Property": "Grupo_Cuenta"
+          }
+        }
+      }
+    ]
+  }
+}

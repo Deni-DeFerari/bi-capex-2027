@@ -1,0 +1,243 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1140.9903559371132,
+            "y": 418.24398194442574
+          },
+          "nodeIndex": "_Medidas",
+          "nodeLineageTag": "33dc7124-98bb-5cf4-a305-24462e8c029f",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 713.25509584037411
+          },
+          "nodeIndex": "Base_CAPEX_2026",
+          "nodeLineageTag": "dae75b86-41b3-5c2d-9745-f91823d0e9d4",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1424.9903559371132,
+            "y": 468.24398194442574
+          },
+          "nodeIndex": "Cascada_Pasos",
+          "nodeLineageTag": "6bfcc029-5e88-5c25-b2e7-0499a86898cb",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 906.990355937113,
+            "y": 530.8037359897321
+          },
+          "nodeIndex": "Cifras_Presentacion",
+          "nodeLineageTag": "e6212507-a00e-5927-a2af-44bcd9ae2901",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1708.9903559371132,
+            "y": 418.24398194442574
+          },
+          "nodeIndex": "Conciliacion_Laminas",
+          "nodeLineageTag": "dcecf042-c1b4-5574-bf41-891ece26274c",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1992.9903559371132,
+            "y": 456.24398194442574
+          },
+          "nodeIndex": "Control_Calidad",
+          "nodeLineageTag": "8b3859e5-ae4d-5606-9b9a-f0b8684511f4",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 619.90625865528841,
+            "y": 303.12448319265263
+          },
+          "nodeIndex": "Dim_Agrupacion",
+          "nodeLineageTag": "688257e1-4f8b-5b16-b565-4ac3212f75d4",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 62.391172923253535,
+            "y": 133.29616074817875
+          },
+          "nodeIndex": "Dim_Sede",
+          "nodeLineageTag": "591bf072-f8cb-52d2-a970-d95123c3defd",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 619.90902402336019,
+            "y": 677.9228177436994
+          },
+          "nodeIndex": "Dim_Sociedad",
+          "nodeLineageTag": "ad2e99f6-a6bc-52dc-bb36-12342f07af96",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 620.02660754216254,
+            "y": 958.48796388885148
+          },
+          "nodeIndex": "Dim_Unidad",
+          "nodeLineageTag": "4a2dad86-6bbf-5cf9-9ad3-c9e86683e7fb",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2276.9903559371132,
+            "y": 480.24398194442574
+          },
+          "nodeIndex": "Ejecucion_SAP_2026",
+          "nodeLineageTag": "903f519a-a78c-5b59-a33d-8e42949e7321",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2560.9903559371132,
+            "y": 504.24398194442574
+          },
+          "nodeIndex": "Fecha_SAP",
+          "nodeLineageTag": "b6815c39-8d8a-57d2-82bf-4c0e858e67e5",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2844.9903559371132,
+            "y": 492.24398194442574
+          },
+          "nodeIndex": "Orden_Agrupacion",
+          "nodeLineageTag": "50107155-7673-525b-a802-dfc5fef0c590",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3128.9903559371132,
+            "y": 504.24398194442574
+          },
+          "nodeIndex": "Orden_Subagrupacion",
+          "nodeLineageTag": "6c96db4a-cc41-5a3e-b17c-ec02968b5606",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 334.83552441389293,
+            "y": 389.153196784226
+          },
+          "nodeIndex": "Plan_Mensual_2027",
+          "nodeLineageTag": "9464fdf0-362a-56bf-a99e-5d2a330948c3",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 683.110168619158,
+            "y": -50
+          },
+          "nodeIndex": "Presupuesto_CAPEX_2027",
+          "nodeLineageTag": "17a5ae9d-7bab-5b52-bedc-33768b881834",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3362.9903559371132,
+            "y": 480.24398194442574
+          },
+          "nodeIndex": "ODV_2027",
+          "nodeLineageTag": "ad9ab609-320a-47a1-8238-9ea6db36dff0",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Todas las tablas",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Todas las tablas",
+  "defaultDiagram": "Todas las tablas"
+}

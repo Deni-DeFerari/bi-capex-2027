@@ -1,0 +1,52 @@
+/// Escuelas y unidades de 2026 y 2027.
+table Dim_Unidad
+	lineageTag: 4a2dad86-6bbf-5cf9-9ad3-c9e86683e7fb
+
+	column Unidad
+		dataType: string
+		lineageTag: f16b8e3b-e709-5540-b4bd-08afcccae389
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Unidad]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tipo_Unidad
+		dataType: string
+		lineageTag: 6bb03da2-09e1-5c08-ab14-7f78ffab66c1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Tipo_Unidad]
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Unidad agrupada: las que no tienen presupuesto 2027 van a «Sin presupuesto 2027» (no cambia los totales).
+	column Unidad_2027 = VAR v = Dim_Unidad[Unidad] RETURN IF ( ISEMPTY ( FILTER ( Presupuesto_CAPEX_2027, Presupuesto_CAPEX_2027[Unidad] = v && Presupuesto_CAPEX_2027[Monto] <> 0 ) ), "Sin presupuesto 2027", v )
+		dataType: string
+		lineageTag: 5385cbec-a4cf-4b41-806d-49760366d9cd
+		summarizeBy: none
+		sortByColumn: Orden_Unidad_2027
+
+	column Orden_Unidad_2027 = VAR v = Dim_Unidad[Unidad] RETURN IF ( ISEMPTY ( FILTER ( Presupuesto_CAPEX_2027, Presupuesto_CAPEX_2027[Unidad] = v && Presupuesto_CAPEX_2027[Monto] <> 0 ) ), 100000, COUNTROWS ( FILTER ( ALL ( Dim_Unidad[Unidad] ), Dim_Unidad[Unidad] < v ) ) )
+		dataType: int64
+		isHidden
+		lineageTag: f39e37f6-b6e1-4b0b-a830-ae76404c61e8
+		summarizeBy: none
+
+	/// Nombre abreviado para ejes de gráficos (los ejes de barras no ajustan texto).
+	column Unidad_Corta = SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Dim_Unidad[Unidad], "Escuela de ", "Esc. " ), "Dirección General de ", "Dir. Gral. " ), "Dirección de ", "Dir. " ), "Vicerrectoría ", "VR " ), "Comunicación y Extensión", "Com. y Ext." )
+		dataType: string
+		lineageTag: c09bb7ed-9b45-4ffa-b00a-7e5aa4a0c0bd
+		summarizeBy: none
+
+	partition Dim_Unidad = calculated
+		mode: import
+		source =
+				VAR u = DISTINCT ( UNION (
+				    SELECTCOLUMNS ( Presupuesto_CAPEX_2027, "Unidad", Presupuesto_CAPEX_2027[Unidad] ),
+				    SELECTCOLUMNS ( Base_CAPEX_2026, "Unidad", Base_CAPEX_2026[Unidad] )
+				) )
+				RETURN ADDCOLUMNS ( u, "Tipo_Unidad", IF ( LEFT ( [Unidad], 10 ) = "Escuela de", "Escuela", "Unidad / dirección" ) )
+
+	annotation PBI_Id = 4a2dad866bbf5cf99ad3c9e86683e7fb
+

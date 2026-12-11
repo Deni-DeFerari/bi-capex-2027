@@ -1,0 +1,106 @@
+/// Eje de la cascada comparativa: barra de la unidad A y cada agrupación, grupo de cuenta y cuenta. La medida muestra la agrupación cerrada o, si se abrió, sus grupos (y las cuentas del grupo abierto) en su lugar dentro del puente A → B. Tabla desconectada.
+table Eje_Comparacion
+	lineageTag: 2848943a-2e11-48c2-b594-f1b96daa4dad
+
+	/// Nombre, Agr, Grupo o Cuenta.
+	column Tipo
+		dataType: string
+		isHidden
+		lineageTag: 73e22ba1-72fb-4424-b53d-3b8a6a1551df
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Tipo]
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Texto sin el sufijo invisible.
+	column Base
+		dataType: string
+		isHidden
+		lineageTag: c0ed0c0f-02d6-4d4f-b9b7-54f63e0bd39e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Base]
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Texto del eje; lleva caracteres invisibles para que cada fila sea única.
+	column Etiqueta
+		dataType: string
+		lineageTag: 5b6d6f99-bc43-432b-b469-16f9c5c96dba
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Etiqueta]
+		sortByColumn: Orden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Agrupacion
+		dataType: string
+		isHidden
+		lineageTag: 5eafa542-6c65-44d7-942c-d82c58f8903d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Agrupacion]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Grupo
+		dataType: string
+		isHidden
+		lineageTag: 08e8ec70-9624-488b-8463-45b66654f8b7
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Grupo]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cuenta
+		dataType: string
+		isHidden
+		lineageTag: 49e4241a-6c98-499c-af66-49fa1ac0c9b0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Cuenta]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: aa068245-fb55-4b69-8b52-9844fdfa47e8
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Eje_Comparacion = calculated
+		mode: import
+		source =
+				VAR M =
+				    SELECTCOLUMNS ( Mapa_Cuenta_Directorio,
+				        "Cod", Mapa_Cuenta_Directorio[Agrupacion], "Agr", Mapa_Cuenta_Directorio[Agrupacion_Directorio],
+				        "Gr", Mapa_Cuenta_Directorio[Grupo_Directorio], "Cu", Mapa_Cuenta_Directorio[Grupo_Cuenta],
+				        "OD", Mapa_Cuenta_Directorio[Orden_Directorio] )
+				VAR Cods = DISTINCT ( SELECTCOLUMNS ( M, "Cod", [Cod], "Agr", [Agr] ) )
+				VAR RankAgr = ADDCOLUMNS ( Cods, "RA", VAR C = [Cod] RETURN COUNTROWS ( FILTER ( Cods, [Cod] < C ) ) + 1 )
+				VAR Agrs = SELECTCOLUMNS ( RankAgr, "Tipo", "Agr", "Base", [Agr], "Agrupacion", [Agr], "Grupo", "", "Cuenta", "",
+				        "Clave", FORMAT ( [RA], "00" ) )
+				VAR Grs = DISTINCT ( SELECTCOLUMNS ( M, "Tipo", "Grupo", "Base", [Gr], "Agrupacion", [Agr], "Grupo", [Gr], "Cuenta", "",
+				        "Clave", FORMAT ( MAXX ( FILTER ( RankAgr, [Cod] = EARLIER ( [Cod] ) ), [RA] ), "00" ) & "|" & FORMAT ( [OD], "000" ) & "|" & [Gr] ) )
+				VAR Cus = DISTINCT ( SELECTCOLUMNS ( M, "Tipo", "Cuenta", "Base", [Cu], "Agrupacion", [Agr], "Grupo", [Gr], "Cuenta", [Cu],
+				        "Clave", FORMAT ( MAXX ( FILTER ( RankAgr, [Cod] = EARLIER ( [Cod] ) ), [RA] ), "00" ) & "|" & FORMAT ( [OD], "000" ) & "|" & [Gr] & "|" & [Cu] ) )
+				VAR Nombres = DISTINCT ( SELECTCOLUMNS ( Comparacion_A, "N", Comparacion_A[Vicerrectoria_Direccion] ) )
+				VAR Nom = SELECTCOLUMNS ( Nombres, "Tipo", "Nombre", "Base", [N], "Agrupacion", "", "Grupo", "", "Cuenta", "", "Clave", "" )
+				VAR Todas = UNION ( Nom, Agrs, Grs, Cus )
+				VAR ConOrden = ADDCOLUMNS ( Todas, "Orden", VAR K = [Clave] RETURN IF ( K = "", 0, COUNTROWS ( FILTER ( Todas, [Clave] <> "" && [Clave] < K ) ) + 1 ) )
+				VAR ConEtiqueta =
+				    ADDCOLUMNS ( ConOrden, "Etiqueta",
+				        VAR B = [Base] VAR O = [Orden] VAR K = [Clave]
+				        RETURN B & REPT ( UNICHAR ( 8203 ), COUNTROWS ( FILTER ( ConOrden, [Base] = B && ( [Orden] < O || ( [Orden] = O && [Clave] < K ) ) ) ) ) )
+				RETURN
+				    SELECTCOLUMNS ( ConEtiqueta, "Tipo", [Tipo], "Base", [Base], "Etiqueta", [Etiqueta], "Agrupacion", [Agrupacion],
+				        "Grupo", [Grupo], "Cuenta", [Cuenta], "Orden", [Orden] )
+

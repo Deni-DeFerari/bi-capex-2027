@@ -1,0 +1,67 @@
+/// Pasos del gráfico de cascada del resumen (Ejecución 2026 -> Presupuesto 2027).
+table Cascada_Pasos
+	lineageTag: 6bfcc029-5e88-5c25-b2e7-0499a86898cb
+
+	column Tipo
+		dataType: string
+		isHidden
+		lineageTag: 04fd972d-9b1f-5966-afad-90bd0e5d6618
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Tipo]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Paso
+		dataType: string
+		lineageTag: 94163905-17a0-5ed1-ab9e-a528d538c617
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Paso]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Subagrupacion
+		dataType: string
+		lineageTag: 19b26104-0507-57f9-bce7-86c8269f4539
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Subagrupacion]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Detalle
+		dataType: string
+		lineageTag: 20ffd04e-5180-5e8f-9689-94b638705dba
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Detalle]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Clave_Detalle
+		dataType: string
+		isHidden
+		lineageTag: 7c7c74cb-f27c-5e62-8f76-8384f30d1309
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Clave_Detalle]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Cascada_Pasos = calculated
+		mode: import
+		source =
+				// Pasos de la cascada Ejecución 2026 -> Presupuesto 2027 (igual que la del BI OPEX).
+				// Paso = agrupación; se abre a subagrupación y detalle. La barra Total del gráfico es el Presupuesto 2027.
+				VAR Pasos =
+				    SELECTCOLUMNS ( Dim_Agrupacion,
+				        "Tipo", "Paso", "Paso", Dim_Agrupacion[Agrupacion], "Subagrupacion", Dim_Agrupacion[Subagrupacion],
+				        "Detalle", Dim_Agrupacion[Detalle], "Clave_Detalle", Dim_Agrupacion[Clave_Detalle] )
+				VAR Inicio =
+				    DATATABLE ( "Tipo", STRING, "Paso", STRING, "Subagrupacion", STRING, "Detalle", STRING, "Clave_Detalle", STRING,
+				        { { "Inicio", "Ejecución 2026", "Ejecución 2026", "Ejecución 2026", "" } } )
+				RETURN UNION ( Inicio, Pasos )
+
+	annotation PBI_Id = 6bfcc0295e885c25b2e70499a86898cb
+

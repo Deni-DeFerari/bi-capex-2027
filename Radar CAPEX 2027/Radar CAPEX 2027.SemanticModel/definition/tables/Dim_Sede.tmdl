@@ -1,0 +1,36 @@
+/// Sedes de 2026 y 2027.
+table Dim_Sede
+	lineageTag: 591bf072-f8cb-52d2-a970-d95123c3defd
+
+	column Sede
+		dataType: string
+		lineageTag: e4186704-4c73-51ce-b5bd-cfd6ab2fdab5
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Sede]
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Sede agrupada: las que no tienen presupuesto 2027 van a «Sin presupuesto 2027» (no cambia los totales).
+	column Sede_2027 = VAR v = Dim_Sede[Sede] RETURN IF ( ISEMPTY ( FILTER ( Presupuesto_CAPEX_2027, Presupuesto_CAPEX_2027[Sede] = v && Presupuesto_CAPEX_2027[Monto] <> 0 ) ), "Sin presupuesto 2027", v )
+		dataType: string
+		lineageTag: 4f51a189-6b7a-4262-89e6-c6ed70e525fc
+		summarizeBy: none
+		sortByColumn: Orden_Sede_2027
+
+	column Orden_Sede_2027 = VAR v = Dim_Sede[Sede] RETURN IF ( ISEMPTY ( FILTER ( Presupuesto_CAPEX_2027, Presupuesto_CAPEX_2027[Sede] = v && Presupuesto_CAPEX_2027[Monto] <> 0 ) ), 100000, COUNTROWS ( FILTER ( ALL ( Dim_Sede[Sede] ), Dim_Sede[Sede] < v ) ) )
+		dataType: int64
+		isHidden
+		lineageTag: c9055600-c37b-4cac-9fea-82efe1db7350
+		summarizeBy: none
+
+	partition Dim_Sede = calculated
+		mode: import
+		source =
+				DISTINCT ( UNION (
+				    SELECTCOLUMNS ( Presupuesto_CAPEX_2027, "Sede", Presupuesto_CAPEX_2027[Sede] ),
+				    SELECTCOLUMNS ( Base_CAPEX_2026, "Sede", Base_CAPEX_2026[Sede] )
+				) )
+
+	annotation PBI_Id = 591bf072f8cb52d2a970d95123c3defd
+

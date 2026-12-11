@@ -1,0 +1,346 @@
+// Copia de lectura. La fuente de verdad es la carpeta 'BI OPEX 2027.SemanticModel':
+// si se edita algo, se edita allá (archivo por archivo) o en Power BI Desktop.
+
+Control_Calidad_OPEX =
+// ═══════════════════════════════════════════════════════════════════════════
+//  Mismo patrón que Control_Calidad del BI de compras: Referencia (cifras
+//  contra las que se cuadra), Cuadratura (cero es lo correcto) y Chequeo
+//  (cero es lo bueno), con un semáforo por fila.
+//
+//  Las líneas del libro se cuentan SIN las provisiones centrales, que son
+//  filas cargadas a mano. Las cuadraturas contra el directorio se hacen por
+//  escenario y con 1 MM$ de tolerancia: es la precisión con que el deck
+//  publica sus cifras. Con 1 peso, el redondeo del deck se vería como error.
+// ═══════════════════════════════════════════════════════════════════════════
+VAR Tol = 1000000
+VAR Esc27 = "Presupuesto 2027"
+VAR SinNueva = "(Sin asignar en jerarquía nueva)"
+VAR REFD = "Cifra de referencia. No es un chequeo: es contra lo que se cuadra."
+VAR OKD = "Sin hallazgos."
+
+//───────────────────────────── universos ─────────────────────────────────────
+VAR TLib = FILTER ( Presupuesto_OPEX, Presupuesto_OPEX[Es_Linea_Libro] )
+VAR T27 = FILTER ( TLib, Presupuesto_OPEX[Escenario] = Esc27 )
+VAR TProv = FILTER ( Presupuesto_OPEX, Presupuesto_OPEX[Es_Provision] )
+
+VAR fTotal = COUNTROWS ( TLib )
+VAR f27 = COUNTROWS ( T27 )
+VAR fEgr = COUNTROWS ( FILTER ( TLib, Presupuesto_OPEX[Es_Egreso] ) )
+VAR fIng = COUNTROWS ( FILTER ( TLib, NOT Presupuesto_OPEX[Es_Egreso] ) )
+
+VAR TEgr27 = FILTER ( T27, Presupuesto_OPEX[Es_Egreso] )
+VAR TIng27 = FILTER ( T27, NOT Presupuesto_OPEX[Es_Egreso] )
+VAR mEgr27 = SUMX ( TEgr27, Presupuesto_OPEX[Monto_IPC] )
+VAR mIng27 = SUMX ( TIng27, Presupuesto_OPEX[Monto_IPC] )
+VAR TProv27 = FILTER ( TProv, Presupuesto_OPEX[Escenario] = Esc27 )
+VAR mProv27 = SUMX ( TProv27, Presupuesto_OPEX[Monto_IPC] )
+
+VAR mDirEgr27 =
+    - SUMX (
+        FILTER ( Directorio_Agrupacion,
+            Directorio_Agrupacion[Escenario] = Esc27
+                && Directorio_Agrupacion[Linea] = "Total Gastos Operacionales" ),
+        Directorio_Agrupacion[Monto_MM] ) * 1000000
+VAR mDirIng27 =
+    SUMX (
+        FILTER ( Directorio_Agrupacion,
+            Directorio_Agrupacion[Escenario] = Esc27
+                && Directorio_Agrupacion[Linea] = "Ingresos de Operación" ),
+        Directorio_Agrupacion[Monto_MM] ) * 1000000
+VAR Cob27 = DIVIDE ( mEgr27, mDirEgr27 )
+
+//──────────────────── cuadratura de los escenarios anteriores ────────────────
+VAR TablaEsc =
+    ADDCOLUMNS (
+        FILTER ( ALL ( Dim_Escenario[Escenario] ), Dim_Escenario[Escenario] <> Esc27 ),
+        "@dE",
+            SUMX (
+                FILTER ( Presupuesto_OPEX,
+                    Presupuesto_OPEX[Escenario] = Dim_Escenario[Escenario]
+                        && Presupuesto_OPEX[Entidad] = "Instituto Profesional"
+                        && Presupuesto_OPEX[Es_Egreso] ),
+                Presupuesto_OPEX[Monto_IPC] )
+            + SUMX (
+                FILTER ( Directorio_Agrupacion,
+                    Directorio_Agrupacion[Escenario] = Dim_Escenario[Escenario]
+                        && Directorio_Agrupacion[Linea] = "Total Gastos Operacionales" ),
+                Directorio_Agrupacion[Monto_MM] ) * 1000000,
+        "@dI",
+            SUMX (
+                FILTER ( Presupuesto_OPEX,
+                    Presupuesto_OPEX[Escenario] = Dim_Escenario[Escenario]
+                        && Presupuesto_OPEX[Entidad] = "Instituto Profesional"
+                        && NOT Presupuesto_OPEX[Es_Egreso] ),
+                Presupuesto_OPEX[Monto_IPC] )
+            - SUMX (
+                FILTER ( Directorio_Agrupacion,
+                    Directorio_Agrupacion[Escenario] = Dim_Escenario[Escenario]
+                        && Directorio_Agrupacion[Linea] = "Ingresos de Operación" ),
+                Directorio_Agrupacion[Monto_MM] ) * 1000000
+    )
+VAR d23 = MAXX ( TablaEsc, ABS ( [@dE] ) )
+VAR d24 = MAXX ( TablaEsc, ABS ( [@dI] ) )
+
+//──────────────────────────── diferencias 2027 ───────────────────────────────
+VAR d20F = fEgr + fIng - fTotal
+VAR d21 = mEgr27 + mProv27 - mDirEgr27
+VAR d22 = mIng27 - mDirIng27
+
+//────────────────────────────── chequeos ─────────────────────────────────────
+VAR TErr = FILTER ( TLib, Presupuesto_OPEX[Es_Error] )
+VAR fErr = COUNTROWS ( TErr )
+VAR fCorr = COUNTROWS ( FILTER ( TLib, Presupuesto_OPEX[Es_Corregido] ) )
+VAR mCorr = SUMX ( FILTER ( TLib, Presupuesto_OPEX[Es_Corregido] ), Presupuesto_OPEX[Monto_IPC] )
+VAR fPresentado = COUNTROWS ( FILTER ( Presupuesto_OPEX, Presupuesto_OPEX[Es_Presentado] ) )
+VAR UnidadesErr =
+    CONCATENATEX (
+        SUMMARIZE ( TErr, Presupuesto_OPEX[Macro_Unidad] ),
+        Presupuesto_OPEX[Macro_Unidad], " · ",
+        Presupuesto_OPEX[Macro_Unidad], ASC
+    )
+
+VAR TSigno = FILTER ( TLib, Presupuesto_OPEX[Signo_Invertido] )
+VAR fSigno = COUNTROWS ( TSigno )
+VAR mSigno = SUMX ( TSigno, Presupuesto_OPEX[Monto_IPC] )
+VAR CuentasSigno =
+    CONCATENATEX (
+        SUMMARIZE ( TSigno, Presupuesto_OPEX[Grupo_Cuenta] ),
+        Presupuesto_OPEX[Grupo_Cuenta], " · ",
+        Presupuesto_OPEX[Grupo_Cuenta], ASC
+    )
+
+VAR fIpc =
+    COUNTROWS (
+        FILTER ( TLib,
+            NOT Presupuesto_OPEX[Es_Error]
+                && NOT Presupuesto_OPEX[Signo_Invertido]
+                && NOT ISBLANK ( Presupuesto_OPEX[Monto_IPC] )
+                && ABS ( Presupuesto_OPEX[Monto_IPC] - Presupuesto_OPEX[Monto_IPC_Calc] ) > 1 )
+    )
+
+VAR TSinCeCo27 =
+    FILTER ( T27,
+        Presupuesto_OPEX[CeCo] = "(SIN CECO)" || Presupuesto_OPEX[CeCo_Por_Definir] )
+VAR fSinCeCo27 = COUNTROWS ( TSinCeCo27 )
+VAR mSinCeCo27 = SUMX ( TSinCeCo27, Presupuesto_OPEX[Monto_IPC] )
+VAR fPorDefinir27 = COUNTROWS ( FILTER ( T27, Presupuesto_OPEX[CeCo_Por_Definir] ) )
+
+VAR TCeCoUnidad27 =
+    FILTER (
+        ADDCOLUMNS (
+            SUMMARIZE (
+                FILTER ( T27, Presupuesto_OPEX[CeCo] <> "(SIN CECO)" ),
+                Presupuesto_OPEX[CeCo]
+            ),
+            "@n",
+                CALCULATE (
+                    DISTINCTCOUNT ( Presupuesto_OPEX[Unidad] ),
+                    Presupuesto_OPEX[Escenario] = Esc27,
+                    Presupuesto_OPEX[Es_Provision] = FALSE ()
+                )
+        ),
+        [@n] > 1
+    )
+VAR fCeCoUnidad27 = COUNTROWS ( TCeCoUnidad27 )
+VAR ListaCeCoUnidad =
+    CONCATENATEX ( TCeCoUnidad27, Presupuesto_OPEX[CeCo], ", ", Presupuesto_OPEX[CeCo], ASC )
+
+VAR fSinSub27 = COUNTROWS ( FILTER ( T27, Presupuesto_OPEX[Sub_Unidad] = "(Sin sub unidad)" ) )
+VAR fSinNueva27 = COUNTROWS ( FILTER ( T27, Presupuesto_OPEX[Nueva_Unidad] = SinNueva ) )
+VAR fSinEntrega27 = COUNTROWS ( FILTER ( T27, Presupuesto_OPEX[Entrega] = "(Sin entrega)" ) )
+
+VAR TSinMapa =
+    FILTER ( Presupuesto_OPEX,
+        ISBLANK ( RELATED ( Mapa_Cuenta_Directorio[Grupo_Directorio] ) ) )
+VAR fSinMapa = COUNTROWS ( TSinMapa )
+VAR mSinMapa = SUMX ( TSinMapa, Presupuesto_OPEX[Monto_IPC] )
+VAR CuentasSinMapa =
+    CONCATENATEX (
+        SUMMARIZE ( TSinMapa, Presupuesto_OPEX[Clave_Cuenta] ),
+        Presupuesto_OPEX[Clave_Cuenta], " · ",
+        Presupuesto_OPEX[Clave_Cuenta], ASC
+    )
+VAR nCuentas = COUNTROWS ( SUMMARIZE ( TLib, Presupuesto_OPEX[Clave_Cuenta] ) )
+
+VAR nVersiones = COUNTROWS ( SUMMARIZE ( TLib, Presupuesto_OPEX[Version] ) )
+VAR fFueraDeck = COUNTROWS ( FILTER ( TLib, NOT Presupuesto_OPEX[Es_Escenario_Deck] ) )
+
+// Centros de costo de 2027 que no están en el maestro SAP: se muestran solo
+// con su número. Si el maestro no se pudo leer, son todos.
+VAR TSinDesc27 =
+    FILTER ( T27,
+        ISBLANK ( RELATED ( Maestro_CeCo[CeCo_Desc] ) )
+            && Presupuesto_OPEX[CeCo] <> "(SIN CECO)"
+            && NOT Presupuesto_OPEX[CeCo_Por_Definir] )
+VAR fSinDesc27 = COUNTROWS ( TSinDesc27 )
+VAR nCeCoSinDesc27 = COUNTROWS ( SUMMARIZE ( TSinDesc27, Presupuesto_OPEX[CeCo] ) )
+VAR nMaestro = COUNTROWS ( Maestro_CeCo )
+
+// Líneas 2027 que comparten TODAS sus columnas con otra: solo las distingue
+// Fila_Origen. Se cuentan las que sobran respecto de una por combinación.
+VAR nCombinaciones27 =
+    COUNTROWS (
+        SUMMARIZE (
+            T27,
+            Presupuesto_OPEX[Version], Presupuesto_OPEX[Agrupacion_2],
+            Presupuesto_OPEX[Agrupacion], Presupuesto_OPEX[Grupo_Cuenta],
+            Presupuesto_OPEX[Grupo_Cuenta_2], Presupuesto_OPEX[Segmento],
+            Presupuesto_OPEX[Segmento_Dipres], Presupuesto_OPEX[Esquema],
+            Presupuesto_OPEX[Macro_Unidad], Presupuesto_OPEX[Unidad],
+            Presupuesto_OPEX[Sub_Unidad], Presupuesto_OPEX[Nueva_Macro_Unidad],
+            Presupuesto_OPEX[Nueva_Unidad], Presupuesto_OPEX[Macro],
+            Presupuesto_OPEX[CeCo], Presupuesto_OPEX[CeCo_Crudo],
+            Presupuesto_OPEX[Tipo_CeCo], Presupuesto_OPEX[Division],
+            Presupuesto_OPEX[Division_Desc], Presupuesto_OPEX[Sociedad],
+            Presupuesto_OPEX[Entrega], Presupuesto_OPEX[Vers_Entrega]
+        )
+    )
+VAR fRepetidas27 = f27 - nCombinaciones27
+
+VAR fmtPct = SUBSTITUTE ( FORMAT ( DIVIDE ( fSinNueva27, f27 ), "0.0 %", "en-US" ), ".", "," )
+VAR fmtCob = SUBSTITUTE ( FORMAT ( Cob27, "0.0 %", "en-US" ), ".", "," )
+
+//──────────────────────── el esqueleto de la tabla ──────────────────────────
+VAR Plantilla =
+    DATATABLE (
+        "Orden", INTEGER, "Codigo", STRING, "Chequeo", STRING, "Tipo", STRING,
+        {
+            {  1, "01", "Líneas cargadas del libro",                          "Referencia" },
+            {  2, "02", "Líneas del Presupuesto 2027",                        "Referencia" },
+            {  3, "03", "Egresos del Presupuesto 2027 en el libro",           "Referencia" },
+            {  4, "04", "Ingresos del Presupuesto 2027",                      "Referencia" },
+            {  5, "05", "Provisiones centrales 2027 · carga manual",          "Referencia" },
+            {  6, "06", "Egresos aprobados por el directorio 2027",           "Referencia" },
+            {  7, "07", "Cobertura de la base 2027",                          "Referencia" },
+            {  8, "08", "Versiones distintas en el origen",                   "Referencia" },
+            {  9, "09", "Centros de costo con más de una unidad en 2027",     "Referencia" },
+            { 10, "10", "Líneas de Liceo, Fundación y P&S · cifras de su presentación", "Referencia" },
+            { 20, "20", "Egresos + ingresos = total de líneas",               "Cuadratura" },
+            { 21, "21", "Egresos 2027 + provisiones = directorio",            "Cuadratura" },
+            { 22, "22", "Ingresos 2027 = directorio",                         "Cuadratura" },
+            { 23, "23", "Egresos 2025 y 2026 = directorio",                   "Cuadratura" },
+            { 24, "24", "Ingresos 2025 y 2026 = directorio",                  "Cuadratura" },
+            { 25, "25", "Monto + IPC recalculado = columna del origen",       "Cuadratura" },
+            { 40, "40", "Líneas #REF! en el libro",                           "Chequeo" },
+            { 41, "41", "Líneas con el signo invertido en el origen",         "Chequeo" },
+            { 42, "42", "Cuentas sin mapeo al agrupado del directorio",       "Chequeo" },
+            { 43, "43", "Líneas 2027 sin centro de costo o 'por definir'",    "Chequeo" },
+            { 44, "44", "Líneas 2027 con centro de costo 'por definir'",      "Chequeo" },
+            { 45, "45", "Líneas 2027 sin sub unidad",                         "Chequeo" },
+            { 46, "46", "Líneas 2027 sin asignar en la jerarquía nueva",      "Chequeo" },
+            { 47, "47", "Líneas 2027 sin responsable de entrega",             "Chequeo" },
+            { 48, "48", "Líneas fuera de los cuatro escenarios",              "Chequeo" },
+            { 49, "49", "Líneas 2027 con CeCo sin nombre en el maestro SAP",  "Chequeo" },
+            { 50, "50", "Líneas 2027 idénticas a otra salvo la fila",         "Chequeo" }
+        }
+    )
+
+VAR ConDatos =
+    ADDCOLUMNS (
+        Plantilla,
+        "Filas",
+            SWITCH ( [Codigo],
+                "01", fTotal, "02", f27, "03", COUNTROWS ( TEgr27 ), "04", COUNTROWS ( TIng27 ),
+                "05", COUNTROWS ( TProv27 ), "08", nVersiones, "09", fCeCoUnidad27, "10", fPresentado,
+                "20", d20F, "25", fIpc,
+                "40", fErr, "41", fSigno, "42", fSinMapa, "43", fSinCeCo27,
+                "44", fPorDefinir27, "45", fSinSub27, "46", fSinNueva27,
+                "47", fSinEntrega27, "48", fFueraDeck, "49", fSinDesc27, "50", fRepetidas27,
+                BLANK () ),
+        "Monto_CLP",
+            SWITCH ( [Codigo],
+                "03", mEgr27, "04", mIng27, "05", mProv27, "06", mDirEgr27,
+                "21", d21, "22", d22, "23", d23, "24", d24,
+                "40", mCorr, "41", mSigno, "42", mSinMapa, "43", mSinCeCo27,
+                BLANK () ),
+        "Semaforo",
+            SWITCH ( [Codigo],
+                "20", IF ( d20F = 0, "OK", "REVISAR" ),
+                // No puede dar cero mientras el origen tenga los #REF!. Hasta
+                // 300 MM$ es el tamaño conocido del hueco de Rectoría: aviso.
+                "21", IF ( ABS ( d21 ) < Tol, "OK",
+                       IF ( ABS ( d21 ) < 300000000, "AVISO", "REVISAR" ) ),
+                "22", IF ( ABS ( d22 ) < Tol, "OK", "REVISAR" ),
+                "23", IF ( d23 < Tol, "OK", "REVISAR" ),
+                "24", IF ( d24 < Tol, "OK", "REVISAR" ),
+                "25", IF ( fIpc = 0, "OK", "REVISAR" ),
+                "40", IF ( fErr = 0, "OK", IF ( fErr = fCorr, "AVISO", "REVISAR" ) ),
+                "41", IF ( fSigno = 0, "OK", "AVISO" ),
+                "42", IF ( fSinMapa = 0, "OK", "REVISAR" ),
+                "43", IF ( fSinCeCo27 = 0, "OK", "AVISO" ),
+                "44", IF ( fPorDefinir27 = 0, "OK", "REVISAR" ),
+                "45", IF ( fSinSub27 = 0, "OK", "AVISO" ),
+                "46", IF ( fSinNueva27 = 0, "OK", "AVISO" ),
+                "47", IF ( fSinEntrega27 = 0, "OK", "AVISO" ),
+                "48", IF ( fFueraDeck = 0, "OK", "REVISAR" ),
+                "49", IF ( fSinDesc27 = 0, "OK", "AVISO" ),
+                "50", IF ( fRepetidas27 = 0, "OK", "AVISO" ),
+                "ℹ️" ),
+        "Detalle",
+            SWITCH ( [Codigo],
+                "01", REFD & " El archivo v.5 trae 41.318 líneas en tres años. No incluye las provisiones centrales.",
+                "02", REFD,
+                "03", REFD & " Monto + IPC de las líneas de egreso. Incluye las 8 líneas de Rectoría tomadas de la tabla dinámica TD VR.",
+                "04", REFD & " Con la v.5: $318.516.026.357.",
+                "05", "Beca Materiales y Plan Estratégico. No están en ninguna hoja del libro: se cargan a mano en la consulta Presupuesto_OPEX, con los montos de la lámina 6.",
+                "06", REFD & " Lámina 6 del deck de primera discusión, en MM$.",
+                "07", fmtCob & " de los egresos aprobados por el directorio está en el libro. El resto son las provisiones centrales.",
+                "08", REFD & " Se esperan 3: Cierre, Presupuesto y Forecast. El origen trae 'Forecast' y 'FORECAST'; la carga las unifica.",
+                "10", "Liceo Politécnico Andes, Fundación Duoc UC y P&S. El libro no trae su base: se cargan las cifras de la presentación de Liceo y Fundación.",
+                "09", IF ( fCeCoUnidad27 = 0, OKD,
+                        "CeCo " & ListaCeCoUnidad & ". La unidad NO se deriva del centro de costo: viaja en la tabla de hechos. Entre años hay muchos más casos, porque las unidades cambian de nombre." ),
+                "20", IF ( d20F = 0, OKD, "Hay líneas que no son ni egreso ni ingreso." ),
+                "21", IF ( ABS ( d21 ) < Tol, OKD & " Los egresos cuadran con la lámina 6.",
+                        "Los egresos 2027 no cuadran con la lámina 6." ),
+                "22", IF ( ABS ( d22 ) < Tol, OKD & " Los ingresos cuadran con la lámina 6 dentro de su redondeo.",
+                        "Los ingresos 2027 dejaron de cuadrar con el directorio." ),
+                "23", IF ( d23 < Tol, OKD & " Ejecución 2025, Presupuesto 2026 y Estimación cierre 2026 cuadran dentro del redondeo del deck. Se muestra la mayor diferencia.",
+                        "Algún escenario anterior dejó de cuadrar: se muestra la mayor diferencia." ),
+                "24", IF ( d24 < Tol, OKD & " Se muestra la mayor diferencia.",
+                        "Algún escenario anterior dejó de cuadrar en ingresos." ),
+                "25", IF ( fIpc = 0,
+                        OKD & " Monto + IPC = Suma de Monto × (1 + factor/100) en todas las líneas numéricas.",
+                        "Cambió la regla del ajuste por IPC." ),
+                "40", IF ( fErr = 0, OKD,
+                        IF ( fErr = fCorr,
+                            "Celdas con #REF! en " & UnidadesErr & ". El monto se toma de la tabla dinámica TD VR, que es lo presentado. Corresponde repararlas en el libro.",
+                            "Hay celdas #REF! sin monto de reemplazo, en: " & UnidadesErr & ". El BI no puede inventar el monto." ) ),
+                "41", IF ( fSigno = 0, OKD,
+                        "'Suma de Monto' viene en positivo y 'MONTO + IPC' en negativo en: " & CuentasSigno
+                            & ". El signo correcto es el negativo y es el que usa el BI. En Presupuesto 2027 el origen ya está corregido." ),
+                "42", IF ( fSinMapa = 0, OKD & " Las " & FORMAT ( nCuentas, "0" ) & " cuentas del libro están mapeadas.",
+                        "Cuentas nuevas sin equivalente en el agrupado del directorio: " & CuentasSinMapa
+                            & ". Hay que agregarlas a Mapa_Cuenta_Directorio o el BI deja de reproducir el deck." ),
+                "43", IF ( fSinCeCo27 = 0, OKD, "Líneas con presupuesto que todavía no tienen centro de costo asignado." ),
+                "44", IF ( fPorDefinir27 = 0, OKD,
+                        "El centro de costo dice literalmente 'por definir'. Alguien tiene que asignarlo antes del cierre del presupuesto." ),
+                "45", IF ( fSinSub27 = 0, OKD, "Vienen como #N/D en el origen." ),
+                "46", IF ( fSinNueva27 = 0, OKD,
+                        fmtPct & " de las líneas 2027 no tiene NUEVA UNIDAD (vacía o #N/A en el origen). NUEVA MACRO UNIDAD y MACRO están completas: son las que usan las láminas por unidad del deck." ),
+                "47", IF ( fSinEntrega27 = 0, OKD,
+                        "Entrega identifica quién pidió la línea. Sin ella no se distinguen dos solicitudes de la misma unidad y cuenta." ),
+                "48", IF ( fFueraDeck = 0, OKD & " Las cuatro columnas del deck están completas.",
+                        "Hay combinaciones de año y versión que no corresponden a ninguno de los cuatro escenarios del directorio." ),
+                "49", IF ( fSinDesc27 = 0, OKD,
+                        IF ( nMaestro = 0,
+                            "No se pudo leer el maestro de CeCo (sitio vreg-daff): los centros de costo se muestran solo con su número.",
+                            FORMAT ( nCeCoSinDesc27, "0" ) & " centros de costo de 2027 no están en el maestro SAP vigente: se muestran solo con su número." ) ),
+                "50", IF ( fRepetidas27 = 0, OKD,
+                        "Comparten todas las columnas con otra línea, Entrega incluida, y solo las distingue su fila en el Excel. Son líneas distintas y se suman: el detalle las muestra por Fila_Origen." ),
+                "" )
+    )
+
+RETURN
+    ADDCOLUMNS (
+        ConDatos,
+        "Estado",
+            SWITCH ( [Semaforo],
+                "OK",      "🟢 OK",
+                "AVISO",   "🟡 AVISO",
+                "REVISAR", "🔴 REVISAR",
+                "ℹ️",      "ℹ️",
+                "⚪ —" ),
+        // NOW() en una tabla calculada se evalúa al actualizar y queda grabado:
+        // es la marca de agua del último refresh.
+        "Fecha_Refresh", NOW ()
+    )

@@ -1,0 +1,72 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "b4867e44e5eb7d4dcd5e",
+  "position": {
+    "x": 1584,
+    "y": 132,
+    "z": 9000,
+    "height": 40,
+    "width": 312,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "slicer",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Presupuesto_CAPEX_2027"
+                    }
+                  },
+                  "Property": "Ejecutor"
+                }
+              },
+              "queryRef": "Presupuesto_CAPEX_2027.Ejecutor",
+              "nativeQueryRef": "Ejecutor",
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "data": [
+        {
+          "properties": {
+            "mode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Dropdown'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "orientation": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true,
+    "syncGroup": {
+      "groupName": "Presupuesto_CAPEX_2027_Ejecutor",
+      "fieldChanges": true,
+      "filterChanges": true
+    }
+  }
+}

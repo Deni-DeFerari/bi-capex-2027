@@ -1,0 +1,199 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "cc5c406b64a2ae015d80",
+  "displayName": "Detalle de partidas 2026",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "eeac351bc375b513a019",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Agrupacion"
+              }
+            },
+            "Property": "Sociedad"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "d672caaa37c61a2d2b16",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Agrupacion"
+              }
+            },
+            "Property": "Agrupacion"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "bc37e7eaca06952592f5",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Agrupacion"
+              }
+            },
+            "Property": "Subagrupacion"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "b63bf609b56c508b6a4f",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Sede"
+              }
+            },
+            "Property": "Sede"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "57a8d162023e0ed3e845",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Unidad"
+              }
+            },
+            "Property": "Unidad"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      }
+    ]
+  },
+  "pageBinding": {
+    "name": "e915cba5a4b04252263c",
+    "type": "Drillthrough",
+    "parameters": [
+      {
+        "name": "06cb847fe48164e58a9d",
+        "boundFilter": "eeac351bc375b513a019",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Agrupacion"
+              }
+            },
+            "Property": "Sociedad"
+          }
+        }
+      },
+      {
+        "name": "1ed200383ff37dfc44b1",
+        "boundFilter": "d672caaa37c61a2d2b16",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Agrupacion"
+              }
+            },
+            "Property": "Agrupacion"
+          }
+        }
+      },
+      {
+        "name": "6778ca89466ee26d95fc",
+        "boundFilter": "bc37e7eaca06952592f5",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Agrupacion"
+              }
+            },
+            "Property": "Subagrupacion"
+          }
+        }
+      },
+      {
+        "name": "3e1664dddf2d53ff801c",
+        "boundFilter": "b63bf609b56c508b6a4f",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Sede"
+              }
+            },
+            "Property": "Sede"
+          }
+        }
+      },
+      {
+        "name": "8f48619619bcdcefa4b0",
+        "boundFilter": "57a8d162023e0ed3e845",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Unidad"
+              }
+            },
+            "Property": "Unidad"
+          }
+        }
+      }
+    ]
+  },
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "image": {
+            "image": {
+              "name": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'fondo_07.png'"
+                  }
+                }
+              },
+              "url": {
+                "expr": {
+                  "ResourcePackageItem": {
+                    "PackageName": "RegisteredResources",
+                    "PackageType": 1,
+                    "ItemName": "fondo_07.png"
+                  }
+                }
+              },
+              "scaling": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'Fit'"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visibility": "HiddenInViewMode"
+}

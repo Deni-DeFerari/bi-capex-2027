@@ -1,0 +1,57 @@
+{
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Radar Mayor destino"
+                }
+              },
+              "queryRef": "_Medidas.Radar Mayor destino",
+              "nativeQueryRef": "Radar Mayor destino",
+              "displayName": "Mayor destino del 2027"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "value": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "18D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "f57601c251eb427998de",
+  "position": {
+    "x": 970,
+    "y": 306,
+    "z": 16000,
+    "height": 110,
+    "width": 445,
+    "tabOrder": 16000
+  }
+}

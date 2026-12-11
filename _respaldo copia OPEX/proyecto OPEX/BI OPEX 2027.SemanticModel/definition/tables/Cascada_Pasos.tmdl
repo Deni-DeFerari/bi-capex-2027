@@ -1,0 +1,118 @@
+/// Eje de la cascada Cierre 2026 → Ppto 2027: barra inicial y cada hoja (unidad, grupo de cuenta, cuenta) dos veces, como paso propio de su vicerrectoría o dirección y dentro de Otras unidades. La medida decide cuál se ve según la regla 80/20 del valor elegido. Tabla desconectada.
+table Cascada_Pasos
+	lineageTag: f7169c9e-070b-47f0-aae5-84a9c90d9751
+
+	column Paso
+		dataType: string
+		lineageTag: fda4ee9f-a7de-4b9b-adb0-c96568c201cc
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Paso]
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Inicio o Paso.
+	column Tipo
+		dataType: string
+		isHidden
+		lineageTag: f67004b4-4c36-4766-a3c1-8b5683a2e261
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Tipo]
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Unidad (paso propio) u Otras (dentro de Otras unidades).
+	column Ruta
+		dataType: string
+		isHidden
+		lineageTag: 38fe7760-85e3-4690-a13a-12f6de1c05cf
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Ruta]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Detalle
+		dataType: string
+		lineageTag: a280d864-c10d-4692-a75a-90ab9124e55a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Detalle]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Grupo
+		dataType: string
+		lineageTag: 7d874505-69d5-4c01-bf61-b59a81143d43
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Grupo]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cuenta
+		dataType: string
+		lineageTag: ceb96975-793b-44ca-9981-6a04c4f3a129
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Cuenta]
+
+		annotation SummarizationSetBy = Automatic
+
+	column VR
+		dataType: string
+		isHidden
+		lineageTag: b1d37256-40c8-47b5-93bf-44192a119bf4
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [VR]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Unidad
+		dataType: string
+		isHidden
+		lineageTag: 36c6dcda-80e4-4ca7-8101-8207f63a59a5
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Unidad]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Clave_Cuenta
+		dataType: string
+		isHidden
+		lineageTag: 88a8a871-01d0-42f2-a6bd-4becdb5bc8ad
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Clave_Cuenta]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Cascada_Pasos = calculated
+		mode: import
+		source =
+				VAR Hojas =
+				    DISTINCT (
+				        SELECTCOLUMNS (
+				            FILTER ( Presupuesto_OPEX, Presupuesto_OPEX[Escenario] IN { "Estimación cierre 2026", "Presupuesto 2027" } ),
+				            "VR", Presupuesto_OPEX[Vicerrectoria_Direccion],
+				            "Unidad", Presupuesto_OPEX[Unidad_Presentacion],
+				            "Grupo", RELATED ( Mapa_Cuenta_Directorio[Grupo_Directorio] ),
+				            "Cuenta", RELATED ( Mapa_Cuenta_Directorio[Grupo_Cuenta] ),
+				            "Clave_Cuenta", Presupuesto_OPEX[Clave_Cuenta]
+				        )
+				    )
+				VAR Propias =
+				    SELECTCOLUMNS ( Hojas, "Tipo", "Paso", "Ruta", "Unidad", "Paso", [VR], "Detalle", [Unidad], "Grupo", [Grupo], "Cuenta", [Cuenta],
+				        "VR", [VR], "Unidad", [Unidad], "Clave_Cuenta", [Clave_Cuenta] )
+				VAR Otras =
+				    SELECTCOLUMNS ( Hojas, "Tipo", "Paso", "Ruta", "Otras", "Paso", "Otras unidades", "Detalle", [VR], "Grupo", [Grupo], "Cuenta", [Cuenta],
+				        "VR", [VR], "Unidad", [Unidad], "Clave_Cuenta", [Clave_Cuenta] )
+				VAR Inicio =
+				    DATATABLE ( "Tipo", STRING, "Ruta", STRING, "Paso", STRING, "Detalle", STRING, "Grupo", STRING, "Cuenta", STRING,
+				        "VR", STRING, "Unidad", STRING, "Clave_Cuenta", STRING,
+				        { { "Inicio", "", "Cierre 2026", "Cierre 2026", "Cierre 2026", "Cierre 2026", "", "", "" } } )
+				RETURN UNION ( Inicio, Propias, Otras )
+

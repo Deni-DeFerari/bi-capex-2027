@@ -1,0 +1,57 @@
+{
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Radar Mayor alza"
+                }
+              },
+              "queryRef": "_Medidas.Radar Mayor alza",
+              "nativeQueryRef": "Radar Mayor alza",
+              "displayName": "Sede que más sube"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "value": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "18D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "631a3e09e81149019ff3",
+  "position": {
+    "x": 40,
+    "y": 306,
+    "z": 14000,
+    "height": 110,
+    "width": 445,
+    "tabOrder": 14000
+  }
+}

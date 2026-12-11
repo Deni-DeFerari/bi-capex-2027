@@ -1,0 +1,46 @@
+/// Unidad A de la cascada comparativa: Vicerrectoría / Dirección y unidad. Tabla desconectada.
+table Comparacion_A
+	lineageTag: 4c75ee02-f14a-48be-9c46-9a0a0143abb2
+
+	column Vicerrectoria_Direccion
+		dataType: string
+		lineageTag: 1848b32f-a9a8-4007-8106-43160d3bf132
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Vicerrectoria_Direccion]
+		sortByColumn: Orden_VR
+
+		annotation SummarizationSetBy = Automatic
+
+	column Unidad
+		dataType: string
+		lineageTag: 28b5327a-35a3-4304-b983-31d13a152882
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Unidad]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden_VR
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 119d5a91-c60f-4470-a499-828f986e4340
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden_VR]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Comparacion_A = calculated
+		mode: import
+		source =
+				DISTINCT (
+				    SELECTCOLUMNS (
+				        FILTER ( Presupuesto_OPEX, Presupuesto_OPEX[Escenario] IN { "Estimación cierre 2026", "Presupuesto 2027" } ),
+				        "Vicerrectoria_Direccion", Presupuesto_OPEX[Vicerrectoria_Direccion],
+				        "Unidad", Presupuesto_OPEX[Unidad_Presentacion],
+				        "Orden_VR", Presupuesto_OPEX[Orden_VR]
+				    )
+				)
+

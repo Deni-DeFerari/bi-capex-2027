@@ -1,0 +1,29 @@
+/// Selector Ingreso / Egreso / Resultado de la página Variación por unidad. Sin selección, Resultado.
+table Tipo_Valor
+	lineageTag: b0b3eda2-e458-4c23-996a-95294b12a315
+
+	column Valor
+		dataType: string
+		lineageTag: ecdd0122-2643-4604-83d1-44a960bea85d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Valor]
+		sortByColumn: Orden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a9fd7d47-b90f-49e2-8a68-fb9d1ac02c92
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Tipo_Valor = calculated
+		mode: import
+		source = DATATABLE ( "Valor", STRING, "Orden", INTEGER, { { "Resultado", 1 }, { "Ingreso", 2 }, { "Egreso", 3 } } )
+

@@ -1,0 +1,142 @@
+/// Categoría de lámina de las Obras de Verano 2027 (la marca ODV viene de la matriz: prefijo «ODV_» en Tipo_Item). Cruce de las láminas ODV (IP 4.482 MM$, FD 611 MM$) con la Matriz 2027 por ID_Matriz (v2_12, 02-12-2026).
+table ODV_2027
+	isHidden
+	lineageTag: ad9ab609-320a-47a1-8238-9ea6db36dff0
+
+	column ID_Matriz
+		dataType: int64
+		formatString: 0
+		lineageTag: 78e48d9a-389b-41fa-9b4a-f49ad6308499
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [ID_Matriz]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sociedad
+		dataType: string
+		lineageTag: 406c0a55-fdb5-4d56-b3e8-a9b9e3499e35
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Sociedad]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Categoria_ODV
+		dataType: string
+		lineageTag: 55608144-76c6-4a14-8523-77612cb3ccc7
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Categoria_ODV]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Proyecto_ODV
+		dataType: string
+		lineageTag: e099aa21-a9aa-4b11-81d8-086d3f55e4dc
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Proyecto_ODV]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ODV_2027 = calculated
+		mode: import
+		source =
+				DATATABLE ( "ID_Matriz", INTEGER, "Sociedad", STRING, "Categoria_ODV", STRING, "Proyecto_ODV", STRING, {
+				    { 74, "IP", "CAPE", "5 Salas Híbridas Esc. Administración y Negocios · CAPE 2024" },
+				    { 76, "IP", "CAPE", "5 Salas Híbridas Esc. Administración y Negocios · CAPE 2024" },
+				    { 77, "IP", "CAPE", "5 Salas Híbridas Esc. Administración y Negocios · CAPE 2024" },
+				    { 78, "IP", "CAPE", "5 Salas Híbridas Esc. Administración y Negocios · CAPE 2024" },
+				    { 79, "IP", "CAPE", "5 Salas Híbridas Esc. Administración y Negocios · CAPE 2024" },
+				    { 80, "IP", "CAPE", "5 Salas Híbridas Esc. Administración y Negocios · CAPE 2024" },
+				    { 366, "IP", "CAPE", "Laboratorio Escuela de Salud: Maipú y San Bernardo · CAPE 2027" },
+				    { 370, "IP", "CAPE", "Laboratorio Escuela de Salud: Maipú y San Bernardo · CAPE 2027" },
+				    { 468, "IP", "CAPE", "Laboratorio Escuela de Salud: Maipú y San Bernardo · CAPE 2027" },
+				    { 472, "IP", "CAPE", "Laboratorio Escuela de Salud: Maipú y San Bernardo · CAPE 2027" },
+				    { 870, "IP", "Experiencia del Alumno", "Renovación baños pisos -2/-1/5 · Alameda" },
+				    { 879, "IP", "Espacios Académicos", "Normalización Laboratorio 102 y CAA · Alameda" },
+				    { 880, "IP", "Espacios Académicos", "Normalización Laboratorio 102 y CAA · Alameda" },
+				    { 891, "IP", "Espacios Académicos", "Salas y Laboratorios AV y Frobel · Antonio Varas" },
+				    { 892, "IP", "Espacios Académicos", "Salas y Laboratorios AV y Frobel · Antonio Varas" },
+				    { 893, "IP", "Espacios Académicos", "Salas y Laboratorios AV y Frobel · Antonio Varas" },
+				    { 894, "IP", "Espacios Académicos", "Salas y Laboratorios AV y Frobel · Antonio Varas" },
+				    { 895, "IP", "Espacios Académicos", "Salas y Laboratorios AV y Frobel · Antonio Varas" },
+				    { 897, "IP", "Espacios Administrativos", "Sala descanso SSGG · Antonio Varas" },
+				    { 898, "IP", "Espacios Administrativos", "Equipamiento Sala Servidores · Antonio Varas" },
+				    { 907, "IP", "Clima", "Cielos y climatización Salas piso 2 AV · Antonio Varas" },
+				    { 908, "IP", "Espacios Administrativos", "Sellado cámara aguas lluvias · Antonio Varas" },
+				    { 921, "IP", "Espacios Académicos", "Electricidad salas Edificio H · Concepción" },
+				    { 943, "IP", "Espacios Académicos", "Electricidad y mobiliario Edificio E · Concepción" },
+				    { 944, "IP", "Espacios Académicos", "Electricidad y mobiliario Edificio E · Concepción" },
+				    { 952, "IP", "Espacios Académicos", "Remod. eléctrica talleres cocina · Concepción" },
+				    { 953, "IP", "Espacios Académicos", "Acceso pañol Esc. Comunicación · Concepción" },
+				    { 954, "IP", "Espacios Académicos", "Acceso pañol Esc. Comunicación · Concepción" },
+				    { 956, "IP", "Espacios Académicos", "Reconversión salas híbridas · Maipú" },
+				    { 957, "IP", "Espacios Académicos", "Reconversión salas híbridas · Maipú" },
+				    { 958, "IP", "Espacios Académicos", "Reconversión salas híbridas · Maipú" },
+				    { 964, "IP", "Espacios Académicos", "Luminarias LED salas de clases · Maipú" },
+				    { 973, "IP", "Experiencia del Alumno", "Oficina técnica de Construcción · Maipú" },
+				    { 974, "IP", "Experiencia del Alumno", "Pasto sintético cancha 1 · Maipú" },
+				    { 975, "IP", "Experiencia del Alumno", "Oficina técnica Construcción · Melipilla" },
+				    { 976, "IP", "Experiencia del Alumno", "Oficina técnica Construcción · Melipilla" },
+				    { 983, "IP", "Espacios Académicos", "Reconversión salas 301–304 · Melipilla" },
+				    { 987, "IP", "Experiencia del Alumno", "Lockers Ing. y Construcción · Melipilla" },
+				    { 989, "IP", "Espacios Académicos", "Habilitación Sala Híbrida 511 · Plaza Norte" },
+				    { 990, "IP", "Espacios Académicos", "Habilitación Sala Híbrida 511 · Plaza Norte" },
+				    { 991, "IP", "Experiencia del Alumno", "Mejora acceso HUB de Innovación · Plaza Norte" },
+				    { 1010, "IP", "Espacios Académicos", "Unión salas 403–404 · Plaza Oeste" },
+				    { 1017, "IP", "Experiencia del Alumno", "Ampliación DD Hub · Plaza Vespucio" },
+				    { 1021, "IP", "Espacios Administrativos", "Mejora cortina acceso Boulevard · Plaza Vespucio" },
+				    { 1023, "IP", "Clima", "Aire acondicionado laboratorio CTA · Plaza Vespucio" },
+				    { 1036, "IP", "Experiencia del Alumno", "Centro atención estudiante CASE · Puente Alto" },
+				    { 1051, "IP", "Espacios Académicos", "Cielos acústicos · Puerto Montt" },
+				    { 1053, "IP", "Experiencia del Alumno", "Alero cierre tenso casino · Puerto Montt" },
+				    { 1054, "IP", "Experiencia del Alumno", "Alero cierre tenso casino · Puerto Montt" },
+				    { 1059, "IP", "Espacios Académicos", "Portón taller dinamómetro · Puerto Montt" },
+				    { 1060, "IP", "Espacios Académicos", "Portón taller dinamómetro · Puerto Montt" },
+				    { 1061, "IP", "Espacios Académicos", "Mejora extracción taller de mecánica · San Bernardo" },
+				    { 1072, "IP", "Experiencia del Alumno", "Casilleros metálicos Ing. y Constr. · San Bernardo" },
+				    { 1073, "IP", "Espacios Académicos", "Mobiliario Laboratorios PC SC2 · San Carlos" },
+				    { 1074, "IP", "Espacios Académicos", "Conectividad Laboratorios SC2 · San Carlos" },
+				    { 1075, "IP", "Espacios Académicos", "Electricidad y mobiliario Lab. SC1 · San Carlos" },
+				    { 1076, "IP", "Espacios Académicos", "Electricidad y mobiliario Lab. SC1 · San Carlos" },
+				    { 1077, "IP", "Espacios Académicos", "Conversión salas actuación · San Carlos" },
+				    { 1090, "IP", "Espacios Académicos", "Panel acústico · Valparaíso" },
+				    { 1091, "IP", "Espacios Académicos", "Luminaria salas de clases · Valparaíso" },
+				    { 1092, "IP", "Espacios Académicos", "Campana taller 401 Cousiño · Valparaíso" },
+				    { 1093, "IP", "Espacios Académicos", "Mesones Laboratorio PC · Valparaíso" },
+				    { 1094, "IP", "Espacios Académicos", "Sillas Laboratorio PC · Valparaíso" },
+				    { 1099, "IP", "Experiencia del Alumno", "Nuevo sistema de control de acceso · Valparaíso" },
+				    { 1104, "IP", "Experiencia del Alumno", "Mejora piso multicancha · Villarrica" },
+				    { 1114, "IP", "Espacios Académicos", "Sillas CTA / Estudio de Sonido · Viña del Mar" },
+				    { 1154, "IP", "Espacios Académicos", "Sillas CTA / Estudio de Sonido · Viña del Mar" },
+				    { 1134, "IP", "Espacios Académicos", "Sala Proyectos TP1 Edificio CTI · Viña del Mar" },
+				    { 1135, "IP", "Espacios Académicos", "Acústica salas Edificios Norte/Sur · Viña del Mar" },
+				    { 1136, "IP", "Infraestructura (normalización)", "Habilitación espacios estudiantiles: Casino y Cowork · Alameda y Antonio Varas" },
+				    { 1137, "IP", "Infraestructura (normalización)", "Habilitación espacios estudiantiles: Casino y Cowork · Alameda y Antonio Varas" },
+				    { 1138, "IP", "Infraestructura (normalización)", "Habilitación espacios estudiantiles: Casino y Cowork · Alameda y Antonio Varas" },
+				    { 1143, "IP", "Infraestructura (normalización)", "Pintura epóxica talleres de mecánica · San Bernardo y San Joaquín" },
+				    { 1151, "IP", "Infraestructura (normalización)", "Pintura epóxica talleres de mecánica · San Bernardo y San Joaquín" },
+				    { 1153, "IP", "Espacios Académicos", "Salas y Laboratorios AV y Frobel · Antonio Varas" },
+				    { 1158, "IP", "Espacios Administrativos", "Espacios valija y bodega · Casa Central" },
+				    { 1159, "IP", "Centralizado", "Biometría facial control de acceso · 12 sedes" },
+				    { 1160, "IP", "Centralizado", "Biometría facial control de acceso · 12 sedes" },
+				    { 1161, "IP", "Centralizado", "Biometría facial control de acceso · 12 sedes" },
+				    { 1162, "IP", "Centralizado", "Biometría facial control de acceso · 12 sedes" },
+				    { 1163, "IP", "Centralizado", "Biometría facial control de acceso · 12 sedes" },
+				    { 1164, "IP", "Centralizado", "Biometría facial control de acceso · 12 sedes" },
+				    { 1166, "IP", "Centralizado", "Biometría facial control de acceso · 12 sedes" },
+				    { 1167, "IP", "Centralizado", "Biometría facial control de acceso · 12 sedes" },
+				    { 1168, "IP", "Centralizado", "Biometría facial control de acceso · 12 sedes" },
+				    { 1169, "IP", "Centralizado", "Biometría facial control de acceso · 12 sedes" },
+				    { 1170, "IP", "Centralizado", "Biometría facial control de acceso · 12 sedes" },
+				    { 1171, "IP", "Centralizado", "Biometría facial control de acceso · 12 sedes" },
+				    { 1252, "FD", "Habilitación de espacios", "Centro de acondicionamiento físico · Alonso Ovalle" },
+				    { 1253, "FD", "Baños e instalaciones sanitarias", "Remodelación baños 3er piso SC1 · San Carlos" },
+				    { 1255, "FD", "Seguridad: incendio y control de acceso", "Cierre perimetral CTA Quillota · Valparaíso" },
+				    { 1259, "FD", "Baños e instalaciones sanitarias", "Estandarización baños etapa 1 · Valparaíso" },
+				    { 1271, "FD", "Regularización y normalización", "Regularización · Alameda" },
+				    { 1273, "FD", "Accesibilidad universal", "Ascensor etapa 2 · Viña del Mar" }
+				} )
+

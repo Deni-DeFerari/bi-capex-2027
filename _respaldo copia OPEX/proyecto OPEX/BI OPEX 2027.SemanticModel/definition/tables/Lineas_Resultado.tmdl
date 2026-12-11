@@ -1,0 +1,58 @@
+/// Filas del estado de resultados (lámina 6). Tabla desconectada: las medidas de línea la leen con SELECTEDVALUE.
+table Lineas_Resultado
+	lineageTag: b0222df3-60a3-5753-ae49-038d738dcc4c
+
+	column Orden
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e084815c-d585-5a52-8bec-bbd2d23aa486
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Linea
+		dataType: string
+		lineageTag: 20a67384-408f-5935-b16d-2c933b72df4e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Linea]
+		sortByColumn: Orden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tipo_Linea
+		dataType: string
+		isHidden
+		lineageTag: 6b0d31db-4191-5dfd-a5b0-902ff895aae4
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Tipo_Linea]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Lineas_Resultado = calculated
+		mode: import
+		source =
+				// Las filas del estado de resultados, en el orden de la lámina 6.
+				DATATABLE (
+				    "Orden",      INTEGER,
+				    "Linea",      STRING,
+				    "Tipo_Linea", STRING,
+				    {
+				        { 1, "Ingresos de Operación",      "Monto" },
+				        { 2, "Costo Docente",              "Monto" },
+				        { 3, "Costo Planta",               "Monto" },
+				        { 4, "Gastos Generales",           "Monto" },
+				        { 5, "Beca Materiales",            "Monto" },
+				        { 6, "Plan Estratégico",           "Monto" },
+				        { 7, "Total Gastos Operacionales", "Total" },
+				        { 8, "Resultado Operacional",      "Total" },
+				        { 9, "Margen Operacional",         "Porcentaje" }
+				    }
+				)
+
+	annotation PBI_Id = b0222df360a35753ae49038d738dcc4c
+

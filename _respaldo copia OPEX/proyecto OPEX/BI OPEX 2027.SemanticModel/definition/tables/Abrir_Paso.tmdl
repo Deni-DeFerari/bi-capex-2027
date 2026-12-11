@@ -1,0 +1,33 @@
+/// Paso de la cascada Cierre 2026 → Ppto 2027 (página de Python) que se abre en sus unidades dentro del puente. Tabla desconectada.
+table Abrir_Paso
+	lineageTag: edb82d76-5fd4-4d51-a11a-ea61c133299d
+
+	column Paso
+		dataType: string
+		lineageTag: a912a17e-4929-4646-8fa4-806c4b94c743
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Paso]
+		sortByColumn: Orden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9bb8a1bf-fa5d-4ca6-9799-29eac29b43ff
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Abrir_Paso = calculated
+		mode: import
+		source =
+				UNION (
+				    DISTINCT ( SELECTCOLUMNS ( FILTER ( Presupuesto_OPEX, Presupuesto_OPEX[Escenario] IN { "Estimación cierre 2026", "Presupuesto 2027" } ), "Paso", Presupuesto_OPEX[Vicerrectoria_Direccion], "Orden", Presupuesto_OPEX[Orden_VR] ) ),
+				    ROW ( "Paso", "Otras unidades", "Orden", 99999 )
+				)
+

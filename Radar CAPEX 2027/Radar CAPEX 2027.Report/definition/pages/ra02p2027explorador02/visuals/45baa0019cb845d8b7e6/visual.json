@@ -1,0 +1,312 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "45baa0019cb845d8b7e6",
+  "position": {
+    "x": 40,
+    "y": 190,
+    "z": 20000,
+    "height": 842,
+    "width": 1840,
+    "tabOrder": 20000
+  },
+  "visual": {
+    "visualType": "decompositionTreeVisual",
+    "query": {
+      "queryState": {
+        "Analyze": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Presupuesto 2027"
+                }
+              },
+              "queryRef": "_Medidas.Presupuesto 2027",
+              "nativeQueryRef": "Presupuesto 2027",
+              "displayName": "Presupuesto 2027 · MM$"
+            }
+          ]
+        },
+        "ExplainBy": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Sede"
+                    }
+                  },
+                  "Property": "Sede"
+                }
+              },
+              "queryRef": "Dim_Sede.Sede",
+              "nativeQueryRef": "Sede",
+              "active": true,
+              "displayName": "Sede"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Agrupacion"
+                    }
+                  },
+                  "Property": "Agrupacion"
+                }
+              },
+              "queryRef": "Dim_Agrupacion.Agrupacion",
+              "nativeQueryRef": "Agrupacion",
+              "active": false,
+              "displayName": "Agrupación"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Agrupacion"
+                    }
+                  },
+                  "Property": "Subagrupacion"
+                }
+              },
+              "queryRef": "Dim_Agrupacion.Subagrupacion",
+              "nativeQueryRef": "Subagrupacion",
+              "active": false,
+              "displayName": "Subagrupación"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Unidad"
+                    }
+                  },
+                  "Property": "Unidad"
+                }
+              },
+              "queryRef": "Dim_Unidad.Unidad",
+              "nativeQueryRef": "Unidad",
+              "active": false,
+              "displayName": "Escuela / unidad"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Presupuesto_CAPEX_2027"
+                    }
+                  },
+                  "Property": "Tipo_Item"
+                }
+              },
+              "queryRef": "Presupuesto_CAPEX_2027.Tipo_Item",
+              "nativeQueryRef": "Tipo_Item",
+              "active": false,
+              "displayName": "Tipo de ítem"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Presupuesto_CAPEX_2027"
+                    }
+                  },
+                  "Property": "Ejecutor"
+                }
+              },
+              "queryRef": "Presupuesto_CAPEX_2027.Ejecutor",
+              "nativeQueryRef": "Ejecutor",
+              "active": false,
+              "displayName": "Ejecutor"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Presupuesto_CAPEX_2027"
+                    }
+                  },
+                  "Property": "Nombre_Solicitud"
+                }
+              },
+              "queryRef": "Presupuesto_CAPEX_2027.Nombre_Solicitud",
+              "nativeQueryRef": "Nombre_Solicitud",
+              "active": false,
+              "displayName": "Proyecto"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Presupuesto_CAPEX_2027"
+                    }
+                  },
+                  "Property": "Item"
+                }
+              },
+              "queryRef": "Presupuesto_CAPEX_2027.Item",
+              "nativeQueryRef": "Item",
+              "active": false,
+              "displayName": "Ítem"
+            }
+          ]
+        }
+      }
+    },
+    "expansionStates": [
+      {
+        "roles": [
+          "ExplainBy"
+        ],
+        "levels": [
+          {
+            "queryRefs": [
+              "Dim_Sede.Sede"
+            ],
+            "isCollapsed": true,
+            "isPinned": true
+          },
+          {
+            "queryRefs": [
+              "Dim_Agrupacion.Agrupacion"
+            ],
+            "isCollapsed": true
+          },
+          {
+            "queryRefs": [
+              "Dim_Agrupacion.Subagrupacion"
+            ],
+            "isCollapsed": true
+          },
+          {
+            "queryRefs": [
+              "Dim_Unidad.Unidad"
+            ],
+            "isCollapsed": true
+          },
+          {
+            "queryRefs": [
+              "Presupuesto_CAPEX_2027.Tipo_Item"
+            ],
+            "isCollapsed": true
+          },
+          {
+            "queryRefs": [
+              "Presupuesto_CAPEX_2027.Ejecutor"
+            ],
+            "isCollapsed": true
+          },
+          {
+            "queryRefs": [
+              "Presupuesto_CAPEX_2027.Nombre_Solicitud"
+            ],
+            "isCollapsed": true
+          },
+          {
+            "queryRefs": [
+              "Presupuesto_CAPEX_2027.Item"
+            ],
+            "isCollapsed": true
+          }
+        ],
+        "root": {}
+      }
+    ],
+    "objects": {
+      "tree": [
+        {
+          "properties": {
+            "effectiveBarsPerLevel": {
+              "expr": {
+                "Literal": {
+                  "Value": "11L"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Árbol del Presupuesto 2027 · MM$'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "13D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Haz clic en + y elige por qué abrir cada nivel: agrupación, sede, escuela, tipo de ítem, ejecutor, proyecto o ítem'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

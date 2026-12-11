@@ -1,0 +1,70 @@
+/// Reporte SAP 2026 por OCO (capex.txt).
+table Ejecucion_SAP_2026
+	isHidden
+	lineageTag: 903f519a-a78c-5b59-a33d-8e42949e7321
+
+	column OCO
+		dataType: int64
+		formatString: 0
+		lineageTag: 6a1bf879-3767-5fe9-99f9-f8dcefb8a253
+		summarizeBy: none
+		sourceColumn: OCO
+
+		annotation SummarizationSetBy = Automatic
+
+	column Descripcion_OCO
+		dataType: string
+		lineageTag: 936664dc-8702-53ab-b7e3-0b6f1f1b3c0d
+		summarizeBy: none
+		sourceColumn: Descripcion_OCO
+
+		annotation SummarizationSetBy = Automatic
+
+	column Real
+		dataType: double
+		formatString: #,0
+		lineageTag: d89f44c2-f8db-59e3-ac72-48f8f4740d21
+		summarizeBy: sum
+		sourceColumn: Real
+
+		annotation SummarizationSetBy = Automatic
+
+	column Asignado
+		dataType: double
+		formatString: #,0
+		lineageTag: 53136b34-ea28-57d3-a9c3-dbd206bba7a5
+		summarizeBy: sum
+		sourceColumn: Asignado
+
+		annotation SummarizationSetBy = Automatic
+
+	column En_IP_NO_T1
+		dataType: boolean
+		lineageTag: 14dab06f-8028-4904-8296-7f3e9afd0ab3
+		summarizeBy: none
+		sourceColumn: En_IP_NO_T1
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Ejecucion_SAP_2026 = m
+		mode: import
+		source =
+				// Reporte SAP 2026 (capex.txt) por OCO, tal como lo lee el Cuadro de Mando.
+				// Se carga para la página de control (ejecución SAP que no está en las matrices).
+				let
+				    Origen = #"Ejecución 2026",
+				    Sel = Table.SelectColumns(Origen, {"Órdenes.1", "Órdenes.2", "Real", "Asignado"}),
+				    Ren = Table.RenameColumns(Sel, {{"Órdenes.1", "OCO"}, {"Órdenes.2", "Descripcion_OCO"}, {"Real", "Real"}, {"Asignado", "Asignado"}}),
+				    Tipos = Table.TransformColumnTypes(Ren, {{"OCO", Int64.Type}, {"Descripcion_OCO", type text}, {"Real", type number}, {"Asignado", type number}}),
+				    // v2_9: OCO que en la matriz CM 2026 están en líneas IP «NO T1» (ejecución anticipada del Presupuesto 2027)
+				    Up = (v) => Text.Upper(Text.Trim(if v = null then "" else Text.From(v))),
+				    NoT1 = List.Buffer(List.Distinct(List.RemoveNulls(List.Transform(Table.SelectRows(Table.RemoveRowsWithErrors(#"CapexRegular26 IP +esp y FD", {"OCO", "Empresa", "Trimestre"}),
+				               each (try (Up([Empresa]) = "IP" and Up([Trimestre]) = "NO T1") otherwise false) = true)[OCO], each try Int64.From(_) otherwise null)))),
+				    Marca = Table.AddColumn(Tipos, "En_IP_NO_T1", each (try List.Contains(NoT1, [OCO]) otherwise false) = true, type logical)
+				in
+				    Marca
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+

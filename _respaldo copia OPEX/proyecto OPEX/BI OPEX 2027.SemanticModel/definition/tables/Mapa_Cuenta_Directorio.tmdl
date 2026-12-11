@@ -1,0 +1,210 @@
+/// Grupo de cuenta de la base → agrupado que usa el directorio en sus láminas.
+table Mapa_Cuenta_Directorio
+	lineageTag: c3407630-2af6-547e-b41a-fa18c0569e1a
+
+	column Agrupacion
+		dataType: string
+		lineageTag: 871c5e4c-fa1f-5e29-a81a-53ec52434b62
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Agrupacion]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Grupo_Cuenta
+		dataType: string
+		lineageTag: fbb7da0b-0746-5a36-b90b-94c0c3a2197e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Grupo_Cuenta]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Grupo_Directorio
+		dataType: string
+		lineageTag: d17c3395-910d-5944-9afe-a5508abeb011
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Grupo_Directorio]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden_Directorio
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: bfb2390c-3d08-5237-a6cf-bdf557b1f63e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden_Directorio]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Es_Agregado
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: bffbf855-acfe-5d44-a1d3-08b5f532971c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Es_Agregado]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Clave_Cuenta
+		dataType: string
+		isHidden
+		lineageTag: bb074289-a886-5a5c-bd81-bf62caa65c92
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Clave_Cuenta]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Agrupacion_Directorio
+		dataType: string
+		lineageTag: ec34b33c-d8e5-5f72-89b7-dc54580610af
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Agrupacion_Directorio]
+		sortByColumn: Agrupacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cuenta_Directorio
+		dataType: string
+		lineageTag: d81f11a4-2243-5d99-bca0-5ca72cb5d76f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Cuenta_Directorio]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Mapa_Cuenta_Directorio = calculated
+		mode: import
+		source =
+				// Traduce el "Grupo Cuenta" de la base al agrupado del directorio. Tres
+				// agregaciones reales (Costo Docente y Costo Planta "04 - Beneficios", Gastos
+				// Generales "20 - Servicio Personal Externo"); el resto son diferencias de
+				// nombre. La clave es Agrupacion + Grupo_Cuenta: "01 - Sueldos" existe en
+				// Costo Docente y en Costo Planta.
+				VAR Base =
+				    DATATABLE (
+				        "Agrupacion",        STRING,
+				        "Grupo_Cuenta",      STRING,
+				        "Grupo_Directorio",  STRING,
+				        "Orden_Directorio",  INTEGER,
+				        "Es_Agregado",       BOOLEAN,
+				        {
+				            // ── 1-Ingresos ────────────────────────────────────────────────────────
+				            { "1-Ingresos", "01 - Matriculas",                            "01 - Matrículas",                  1, FALSE },
+				            { "1-Ingresos", "02 - Cuotas",                                "02 - Cuotas",                      2, FALSE },
+				            { "1-Ingresos", "04 - Descuentos",                            "04 - Descuentos",                  3, FALSE },
+				            { "1-Ingresos", "07 - Deficit Gratuidad",                     "07 - Déficit Gratuidad",           4, FALSE },
+				            { "1-Ingresos", "09 - Intereses por Mora",                    "09 - Intereses por Mora",          5, FALSE },
+				            { "1-Ingresos", "10 - Otros Ingresos Operacionales",          "10 - Otros Ingresos Operacionales",6, FALSE },
+				            { "1-Ingresos", "17 - Prov. Estimación Deudores Incobrables", "17 - Prov. Est. Deudores Incob.",  7, FALSE },
+				
+				            // ── 2-Costo Docente ───────────────────────────────────────────────────
+				            { "2-Costo Docente", "01 - Sueldos",                    "01 - Sueldos",               1, FALSE },
+				            { "2-Costo Docente", "02 - Bono",                       "02 - Bono",                  2, FALSE },
+				            { "2-Costo Docente", "03 - Asignación",                 "03 - Asignación",            3, FALSE },
+				            // Las cuatro que el deck junta en "04 - Beneficios"
+				            { "2-Costo Docente", "04 - Aguinaldos",                 "04 - Beneficios",            4, TRUE  },
+				            { "2-Costo Docente", "12 - Sala Cuna",                  "04 - Beneficios",            4, TRUE  },
+				            { "2-Costo Docente", "17 - Beneficios Complementarios", "04 - Beneficios",            4, TRUE  },
+				            { "2-Costo Docente", "18 - Beneficio Almuerzo Docente", "04 - Beneficios",            4, TRUE  },
+				            { "2-Costo Docente", "06 - Ayudantías académicas",      "06 - Ayudantías académicas", 5, FALSE },
+				            { "2-Costo Docente", "09 - Coordinaciones",             "09 - Coordinaciones",        6, FALSE },
+				            { "2-Costo Docente", "10 - Aporte de Empresas",         "10 - Aporte de Empresas",    7, FALSE },
+				            { "2-Costo Docente", "11 - Aporte Seguro Cesantía",     "11 - Aporte Seguro Cesantía",8, FALSE },
+				            { "2-Costo Docente", "13 - Finiquitos",                 "13 - Finiquitos",            9, FALSE },
+				            { "2-Costo Docente", "15 - Honorarios Docentes",        "15 - Honorarios Docentes",  10, FALSE },
+				            { "2-Costo Docente", "19 - Formación Docente",          "19 - Formación Docente",    11, FALSE },
+				
+				            // ── 3-Costo Planta ────────────────────────────────────────────────────
+				            { "3-Costo Planta", "01 - Sueldos",                     "01 - Sueldos",                 1, FALSE },
+				            { "3-Costo Planta", "02 - Horas Extras",                "02 - Horas Extras",            2, FALSE },
+				            { "3-Costo Planta", "03 - Bono",                         "03 - Bono",                   3, FALSE },
+				            // Las seis que el deck junta en "04 - Beneficios"
+				            { "3-Costo Planta", "04 - Aguinaldos",                  "04 - Beneficios",              4, TRUE  },
+				            { "3-Costo Planta", "09 - Uniformes",                   "04 - Beneficios",              4, TRUE  },
+				            { "3-Costo Planta", "10 - Sala Cuna",                   "04 - Beneficios",              4, TRUE  },
+				            { "3-Costo Planta", "14 - Clima",                       "04 - Beneficios",              4, TRUE  },
+				            { "3-Costo Planta", "17 - Beneficios Complementarios",  "04 - Beneficios",              4, TRUE  },
+				            { "3-Costo Planta", "19 - Beneficio Almuerzo Personal", "04 - Beneficios",              4, TRUE  },
+				            { "3-Costo Planta", "05 - Asignaciones",                "05 - Asignaciones",            5, FALSE },
+				            { "3-Costo Planta", "06 - Finiquitos",                  "06 - Finiquitos",              6, FALSE },
+				            { "3-Costo Planta", "07 - Aporte de Empresas",          "07 - Aporte de Empresas",      7, FALSE },
+				            { "3-Costo Planta", "08 - Aporte Seguro Cesantía",      "08 - Aporte Seguro Cesantía",  8, FALSE },
+				            { "3-Costo Planta", "11 - Costo Empresa Capacitación",  "11 - Costo Empresa Capacitación", 9, FALSE },
+				            { "3-Costo Planta", "12 - Honorarios",                  "12 - Honorarios",             10, FALSE },
+				            { "3-Costo Planta", "13 - Ayudantías de Servicios",     "13 - Ayudantías de Servicios",11, FALSE },
+				
+				            // ── 4-Gastos Generales ────────────────────────────────────────────────
+				            { "4-Gastos Generales", "01 - Servicios Profesionales",       "01 - Servicios Profesionales",  1, FALSE },
+				            { "4-Gastos Generales", "02 - Mantenciones",                  "02 - Mantenciones",             2, FALSE },
+				            { "4-Gastos Generales", "03 - Gastos De Oficina",             "03 - Gastos De Oficina",        3, FALSE },
+				            { "4-Gastos Generales", "04 - Gastos De Enseñanza",           "04 - Gastos De Enseñanza",      4, FALSE },
+				            { "4-Gastos Generales", "05 - Seguros Generales",             "05 - Seguros Generales",        5, FALSE },
+				            { "4-Gastos Generales", "06 - Arriendos",                     "06 - Arriendos",                6, FALSE },
+				            { "4-Gastos Generales", "07 - Gastos De Viaje",               "07 - Gastos De Viaje",          7, FALSE },
+				            { "4-Gastos Generales", "08 - Consumos Básicos",              "08 - Consumos Básicos",         8, FALSE },
+				            { "4-Gastos Generales", "09 - Telecomunicaciones",            "09 - Telecomunicaciones",       9, FALSE },
+				            { "4-Gastos Generales", "10 - Publicidad Y Promoción",        "10 - Publicidad Y Promoción",  10, FALSE },
+				            { "4-Gastos Generales", "11 - Otros Gastos General",          "11 - Otros Gastos Generales",  11, FALSE },
+				            { "4-Gastos Generales", "12 - Comisión por Recaudación",      "12 - Comisión por Recaudación",12, FALSE },
+				            { "4-Gastos Generales", "12 - Reclutamiento y Selección",     "12 - Reclutamiento y Selección",13,FALSE },
+				            { "4-Gastos Generales", "13 - Arriendos Inmuebles Fundación", "13 - Arriendos Inm. Fundación",14, FALSE },
+				            { "4-Gastos Generales", "14 - Arriendos Inmuebles Mall",      "14 - Arriendos Inm. Mall",     15, FALSE },
+				            // Las tres que el deck junta en "20 - Servicio Personal Externo"
+				            { "4-Gastos Generales", "20 - Servicio de Seguridad",          "20 - Servicio Personal Externo",16, TRUE },
+				            { "4-Gastos Generales", "21 - Servicio de Aseo y Jardineria",  "20 - Servicio Personal Externo",16, TRUE },
+				            { "4-Gastos Generales", "22 - Servicio de Personal Externo",   "20 - Servicio Personal Externo",16, TRUE },
+				
+				            // ── 5-Provisiones Centrales ───────────────────────────────────────────
+				            // No están en el libro: entran como filas propias desde la consulta.
+				            { "5-Beca Materiales", "Beca Materiales",  "Beca Materiales",  1, FALSE },
+				            { "6-Plan Estratégico", "Plan Estratégico", "Plan Estratégico", 2, FALSE },
+				
+				            // ── Liceo, Fundación y P&S (cifras de su presentación) ──────────────
+				            { "1-Ingresos", "03 - Subvenciones Estatales", "03 - Subvenciones Estatales", 8, FALSE },
+				            { "1-Ingresos", "03.1 Subvención normal", "03 - Subvenciones Estatales", 8, TRUE },
+				            { "1-Ingresos", "03.2 Subvención SEP prioritario", "03 - Subvenciones Estatales", 8, TRUE },
+				            { "1-Ingresos", "03.3 Subvención SEP preferente", "03 - Subvenciones Estatales", 8, TRUE },
+				            { "1-Ingresos", "03.4 Subvención mantenimiento", "03 - Subvenciones Estatales", 8, TRUE },
+				            { "1-Ingresos", "03.5 Subvención pro retención", "03 - Subvenciones Estatales", 8, TRUE },
+				            { "1-Ingresos", "03.6 Reforma previsional", "03 - Subvenciones Estatales", 8, TRUE },
+				            { "1-Ingresos", "03.7 Remuneraciones", "03 - Subvenciones Estatales", 8, TRUE },
+				            { "1-Ingresos", "(Total de la agrupación)", "Total de la agrupación", 99, FALSE },
+				            { "2-Costos Operacionales", "(Total de la agrupación)", "Total de la agrupación", 99, FALSE },
+				            { "3-Costo Planta", "(Total de la agrupación)", "Total de la agrupación", 99, FALSE },
+				            { "4-Gastos Generales", "(Total de la agrupación)", "Total de la agrupación", 99, FALSE },
+				            { "2-Costo Docente", "(Redondeo de la lámina)", "Redondeo de la lámina", 98, FALSE },
+				            { "3-Costo Planta", "(Redondeo de la lámina)", "Redondeo de la lámina", 98, FALSE },
+				            { "4-Gastos Generales", "(Redondeo de la lámina)", "Redondeo de la lámina", 98, FALSE },
+				            { "1-Ingresos", "(Redondeo de la lámina)", "Redondeo de la lámina", 98, FALSE }
+				        }
+				    )
+				RETURN
+				    ADDCOLUMNS (
+				        ADDCOLUMNS (
+				            Base,
+				            "Clave_Cuenta", [Agrupacion] & " | " & [Grupo_Cuenta],
+				            "Agrupacion_Directorio",
+				                SWITCH (
+				                    [Agrupacion],
+				                    "1-Ingresos", "Ingresos de Operación",
+				                    "2-Costo Docente", "Costo Docente",
+				                    "2-Costos Operacionales", "Costos Operacionales",
+				                    "3-Costo Planta", "Costo Planta",
+				                    "4-Gastos Generales", "Gastos Generales",
+				                    "5-Beca Materiales", "Beca Materiales",
+				                    "6-Plan Estratégico", "Plan Estratégico",
+				                    [Agrupacion]
+				                )
+				        ),
+				        "Cuenta_Directorio", [Agrupacion_Directorio] & " · " & [Grupo_Directorio]
+				    )
+
+	annotation PBI_Id = c34076302af6547eb41afa18c0569e1a
+

@@ -1,0 +1,156 @@
+/// Las diferencias de egresos 2027 contra la lámina 6, calculadas en cada actualización.
+table Diferencias_Directorio
+	lineageTag: a3c9ed8a-8048-52c1-b467-d216d6a9a9ec
+
+	column Orden
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 668b4901-fe15-5814-b2b2-09d2b1dda642
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Diferencia
+		dataType: string
+		lineageTag: 193f3a27-96fd-5665-a501-b47cf738c305
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Diferencia]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Monto_Lamina
+		dataType: double
+		formatString: #,0;-#,0;0
+		lineageTag: 71887b52-0fc2-5a92-9c12-f931c947f0b1
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Monto_Lamina]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Monto_BI
+		dataType: double
+		formatString: #,0.0;-#,0.0;0.0
+		lineageTag: 84a452bf-b3fd-55a7-949a-20d2fab481bd
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Monto_BI]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Monto_MM
+		dataType: double
+		formatString: #,0.0;-#,0.0;0.0
+		lineageTag: f11f2f80-c200-5f71-98a5-b08fa5b5834f
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Monto_MM]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Estado
+		dataType: string
+		lineageTag: 20c0bca2-482c-5875-8a3f-bae876f8abee
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Estado]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Detalle
+		dataType: string
+		lineageTag: 92826587-d2ee-5ccc-8a78-63a37b7e69d4
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Detalle]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Diferencias_Directorio = calculated
+		mode: import
+		source =
+				// Diferencias entre la base y lo presentado al directorio, nombradas y medidas.
+				// Las tres primeras explican por qué el libro solo no alcanza el total de la
+				// lámina 6; las tres siguientes son láminas que no siguen a su propia base.
+				// MM$ con el signo de la presentación. Se recalcula en cada actualización.
+				VAR IP = "Instituto Profesional"
+				VAR Esc = "Presupuesto 2027"
+				VAR fnMM = 1000000
+				VAR corr =
+				    SUMX (
+				        FILTER ( Presupuesto_OPEX, Presupuesto_OPEX[Es_Corregido] ),
+				        Presupuesto_OPEX[Monto_Resultado]
+				    ) / fnMM
+				VAR nCorr = COUNTROWS ( FILTER ( Presupuesto_OPEX, Presupuesto_OPEX[Es_Corregido] ) )
+				VAR beca =
+				    SUMX (
+				        FILTER ( Presupuesto_OPEX,
+				            Presupuesto_OPEX[Es_Provision] && Presupuesto_OPEX[Escenario] = Esc
+				                && Presupuesto_OPEX[Grupo_Cuenta] = "Beca Materiales" ),
+				        Presupuesto_OPEX[Monto_Resultado]
+				    ) / fnMM
+				VAR plan =
+				    SUMX (
+				        FILTER ( Presupuesto_OPEX,
+				            Presupuesto_OPEX[Es_Provision] && Presupuesto_OPEX[Escenario] = Esc
+				                && Presupuesto_OPEX[Grupo_Cuenta] = "Plan Estratégico" ),
+				        Presupuesto_OPEX[Monto_Resultado]
+				    ) / fnMM
+				// Lámina 10, Estimación cierre 2026: total de ingresos en la base
+				VAR ing26 =
+				    SUMX (
+				        FILTER ( Presupuesto_OPEX,
+				            Presupuesto_OPEX[Sociedad] = IP && Presupuesto_OPEX[Escenario] = "Estimación cierre 2026"
+				                && NOT Presupuesto_OPEX[Es_Egreso] ),
+				        Presupuesto_OPEX[Monto_Resultado]
+				    ) / fnMM
+				// Lámina 12, Costo Docente 2027 en la base
+				VAR cd27 =
+				    SUMX (
+				        FILTER ( Presupuesto_OPEX,
+				            Presupuesto_OPEX[Sociedad] = IP && Presupuesto_OPEX[Escenario] = Esc
+				                && Presupuesto_OPEX[Agrupacion] = "2-Costo Docente" ),
+				        Presupuesto_OPEX[Monto_Resultado]
+				    ) / fnMM
+				// Lámina 21 = VREG P&S (unidad VREG_PS) 2027 en la base
+				VAR vreg27 =
+				    SUMX (
+				        FILTER ( Presupuesto_OPEX,
+				            Presupuesto_OPEX[Sociedad] = IP && Presupuesto_OPEX[Escenario] = Esc
+				                && Presupuesto_OPEX[Vicerrectoria_Direccion] = "VREG P&S" ),
+				        Presupuesto_OPEX[Monto_Resultado]
+				    ) / fnMM
+				RETURN
+				    UNION (
+				        ROW ("Orden", 4, "Diferencia", "Lámina 10 · Ingresos Estimación cierre 2026",
+				              "Monto_Lamina", 306610.0, "Monto_BI", ing26, "Monto_MM", ing26 - 306610.0,
+				              "Estado", "Error de la lámina",
+				              "Detalle", "La tabla dinámica y la lámina 6 dan el valor del BI." ),
+				        ROW ("Orden", 1, "Diferencia", "Rectoría · Costo Planta 2027",
+				              "Monto_Lamina", BLANK (), "Monto_BI", corr, "Monto_MM", BLANK (),
+				              "Estado", "Corregida con la tabla dinámica TD VR",
+				              "Detalle", FORMAT ( nCorr, "0" ) & " celdas #REF! en el libro (CeCo 1). Reparar en el origen." ),
+				        ROW ("Orden", 2, "Diferencia", "Beca Materiales 2027",
+				              "Monto_Lamina", BLANK (), "Monto_BI", beca, "Monto_MM", BLANK (),
+				              "Estado", "Carga manual",
+				              "Detalle", "Fuera del libro. Monto de la lámina 6." ),
+				        ROW ("Orden", 3, "Diferencia", "Plan Estratégico 2027",
+				              "Monto_Lamina", BLANK (), "Monto_BI", plan, "Monto_MM", BLANK (),
+				              "Estado", "Carga manual",
+				              "Detalle", "Fuera del libro. Monto de la lámina 6." ),
+				        ROW ("Orden", 5, "Diferencia", "Lámina 12 · Costo Docente 2027",
+				              "Monto_Lamina", -94035.0, "Monto_BI", cd27, "Monto_MM", cd27 + 94035.0,
+				              "Estado", "Error de la lámina",
+				              "Detalle", "El detalle de la lámina suma 94.032; la tabla dinámica, 94.034." ),
+				        ROW ("Orden", 6, "Diferencia", "Lámina 21 · Resultado VREG P&S 2027",
+				              "Monto_Lamina", 416.0, "Monto_BI", vreg27, "Monto_MM", vreg27 - 416.0,
+				              "Estado", "Explicada",
+				              "Detalle", "La lámina 21 muestra VREG P&S (unidad VREG_PS). Su Costo Planta es de toda la VREG y en el BI está en VREG IP." )
+				    )
+
+	annotation PBI_Id = a3c9ed8a804852c1b467d216d6a9a9ec
+

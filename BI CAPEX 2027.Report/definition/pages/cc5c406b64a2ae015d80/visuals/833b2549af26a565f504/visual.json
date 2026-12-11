@@ -1,0 +1,72 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "833b2549af26a565f504",
+  "position": {
+    "x": 1584,
+    "y": 132,
+    "z": 9000,
+    "height": 40,
+    "width": 312,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "slicer",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Base_CAPEX_2026"
+                    }
+                  },
+                  "Property": "Cartera_CM"
+                }
+              },
+              "queryRef": "Base_CAPEX_2026.Cartera_CM",
+              "nativeQueryRef": "Cartera_CM",
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "data": [
+        {
+          "properties": {
+            "mode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Dropdown'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "orientation": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true,
+    "syncGroup": {
+      "groupName": "Base_CAPEX_2026_Cartera_CM",
+      "fieldChanges": true,
+      "filterChanges": true
+    }
+  }
+}

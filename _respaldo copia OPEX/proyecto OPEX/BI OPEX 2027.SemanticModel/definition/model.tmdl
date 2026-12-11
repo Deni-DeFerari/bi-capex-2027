@@ -1,0 +1,36 @@
+model Model
+	culture: es-MX
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-CL
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["Presupuesto_OPEX","Maestro_CeCo","_Medidas"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Presupuesto_OPEX
+ref table Maestro_CeCo
+ref table Dim_Escenario
+ref table Mapa_Cuenta_Directorio
+ref table Directorio_Agrupacion
+ref table Lineas_Resultado
+ref table Diferencias_Directorio
+ref table Control_Calidad_OPEX
+ref table _Medidas
+ref table Comentarios_Presentacion
+ref table Cascada_Pasos
+ref table Tipo_Valor
+ref table Comparacion_A
+ref table Comparacion_B
+ref table Eje_Comparacion
+ref table Abrir_Agrupacion
+ref table Abrir_Grupo
+ref table Abrir_Paso
+ref table Abrir_Detalle
+
+ref cultureInfo es-MX
+

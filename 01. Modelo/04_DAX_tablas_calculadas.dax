@@ -1,0 +1,199 @@
+-- Copia de lectura. La fuente de verdad es la carpeta 'BI CAPEX 2027.SemanticModel':
+-- si se edita algo, se edita allá o en Power BI Desktop.
+
+-- ═══ Dim_Agrupacion ═══
+Dim_Agrupacion =
+// Agrupaciones de 2027, de 2026 y de las láminas. Ordenar siempre por las columnas Orden_.
+VAR k27 = SELECTCOLUMNS ( Presupuesto_CAPEX_2027,
+    "Sociedad", Presupuesto_CAPEX_2027[Sociedad], "Agrupacion", Presupuesto_CAPEX_2027[Agrupacion],
+    "Subagrupacion", Presupuesto_CAPEX_2027[Subagrupacion], "Detalle", Presupuesto_CAPEX_2027[Detalle] )
+VAR k26 = SELECTCOLUMNS ( Base_CAPEX_2026,
+    "Sociedad", Base_CAPEX_2026[Sociedad], "Agrupacion", Base_CAPEX_2026[Agrupacion],
+    "Subagrupacion", Base_CAPEX_2026[Subagrupacion], "Detalle", Base_CAPEX_2026[Detalle] )
+VAR kl = SELECTCOLUMNS ( FILTER ( Cifras_Presentacion, Cifras_Presentacion[Nivel] = 3 ),
+    "Sociedad", Cifras_Presentacion[Sociedad], "Agrupacion", Cifras_Presentacion[Agrupacion],
+    "Subagrupacion", Cifras_Presentacion[Subagrupacion], "Detalle", Cifras_Presentacion[Detalle] )
+VAR base = DISTINCT ( UNION ( k27, k26, kl ) )
+RETURN
+    ADDCOLUMNS (
+        base,
+        "Clave_Detalle", [Sociedad] & "|" & [Agrupacion] & "|" & [Subagrupacion] & "|" & [Detalle],
+        "Clave_Subagrupacion", [Sociedad] & "|" & [Agrupacion] & "|" & [Subagrupacion],
+        "Clave_Agrupacion", [Sociedad] & "|" & [Agrupacion],
+        // Mismos nombres que Dim_Sociedad (no se lee de ella: está relacionada con esta tabla).
+        "Entidad", SWITCH ( [Sociedad], "IP", "Instituto Profesional", "FD", "Fundación Duoc UC", "Liceo", "Liceo Politécnico Andes", [Sociedad] ),
+        "Orden_Entidad", SWITCH ( [Sociedad], "IP", 1, "FD", 2, "Liceo", 3, 9 ),
+        "Orden_Agrupacion", VAR s = [Sociedad] VAR a = [Agrupacion]
+            RETURN COALESCE ( MINX ( FILTER ( Orden_Agrupacion, Orden_Agrupacion[Sociedad] = s && Orden_Agrupacion[Agrupacion] = a ), Orden_Agrupacion[Orden_Agrupacion] ), 99 ),
+        "Orden_Subagrupacion", VAR b = [Subagrupacion]
+            RETURN COALESCE ( MINX ( FILTER ( Orden_Subagrupacion, Orden_Subagrupacion[Subagrupacion] = b ), Orden_Subagrupacion[Orden_Subagrupacion] ), 99 ),
+        "Estado", VAR s = [Sociedad] VAR a = [Agrupacion] VAR b = [Subagrupacion]
+            VAR en2027 = NOT ISEMPTY ( FILTER ( Presupuesto_CAPEX_2027, Presupuesto_CAPEX_2027[Sociedad] = s && Presupuesto_CAPEX_2027[Agrupacion] = a && Presupuesto_CAPEX_2027[Subagrupacion] = b ) )
+            RETURN IF ( a = "Sin equivalencia", "Revisar equivalencia", IF ( en2027, "Presupuesto 2027", "Solo 2026" ) )
+    )
+
+-- ═══ Dim_Sede ═══
+Dim_Sede =
+DISTINCT ( UNION (
+    SELECTCOLUMNS ( Presupuesto_CAPEX_2027, "Sede", Presupuesto_CAPEX_2027[Sede] ),
+    SELECTCOLUMNS ( Base_CAPEX_2026, "Sede", Base_CAPEX_2026[Sede] )
+) )
+
+-- ═══ Dim_Unidad ═══
+Dim_Unidad =
+VAR u = DISTINCT ( UNION (
+    SELECTCOLUMNS ( Presupuesto_CAPEX_2027, "Unidad", Presupuesto_CAPEX_2027[Unidad] ),
+    SELECTCOLUMNS ( Base_CAPEX_2026, "Unidad", Base_CAPEX_2026[Unidad] )
+) )
+RETURN ADDCOLUMNS ( u, "Tipo_Unidad", IF ( LEFT ( [Unidad], 10 ) = "Escuela de", "Escuela", "Unidad / dirección" ) )
+
+-- ═══ Plan_Mensual_2027 ═══
+Plan_Mensual_2027 =
+// Plan mensual 2027 de la matriz (columnas 01_Enero a 12_Diciembre), una fila por línea y mes.
+VAR meses = DATATABLE ( "Orden_Mes", INTEGER, "Mes", STRING, {
+    { 1, "Enero" },
+    { 2, "Febrero" },
+    { 3, "Marzo" },
+    { 4, "Abril" },
+    { 5, "Mayo" },
+    { 6, "Junio" },
+    { 7, "Julio" },
+    { 8, "Agosto" },
+    { 9, "Septiembre" },
+    { 10, "Octubre" },
+    { 11, "Noviembre" },
+    { 12, "Diciembre" }
+} )
+VAR lineas = SELECTCOLUMNS ( Presupuesto_CAPEX_2027,
+    "Clave_Detalle", Presupuesto_CAPEX_2027[Clave_Detalle], "Sede", Presupuesto_CAPEX_2027[Sede],
+    "Unidad", Presupuesto_CAPEX_2027[Unidad], "Tipo_Item", Presupuesto_CAPEX_2027[Tipo_Item],
+    "Ejecutor", Presupuesto_CAPEX_2027[Ejecutor],
+    "M01", Presupuesto_CAPEX_2027[Mes_01],
+    "M02", Presupuesto_CAPEX_2027[Mes_02],
+    "M03", Presupuesto_CAPEX_2027[Mes_03],
+    "M04", Presupuesto_CAPEX_2027[Mes_04],
+    "M05", Presupuesto_CAPEX_2027[Mes_05],
+    "M06", Presupuesto_CAPEX_2027[Mes_06],
+    "M07", Presupuesto_CAPEX_2027[Mes_07],
+    "M08", Presupuesto_CAPEX_2027[Mes_08],
+    "M09", Presupuesto_CAPEX_2027[Mes_09],
+    "M10", Presupuesto_CAPEX_2027[Mes_10],
+    "M11", Presupuesto_CAPEX_2027[Mes_11],
+    "M12", Presupuesto_CAPEX_2027[Mes_12] )
+VAR cruce = ADDCOLUMNS ( GENERATE ( lineas, meses ), "Monto",
+    SWITCH ( [Orden_Mes], 1, [M01], 2, [M02], 3, [M03], 4, [M04], 5, [M05], 6, [M06], 7, [M07], 8, [M08], 9, [M09], 10, [M10], 11, [M11], 12, [M12] ) )
+RETURN
+    SELECTCOLUMNS ( FILTER ( cruce, [Monto] <> 0 ),
+        "Clave_Detalle", [Clave_Detalle], "Sede", [Sede], "Unidad", [Unidad], "Tipo_Item", [Tipo_Item],
+        "Ejecutor", [Ejecutor], "Orden_Mes", [Orden_Mes], "Mes", [Mes], "Monto", [Monto] )
+
+-- ═══ Conciliacion_Laminas ═══
+Conciliacion_Laminas =
+// Cada cifra "Presupuesto 2027" de las láminas frente al presupuesto final (matriz) en el mismo nivel.
+VAR c = FILTER ( Cifras_Presentacion, Cifras_Presentacion[Escenario] = "Presupuesto 2027" )
+VAR cv = DIVIDE ( SUMX ( FILTER ( Presupuesto_CAPEX_2027, Presupuesto_CAPEX_2027[Subagrupacion] = "Campus Virtual" ), Presupuesto_CAPEX_2027[Monto] ), 1000000 ) + 0
+VAR t1 = ADDCOLUMNS (
+    SELECTCOLUMNS ( c,
+        "Sociedad", Cifras_Presentacion[Sociedad], "Nivel", Cifras_Presentacion[Nivel],
+        "Agrupacion", Cifras_Presentacion[Agrupacion], "Subagrupacion", Cifras_Presentacion[Subagrupacion],
+        "Detalle", Cifras_Presentacion[Detalle], "Lamina", Cifras_Presentacion[Lamina],
+        "Origen", Cifras_Presentacion[Origen], "Monto_Lamina", Cifras_Presentacion[Monto_MM],
+        "K1", Cifras_Presentacion[Clave_Agrupacion], "K2", Cifras_Presentacion[Clave_Subagrupacion],
+        "K3", Cifras_Presentacion[Clave_Detalle] ),
+    "Monto_BI",
+        VAR n = [Nivel] VAR s = [Sociedad] VAR k1 = [K1] VAR k2 = [K2] VAR k3 = [K3]
+        RETURN DIVIDE ( SUMX ( FILTER ( Presupuesto_CAPEX_2027,
+            SWITCH ( n,
+                0, Presupuesto_CAPEX_2027[Sociedad] = s,
+                1, Presupuesto_CAPEX_2027[Sociedad] & "|" & Presupuesto_CAPEX_2027[Agrupacion] = k1,
+                2, Presupuesto_CAPEX_2027[Sociedad] & "|" & Presupuesto_CAPEX_2027[Agrupacion] & "|" & Presupuesto_CAPEX_2027[Subagrupacion] = k2,
+                Presupuesto_CAPEX_2027[Clave_Detalle] = k3 ) ),
+            Presupuesto_CAPEX_2027[Monto] ), 1000000 ) + 0
+)
+VAR t2 = ADDCOLUMNS ( t1,
+    "Diferencia", [Monto_BI] - [Monto_Lamina],
+    "Orden_Fila",
+        VAR s = [Sociedad] VAR a = [Agrupacion] VAR b = [Subagrupacion]
+        VAR oe = SWITCH ( s, "IP", 1, "FD", 2, 3 )
+        VAR oa = IF ( [Nivel] = 0, 0, COALESCE ( MINX ( FILTER ( Orden_Agrupacion, Orden_Agrupacion[Sociedad] = s && Orden_Agrupacion[Agrupacion] = a ), Orden_Agrupacion[Orden_Agrupacion] ), 98 ) )
+        VAR ob = IF ( [Nivel] < 2, 0, COALESCE ( MINX ( FILTER ( Orden_Subagrupacion, Orden_Subagrupacion[Subagrupacion] = b ), Orden_Subagrupacion[Orden_Subagrupacion] ), 98 ) )
+        RETURN oe * 1000000 + oa * 10000 + ob * 100 + [Nivel]
+)
+VAR t3 = ADDCOLUMNS ( t2, "N", RANKX ( t2, [Orden_Fila], , ASC, DENSE ) )
+RETURN
+    ADDCOLUMNS ( t3,
+        "Estado",
+            VAR d = [Diferencia]
+            VAR explicable = ( [Nivel] = 0 && [Sociedad] = "IP" ) || [K1] = "IP|Inversión Sedes"
+            RETURN IF ( ABS ( d ) <= 1, "Igual a la presentación",
+                   IF ( explicable && cv > 0 && ABS ( d - cv ) <= 1, "Diferencia explicada", "Cambió en el presupuesto final" ) ),
+        "Explicacion",
+            VAR d = [Diferencia]
+            VAR explicable = ( [Nivel] = 0 && [Sociedad] = "IP" ) || [K1] = "IP|Inversión Sedes"
+            RETURN
+                IF ( ABS ( d ) <= 1,
+                    IF ( d <> 0, "Redondeo de la lámina (lámina en MM$ enteros)", "" ),
+                    IF ( explicable && cv > 0 && ABS ( d - cv ) <= 1,
+                        "Campus Virtual (MM$ " & FORMAT ( cv, "#,0" ) & ") está en la matriz y no en las láminas",
+                        "El presupuesto final difiere de la lámina en MM$ " & FORMAT ( d, "#,0;-#,0" ) ) )
+    )
+
+-- ═══ Control_Calidad ═══
+Control_Calidad =
+// Chequeos de calidad. Tipo "Control": debe dar 0 filas. Tipo "Informativo": se muestra para saberlo.
+VAR f01 = FILTER ( Presupuesto_CAPEX_2027, ABS ( Presupuesto_CAPEX_2027[Diferencia_Meses] ) > 1 )
+VAR f02 = FILTER ( Presupuesto_CAPEX_2027, Presupuesto_CAPEX_2027[Sede] <> Presupuesto_CAPEX_2027[Sede_Origen] )
+VAR f03 = FILTER ( Presupuesto_CAPEX_2027, CONTAINSSTRING ( Presupuesto_CAPEX_2027[Tipo_Item], "+" ) )
+VAR f06 = FILTER ( Presupuesto_CAPEX_2027, Presupuesto_CAPEX_2027[Subagrupacion] = "Campus Virtual" )
+VAR f07 = FILTER ( Presupuesto_CAPEX_2027, Presupuesto_CAPEX_2027[Monto] > 0 && ( ISBLANK ( Presupuesto_CAPEX_2027[OCO] ) || Presupuesto_CAPEX_2027[OCO] <= 0 ))
+VAR f08 = FILTER ( Base_CAPEX_2026, Base_CAPEX_2026[Agrupacion] = "Sin equivalencia" )
+VAR f09 = FILTER ( Base_CAPEX_2026, Base_CAPEX_2026[Lineas_OCO] > 1 )
+VAR ocos = DISTINCT ( SELECTCOLUMNS ( Base_CAPEX_2026, "OCO", Base_CAPEX_2026[OCO] ) )
+VAR f10 = FILTER ( Ejecucion_SAP_2026, NOT ( Ejecucion_SAP_2026[OCO] IN ocos ) && Ejecucion_SAP_2026[Asignado] <> 0 )
+VAR agr = ADDCOLUMNS ( DISTINCT ( SELECTCOLUMNS ( Base_CAPEX_2026, "A", Base_CAPEX_2026[Sociedad] & " · " & Base_CAPEX_2026[Agrupacion] ) ),
+    "PR", VAR a = [A] RETURN SUMX ( FILTER ( Base_CAPEX_2026, Base_CAPEX_2026[Sociedad] & " · " & Base_CAPEX_2026[Agrupacion] = a ), Base_CAPEX_2026[Post_Resolucion] ),
+    "EJ", VAR a = [A] RETURN SUMX ( FILTER ( Base_CAPEX_2026, Base_CAPEX_2026[Sociedad] & " · " & Base_CAPEX_2026[Agrupacion] = a ), Base_CAPEX_2026[Ejecucion_Asignada] ) )
+VAR f11 = FILTER ( agr, [EJ] > [PR] )
+VAR f12 = FILTER ( Conciliacion_Laminas, Conciliacion_Laminas[Estado] = "Cambió en el presupuesto final" )
+VAR f13 = FILTER ( Presupuesto_CAPEX_2027, Presupuesto_CAPEX_2027[Unidad] <> Presupuesto_CAPEX_2027[Unidad_Origen] )
+VAR filas = UNION (
+    ROW ( "Codigo", "C01", "Tipo", "Control", "Chequeo", "Matriz 2027: líneas cuyo plan mensual no suma el Post_Resolucion (sin plan, no aparecen en el plan mensual)",
+          "Filas", COUNTROWS ( f01 ) + 0, "Monto_MM", DIVIDE ( SUMX ( f01, ABS ( Presupuesto_CAPEX_2027[Diferencia_Meses] ) ), 1000000 ) + 0 ),
+    ROW ( "Codigo", "C02", "Tipo", "Informativo", "Chequeo", "Matriz 2027: sedes escritas de otra forma (se homologan, p. ej. Viña Del Mar o San Carlos con espacio)",
+          "Filas", COUNTROWS ( f02 ) + 0, "Monto_MM", DIVIDE ( SUMX ( f02, Presupuesto_CAPEX_2027[Monto] ), 1000000 ) + 0 ),
+    ROW ( "Codigo", "C03", "Tipo", "Control", "Chequeo", "Matriz 2027: tipo de ítem no válido (contiene una referencia de Excel)",
+          "Filas", COUNTROWS ( f03 ) + 0, "Monto_MM", DIVIDE ( SUMX ( f03, Presupuesto_CAPEX_2027[Monto] ), 1000000 ) + 0 ),
+    ROW ( "Codigo", "C06", "Tipo", "Informativo", "Chequeo", "Campus Virtual: está en la matriz (IP) y no en las láminas",
+          "Filas", COUNTROWS ( f06 ) + 0, "Monto_MM", DIVIDE ( SUMX ( f06, Presupuesto_CAPEX_2027[Monto] ), 1000000 ) + 0 ),
+    ROW ( "Codigo", "C07", "Tipo", "Informativo", "Chequeo", "Matriz 2027: líneas con monto y sin OCO",
+          "Filas", COUNTROWS ( f07 ) + 0, "Monto_MM", DIVIDE ( SUMX ( f07, Presupuesto_CAPEX_2027[Monto] ), 1000000 ) + 0 ),
+    ROW ( "Codigo", "C08", "Tipo", "Control", "Chequeo", "CM 2026: líneas sin equivalencia con las agrupaciones 2027",
+          "Filas", COUNTROWS ( f08 ) + 0, "Monto_MM", DIVIDE ( SUMX ( f08, Base_CAPEX_2026[Post_Resolucion] ), 1000000 ) + 0 ),
+    ROW ( "Codigo", "C09", "Tipo", "Informativo", "Chequeo", "CM 2026: líneas cuya OCO está en otras líneas (la ejecución se reparte; las del PC CAPE van enteras al PC CAPE)",
+          "Filas", COUNTROWS ( f09 ) + 0, "Monto_MM", DIVIDE ( SUMX ( f09, Base_CAPEX_2026[Ejecucion_Asignada] ), 1000000 ) + 0 ),
+    ROW ( "Codigo", "C10", "Tipo", "Informativo", "Chequeo", "SAP 2026: órdenes con ejecución que no están en ninguna matriz 2026 (quedan fuera del BI; el Cuadro de Mando las suma en su total)",
+          "Filas", COUNTROWS ( f10 ) + 0, "Monto_MM", DIVIDE ( SUMX ( f10, Ejecucion_SAP_2026[Asignado] ), 1000000 ) + 0 ),
+    ROW ( "Codigo", "C11", "Tipo", "Informativo", "Chequeo", "CM 2026: agrupaciones con ejecución mayor que su Post Resolución",
+          "Filas", COUNTROWS ( f11 ) + 0, "Monto_MM", DIVIDE ( SUMX ( f11, [EJ] - [PR] ), 1000000 ) + 0 ),
+    ROW ( "Codigo", "C12", "Tipo", "Informativo", "Chequeo", "Presupuesto final frente a las láminas: cifras que cambiaron",
+          "Filas", COUNTROWS ( f12 ) + 0, "Monto_MM", SUMX ( f12, ABS ( Conciliacion_Laminas[Diferencia] ) ) + 0 ),
+    ROW ( "Codigo", "C13", "Tipo", "Informativo", "Chequeo", "Escuelas o unidades homologadas entre 2026 y 2027 (matriz 2027)",
+          "Filas", COUNTROWS ( f13 ) + 0, "Monto_MM", DIVIDE ( SUMX ( f13, Presupuesto_CAPEX_2027[Monto] ), 1000000 ) + 0 )
+)
+RETURN
+    ADDCOLUMNS ( filas, "Estado",
+        IF ( [Tipo] = "Control", IF ( [Filas] = 0, "OK", "Revisar" ), IF ( [Filas] = 0, "Sin casos", "Informativo" ) ) )
+
+-- ═══ Cascada_Pasos ═══
+Cascada_Pasos =
+// Pasos de la cascada Post Resolución 2026 -> Presupuesto 2027 (igual que la del BI OPEX).
+// Paso = agrupación; se abre a subagrupación y detalle. La barra Total del gráfico es el Presupuesto 2027.
+VAR Pasos =
+    SELECTCOLUMNS ( Dim_Agrupacion,
+        "Tipo", "Paso", "Paso", Dim_Agrupacion[Agrupacion], "Subagrupacion", Dim_Agrupacion[Subagrupacion],
+        "Detalle", Dim_Agrupacion[Detalle], "Clave_Detalle", Dim_Agrupacion[Clave_Detalle] )
+VAR Inicio =
+    DATATABLE ( "Tipo", STRING, "Paso", STRING, "Subagrupacion", STRING, "Detalle", STRING, "Clave_Detalle", STRING,
+        { { "Inicio", "Post Resolución 2026", "Post Resolución 2026", "Post Resolución 2026", "" } } )
+RETURN UNION ( Inicio, Pasos )
+

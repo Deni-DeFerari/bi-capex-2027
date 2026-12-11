@@ -1,0 +1,52 @@
+relationship 4870ba6c-663d-59d7-9d17-25aa8baca660
+	fromColumn: Presupuesto_CAPEX_2027.Clave_Detalle
+	toColumn: Dim_Agrupacion.Clave_Detalle
+
+relationship 7ef9963c-d124-5c66-9988-d565833c5a3d
+	fromColumn: Base_CAPEX_2026.Clave_Detalle
+	toColumn: Dim_Agrupacion.Clave_Detalle
+
+relationship af152aac-16fb-5c3b-9985-62a67bdb8cc2
+	fromColumn: Plan_Mensual_2027.Clave_Detalle
+	toColumn: Dim_Agrupacion.Clave_Detalle
+
+relationship 1313ecd4-0283-5c60-836c-c4a32a37c246
+	fromColumn: Dim_Agrupacion.Sociedad
+	toColumn: Dim_Sociedad.Sociedad
+
+relationship 5c6ebe54-918a-5d7a-be95-d9c86aea39e6
+	fromColumn: Cifras_Presentacion.Sociedad
+	toColumn: Dim_Sociedad.Sociedad
+
+relationship 80f25f7e-61fa-5d3d-91e5-880375f9de64
+	fromColumn: Presupuesto_CAPEX_2027.Sede
+	toColumn: Dim_Sede.Sede
+
+relationship 895b4bdb-256f-568f-bd2f-03c1558db0ae
+	fromColumn: Base_CAPEX_2026.Sede
+	toColumn: Dim_Sede.Sede
+
+relationship 2b31a171-3226-5d92-98ec-a95501a34552
+	fromColumn: Plan_Mensual_2027.Sede
+	toColumn: Dim_Sede.Sede
+
+relationship 821f4957-e657-5c91-a1a0-140126f15846
+	fromColumn: Presupuesto_CAPEX_2027.Unidad
+	toColumn: Dim_Unidad.Unidad
+
+relationship 833f40dc-cecf-5e41-8830-5853a58305fe
+	fromColumn: Base_CAPEX_2026.Unidad
+	toColumn: Dim_Unidad.Unidad
+
+relationship 4de52de5-8e20-5421-8bdf-6b91d656af1f
+	fromColumn: Plan_Mensual_2027.Unidad
+	toColumn: Dim_Unidad.Unidad
+
+relationship ac6918d8-315f-4717-b55c-e9318662119f
+	fromColumn: Presupuesto_CAPEX_2027.ODV
+	toColumn: Dim_ODV.ODV
+
+relationship 0bbc4dfe-92e6-4250-804a-3d36f54ddec8
+	fromColumn: Base_CAPEX_2026.ODV
+	toColumn: Dim_ODV.ODV
+

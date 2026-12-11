@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "a66649822ac3d45aff58",
+  "position": {
+    "x": 200,
+    "y": 196,
+    "z": 10000,
+    "height": 120,
+    "width": 420,
+    "tabOrder": 10000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Post Resolución 2026"
+                }
+              },
+              "queryRef": "_Medidas.Post Resolución 2026",
+              "nativeQueryRef": "Post Resolución 2026",
+              "displayName": "Post Resolución 2026 · MM$"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

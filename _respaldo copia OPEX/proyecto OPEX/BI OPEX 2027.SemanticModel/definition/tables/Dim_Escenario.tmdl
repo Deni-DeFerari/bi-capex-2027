@@ -1,0 +1,74 @@
+/// Escenarios del directorio. Ordenar siempre por Orden_Escenario.
+table Dim_Escenario
+	lineageTag: 5bea079d-36d2-5a54-998f-96055ed97aa7
+
+	column Escenario
+		dataType: string
+		lineageTag: a8365995-894f-5334-9ca0-eca4a46b8db4
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Escenario]
+		sortByColumn: Orden_Escenario
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden_Escenario
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4435edbd-72ac-5ce7-9719-6b8da2b79407
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden_Escenario]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Anio_Ref
+		dataType: int64
+		formatString: 0
+		lineageTag: d9c93ab8-855b-5d7e-8a1d-5da8cc4b31b0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Anio_Ref]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tipo
+		dataType: string
+		lineageTag: cd4575e8-cf8c-5220-9efa-740a3be641cd
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Tipo]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Es_Vigente
+		dataType: boolean
+		lineageTag: b87bec0a-877e-5efc-befc-755e4f0b261d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Es_Vigente]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Escenario = calculated
+		mode: import
+		source =
+				// Los cuatro escenarios del directorio: las cuatro columnas de todas las
+				// láminas del deck. Filtra a Presupuesto_OPEX y a Directorio_Agrupacion a la vez.
+				DATATABLE (
+				    "Escenario",       STRING,
+				    "Orden_Escenario", INTEGER,
+				    "Anio_Ref",        INTEGER,
+				    "Tipo",            STRING,
+				    "Es_Vigente",      BOOLEAN,
+				    {
+				        { "Ejecución 2025",         1, 2025, "Cierre",      FALSE },
+				        { "Presupuesto 2026",       2, 2026, "Presupuesto", FALSE },
+				        { "Estimación cierre 2026", 3, 2026, "Forecast",    FALSE },
+				        { "Presupuesto 2027",       4, 2027, "Presupuesto", TRUE  }
+				    }
+				)
+
+	annotation PBI_Id = 5bea079d36d25a54998f96055ed97aa7
+

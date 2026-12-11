@@ -1,0 +1,160 @@
+/// Cifras de las láminas del directorio (MM$).
+table Cifras_Presentacion
+	lineageTag: e6212507-a00e-5927-a2af-44bcd9ae2901
+
+	column Sociedad
+		dataType: string
+		lineageTag: 5afab37c-19f8-54f7-8d7b-c38300466f52
+		summarizeBy: none
+		sourceColumn: Sociedad
+
+		annotation SummarizationSetBy = Automatic
+
+	column Agrupacion
+		dataType: string
+		lineageTag: 7f6efd24-56dd-5187-82a8-a10571ec578a
+		summarizeBy: none
+		sourceColumn: Agrupacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column Subagrupacion
+		dataType: string
+		lineageTag: b8e43236-a3cf-5cd1-a947-aa930c33208f
+		summarizeBy: none
+		sourceColumn: Subagrupacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column Detalle
+		dataType: string
+		lineageTag: 1b2a1c48-f124-5748-990b-c9b6423a769a
+		summarizeBy: none
+		sourceColumn: Detalle
+
+		annotation SummarizationSetBy = Automatic
+
+	column Nivel
+		dataType: int64
+		formatString: 0
+		lineageTag: 49ea11c2-e75a-5013-ac34-8385ef10b02e
+		summarizeBy: none
+		sourceColumn: Nivel
+
+		annotation SummarizationSetBy = Automatic
+
+	column Escenario
+		dataType: string
+		lineageTag: 09aa6b51-2846-5796-81fb-e87c69422f90
+		summarizeBy: none
+		sourceColumn: Escenario
+		sortByColumn: Orden_Escenario
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden_Escenario
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5a899ee8-9e39-5672-bd9e-4707a574dd41
+		summarizeBy: none
+		sourceColumn: Orden_Escenario
+
+		annotation SummarizationSetBy = Automatic
+
+	column Monto_MM
+		dataType: double
+		formatString: #,0
+		lineageTag: 448df0df-0da6-5faa-aa9f-8408fe78c84c
+		summarizeBy: sum
+		sourceColumn: Monto_MM
+
+		annotation SummarizationSetBy = Automatic
+
+	column Lamina
+		dataType: string
+		lineageTag: 6e428237-7a63-59be-a8c1-f7bfb703e5d8
+		summarizeBy: none
+		sourceColumn: Lamina
+
+		annotation SummarizationSetBy = Automatic
+
+	column Archivo
+		dataType: string
+		lineageTag: 8a9a94e5-2d40-53a8-aa47-5bd824d2f5e3
+		summarizeBy: none
+		sourceColumn: Archivo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Origen
+		dataType: string
+		lineageTag: 59d1e894-59d0-5ed3-86ea-eeb58acca891
+		summarizeBy: none
+		sourceColumn: Origen
+
+		annotation SummarizationSetBy = Automatic
+
+	column Clave_Agrupacion
+		dataType: string
+		isHidden
+		lineageTag: 52836a70-b919-5347-af90-d1e3c1240e03
+		summarizeBy: none
+		sourceColumn: Clave_Agrupacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column Clave_Subagrupacion
+		dataType: string
+		isHidden
+		lineageTag: 6d4cf493-cb7f-5a03-a2f5-87cef7439898
+		summarizeBy: none
+		sourceColumn: Clave_Subagrupacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column Clave_Detalle
+		dataType: string
+		isHidden
+		lineageTag: f83edde6-5c95-5468-8b43-0c097d8d5465
+		summarizeBy: none
+		sourceColumn: Clave_Detalle
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Cifras_Presentacion = m
+		mode: import
+		source =
+				// ═══════════════════════════════════════════════════════════════════════════════
+				//  CONSULTA · Cifras_Presentacion
+				//
+				//  Cifras de las láminas del directorio, leídas por "04. Formato/extraer_laminas_capex.py"
+				//  desde las dos presentaciones y guardadas en "Cifras_Presentacion_CAPEX_2027.xlsx", con
+				//  las agrupaciones renombradas a las categorías de la matriz final. Dan Ejecución 2025 y
+				//  Estimación cierre 2026, y permiten ver qué cambió entre lo presentado y el presupuesto final.
+				//  Si cambia una presentación: volver a correr el script y actualizar el BI.
+				//  Nivel 0 = total de la entidad · 1 = agrupación · 2 = subagrupación · 3 = detalle (FD).
+				// ═══════════════════════════════════════════════════════════════════════════════
+				let
+				    Archivo = fnArchivoFuentes("CIFRAS_PRESENTACION_CAPEX_2027"),
+				    Libro   = Excel.Workbook(Archivo[Contenido], true, true),
+				    Hoja    = Libro{[Item = "Laminas", Kind = "Sheet"]}[Data],
+				    Tipos0  = Table.TransformColumnTypes(Hoja, {
+				        {"Sociedad", type text}, {"Agrupacion", type text}, {"Subagrupacion", type text}, {"Detalle", type text},
+				        {"Nivel", Int64.Type}, {"Escenario", type text}, {"Monto_MM", type number}, {"Lamina", type text},
+				        {"Archivo", type text}, {"Origen", type text}}),
+				    Filas   = Table.SelectRows(Tipos0, each [Sociedad] <> null and [Monto_MM] <> null),
+				    Clave   = (r, n) => Text.Combine(List.FirstN({r[Sociedad], r[Agrupacion], r[Subagrupacion], r[Detalle]}, n + 1), "|"),
+				    C1 = Table.AddColumn(Filas, "Clave_Agrupacion",    each if [Nivel] >= 1 then Clave(_, 1) else null, type text),
+				    C2 = Table.AddColumn(C1,    "Clave_Subagrupacion", each if [Nivel] >= 2 then Clave(_, 2) else null, type text),
+				    C3 = Table.AddColumn(C2,    "Clave_Detalle",       each if [Nivel] >= 3 then Clave(_, 3) else null, type text),
+				    Orden = Table.AddColumn(C3, "Orden_Escenario", each
+				                if [Escenario] = "Ejecución 2025" then 1 else if [Escenario] = "Presupuesto 2026" then 2
+				                else if [Escenario] = "Estimación cierre 2026" then 3 else 4, Int64.Type)
+				in
+				    Orden
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,159 @@
+/// Agrupación > subagrupación > detalle, común a 2026, 2027 y las láminas.
+table Dim_Agrupacion
+	lineageTag: 688257e1-4f8b-5b16-b565-4ac3212f75d4
+
+	column Sociedad
+		dataType: string
+		isHidden
+		lineageTag: 9cf890cc-cdd6-5d47-bbcd-c372c6e79200
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Sociedad]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Agrupacion
+		dataType: string
+		lineageTag: 465c7e01-9869-5424-a4b9-ebeb16410967
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Agrupacion]
+		sortByColumn: Orden_Agrupacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column Subagrupacion
+		dataType: string
+		lineageTag: b7d1cace-0f69-53ce-9b60-49d6acab681a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Subagrupacion]
+		sortByColumn: Orden_Subagrupacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column Detalle
+		dataType: string
+		lineageTag: 4341ee2d-c1dd-5625-b7e5-d22ada142c6d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Detalle]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Clave_Detalle
+		dataType: string
+		isHidden
+		lineageTag: f2f03e09-dce7-548e-9594-7d526d831e6c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Clave_Detalle]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Clave_Subagrupacion
+		dataType: string
+		isHidden
+		lineageTag: 105f6ce6-2d47-516b-b129-ba81b074fb7f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Clave_Subagrupacion]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Clave_Agrupacion
+		dataType: string
+		isHidden
+		lineageTag: 5aa785d1-c5ad-5fe7-a824-110f1de6eca9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Clave_Agrupacion]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Entidad
+		dataType: string
+		lineageTag: a4dcdd78-179b-5b9f-aa59-309815690745
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Entidad]
+		sortByColumn: Orden_Entidad
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden_Entidad
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d48bccae-d291-5684-b80b-f8a8bd27f337
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden_Entidad]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden_Agrupacion
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d8967270-3d65-5f1f-821d-cee8d929fa35
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden_Agrupacion]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden_Subagrupacion
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9b4cc52c-0c2e-5d45-b237-ba412f3eb2fb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden_Subagrupacion]
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Estado de aprobación en la presentación.
+	column Estado
+		dataType: string
+		lineageTag: 78e88ffb-2273-5461-8c89-baba19e96d00
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Estado]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Agrupacion = calculated
+		mode: import
+		source =
+				// Agrupaciones de 2027, de 2026 y de las láminas. Ordenar siempre por las columnas Orden_.
+				VAR k27 = SELECTCOLUMNS ( Presupuesto_CAPEX_2027,
+				    "Sociedad", Presupuesto_CAPEX_2027[Sociedad], "Agrupacion", Presupuesto_CAPEX_2027[Agrupacion],
+				    "Subagrupacion", Presupuesto_CAPEX_2027[Subagrupacion], "Detalle", Presupuesto_CAPEX_2027[Detalle] )
+				VAR k26 = SELECTCOLUMNS ( Base_CAPEX_2026,
+				    "Sociedad", Base_CAPEX_2026[Sociedad], "Agrupacion", Base_CAPEX_2026[Agrupacion],
+				    "Subagrupacion", Base_CAPEX_2026[Subagrupacion], "Detalle", Base_CAPEX_2026[Detalle] )
+				VAR kl = SELECTCOLUMNS ( FILTER ( Cifras_Presentacion, Cifras_Presentacion[Nivel] = 3 ),
+				    "Sociedad", Cifras_Presentacion[Sociedad], "Agrupacion", Cifras_Presentacion[Agrupacion],
+				    "Subagrupacion", Cifras_Presentacion[Subagrupacion], "Detalle", Cifras_Presentacion[Detalle] )
+				VAR base = DISTINCT ( UNION ( k27, k26, kl ) )
+				RETURN
+				    ADDCOLUMNS (
+				        base,
+				        "Clave_Detalle", [Sociedad] & "|" & [Agrupacion] & "|" & [Subagrupacion] & "|" & [Detalle],
+				        "Clave_Subagrupacion", [Sociedad] & "|" & [Agrupacion] & "|" & [Subagrupacion],
+				        "Clave_Agrupacion", [Sociedad] & "|" & [Agrupacion],
+				        // Mismos nombres que Dim_Sociedad (no se lee de ella: está relacionada con esta tabla).
+				        "Entidad", SWITCH ( [Sociedad], "IP", "Instituto Profesional", "FD", "Fundación Duoc UC", "Liceo", "Liceo Politécnico Andes", [Sociedad] ),
+				        "Orden_Entidad", SWITCH ( [Sociedad], "IP", 1, "FD", 2, "Liceo", 3, 9 ),
+				        "Orden_Agrupacion", VAR s = [Sociedad] VAR a = [Agrupacion]
+				            RETURN COALESCE ( MINX ( FILTER ( Orden_Agrupacion, Orden_Agrupacion[Sociedad] = s && Orden_Agrupacion[Agrupacion] = a ), Orden_Agrupacion[Orden_Agrupacion] ), 99 ),
+				        "Orden_Subagrupacion", VAR s = [Sociedad] VAR a = [Agrupacion] VAR b = [Subagrupacion]
+				            RETURN COALESCE ( MINX ( FILTER ( Orden_Agrupacion, Orden_Agrupacion[Sociedad] = s && Orden_Agrupacion[Agrupacion] = a && Orden_Agrupacion[Subagrupacion] = b ), Orden_Agrupacion[Orden_Subagrupacion] ), 99 ),
+				        "Estado", VAR s = [Sociedad] VAR a = [Agrupacion] VAR b = [Subagrupacion]
+				            RETURN COALESCE ( MAXX ( FILTER ( Orden_Agrupacion, Orden_Agrupacion[Sociedad] = s && Orden_Agrupacion[Agrupacion] = a && Orden_Agrupacion[Subagrupacion] = b ), Orden_Agrupacion[Estado] ),
+				                              IF ( a = "Sin equivalencia", "Revisar equivalencia", "Sin estado" ) )
+				    )
+
+	annotation PBI_Id = 688257e14f8b5b16b5654ac3212f75d4

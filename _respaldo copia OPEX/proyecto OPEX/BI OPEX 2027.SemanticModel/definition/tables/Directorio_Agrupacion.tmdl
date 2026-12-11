@@ -1,0 +1,90 @@
+/// Lámina 6 del deck 'Primera discusión', tal como se presentó. Referencia de la cuadratura.
+table Directorio_Agrupacion
+	isHidden
+	lineageTag: 3c91a8c4-fa87-56a2-8325-73e56b662848
+
+	column Escenario
+		dataType: string
+		lineageTag: 0fcb34bb-3c75-5197-82d2-ad7a8de05f6b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Escenario]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Linea
+		dataType: string
+		lineageTag: 6e4f3de0-d587-55b1-ab5d-4d3a225347fa
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Linea]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Monto_MM
+		dataType: double
+		formatString: #,0.0
+		lineageTag: a701f21e-c443-5230-8074-c879ec1e7583
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Monto_MM]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Directorio_Agrupacion = calculated
+		mode: import
+		source =
+				// Lámina 6 del deck "Primera discusión Presupuesto 2027 - Versión LM", tal
+				// como se presentó: MM$, egresos en negativo. Es la referencia contra la que
+				// se mide el BI, para que la cuadratura sea contra un número declarado y no
+				// contra una suma que el propio BI calcula.
+				// SE MANTIENE A MANO con cada versión del deck.
+				DATATABLE (
+				    "Escenario", STRING,
+				    "Linea",     STRING,
+				    "Monto_MM",  DOUBLE,
+				    {
+				        { "Ejecución 2025", "Ingresos de Operación",       309374.0 },
+				        { "Ejecución 2025", "Costo Docente",               -86716.0 },
+				        { "Ejecución 2025", "Costo Planta",                -82910.0 },
+				        { "Ejecución 2025", "Gastos Generales",            -89479.0 },
+				        { "Ejecución 2025", "Beca Materiales",              -3438.0 },
+				        { "Ejecución 2025", "Plan Estratégico",             -4763.0 },
+				        { "Ejecución 2025", "Total Gastos Operacionales", -267305.0 },
+				        { "Ejecución 2025", "Resultado Operacional",        42069.0 },
+				        { "Ejecución 2025", "Margen Operacional",           0.136 },
+				
+				        { "Presupuesto 2026", "Ingresos de Operación",       308780.0 },
+				        { "Presupuesto 2026", "Costo Docente",               -86113.0 },
+				        { "Presupuesto 2026", "Costo Planta",                -86020.0 },
+				        { "Presupuesto 2026", "Gastos Generales",            -96314.0 },
+				        { "Presupuesto 2026", "Beca Materiales",              -1096.0 },
+				        { "Presupuesto 2026", "Plan Estratégico",             -5621.0 },
+				        { "Presupuesto 2026", "Total Gastos Operacionales", -275164.0 },
+				        { "Presupuesto 2026", "Resultado Operacional",        33616.0 },
+				        { "Presupuesto 2026", "Margen Operacional",           0.109 },
+				
+				        { "Estimación cierre 2026", "Ingresos de Operación",       308613.0 },
+				        { "Estimación cierre 2026", "Costo Docente",               -89383.0 },
+				        { "Estimación cierre 2026", "Costo Planta",                -83099.0 },
+				        { "Estimación cierre 2026", "Gastos Generales",            -90989.0 },
+				        { "Estimación cierre 2026", "Beca Materiales",              -1096.0 },
+				        { "Estimación cierre 2026", "Plan Estratégico",             -2735.0 },
+				        { "Estimación cierre 2026", "Total Gastos Operacionales", -267301.0 },
+				        { "Estimación cierre 2026", "Resultado Operacional",        41312.0 },
+				        { "Estimación cierre 2026", "Margen Operacional",           0.134 },
+				
+				        { "Presupuesto 2027", "Ingresos de Operación",       318516.0 },
+				        { "Presupuesto 2027", "Costo Docente",               -94035.0 },
+				        { "Presupuesto 2027", "Costo Planta",                -86882.0 },
+				        { "Presupuesto 2027", "Gastos Generales",            -95897.0 },
+				        { "Presupuesto 2027", "Beca Materiales",              -4500.0 },
+				        { "Presupuesto 2027", "Plan Estratégico",             -6000.0 },
+				        { "Presupuesto 2027", "Total Gastos Operacionales", -287314.0 },
+				        { "Presupuesto 2027", "Resultado Operacional",        31202.0 },
+				        { "Presupuesto 2027", "Margen Operacional",           0.098 }
+				    }
+				)
+
+	annotation PBI_Id = 3c91a8c4fa8756a2832573e56b662848
+

@@ -1,0 +1,95 @@
+table Orden_Agrupacion
+	isHidden
+	lineageTag: 50107155-7673-525b-a802-dfc5fef0c590
+
+	column Sociedad
+		dataType: string
+		lineageTag: 64436b76-eddc-5fc2-95c0-e145f4127087
+		summarizeBy: none
+		sourceColumn: Sociedad
+
+		annotation SummarizationSetBy = Automatic
+
+	column Agrupacion
+		dataType: string
+		lineageTag: 0686a8ec-3dee-5abc-9da5-3ae160bff48b
+		summarizeBy: none
+		sourceColumn: Agrupacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden_Agrupacion
+		dataType: int64
+		formatString: 0
+		lineageTag: f9ad9dd6-dd83-5e16-8b10-af1d0ee30db1
+		summarizeBy: none
+		sourceColumn: Orden_Agrupacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column Subagrupacion
+		dataType: string
+		lineageTag: 3efbc208-f995-5454-a96f-21df23c78571
+		summarizeBy: none
+		sourceColumn: Subagrupacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden_Subagrupacion
+		dataType: int64
+		formatString: 0
+		lineageTag: 1eeb1e78-4aed-51a0-860e-08f0d89f0810
+		summarizeBy: none
+		sourceColumn: Orden_Subagrupacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column Estado
+		dataType: string
+		lineageTag: 6112d239-20d1-5632-949e-c54b082a8a67
+		summarizeBy: none
+		sourceColumn: Estado
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Orden_Agrupacion = m
+		mode: import
+		source =
+				// Orden y estado de aprobación de cada agrupación / subagrupación, como en las láminas.
+				// Una agrupación nueva que no esté aquí queda al final (orden 99) y sin estado.
+				let
+				    Filas = {
+				        // Sociedad, Agrupación, Orden, Subagrupación, Orden, Estado
+				        {"IP", "Continuidad SIS-ERP",             1, "SIS",                                   1, "Aprobado"},
+				        {"IP", "Continuidad SIS-ERP",             1, "ERP",                                   2, "Aprobado"},
+				        {"IP", "Continuidad SIS-ERP",             1, "Servicios complementarios SIS-ERP",     3, "Aprobado"},
+				        {"IP", "Renovación tecnológica (RT)",     2, "Renovación tecnológica segmentada",     1, "Aprobado"},
+				        {"IP", "Renovación tecnológica (RT)",     2, "PC CAPE (A&N 2024 y Diseño 2026)",      2, "Aprobado"},
+				        {"IP", "CAPE continuidad",                3, "CAPE 2024",                             1, "Aprobado"},
+				        {"IP", "CAPE continuidad",                3, "CAPE 2025",                             2, "Aprobado"},
+				        {"IP", "CAPE continuidad",                3, "CAPE 2026",                             3, "Aprobado"},
+				        {"IP", "CAPE continuidad",                3, "APCA 2026",                             4, "Solo 2026"},
+				        {"IP", "CAPE 2027",                       4, "CAPE y APCA 2027",                      1, "Aprobado"},
+				        {"IP", "Reposición Equipamiento Escuela", 5, "Reposición Equipamiento Escuela",       1, "Por aprobar"},
+				        {"IP", "Inversión Sedes",                 6, "Directo",                               1, "Por aprobar"},
+				        {"IP", "Inversión Sedes",                 6, "Centralizado",                          2, "Por aprobar"},
+				        {"IP", "Inversión Sedes",                 6, "Infraestructura (normalización)",       3, "Por aprobar"},
+				        {"IP", "Inversión Sedes",                 6, "Campus Virtual",                        4, "No presentado"},
+				        {"IP", "Inversión Corporativo",           7, "Inversión Corporativo",                 1, "Por aprobar"},
+				        {"IP", "Renovación de switches",          8, "Renovación de switches",                1, "Solo 2026"},
+				        {"FD", "Infraestructura",                 1, "Continuidad proyectos 2026",            1, "Por aprobar (traspaso 2026 a 2027)"},
+				        {"FD", "Infraestructura",                 1, "Proyectos nuevos 2027",                 2, "Por aprobar"},
+				        {"FD", "Infraestructura",                 1, "Cartera FD 2026",                       3, "Solo 2026"},
+				        {"Liceo", "Liceo Renca",                  1, "Solicitud Liceo",                       1, "Por aprobar"},
+				        {"Liceo", "Liceo Renca",                  1, "Infraestructura Casa Central (normalización)", 2, "Por aprobar"}
+				    },
+				    Tabla = #table(
+				        type table [Sociedad = text, Agrupacion = text, Orden_Agrupacion = Int64.Type,
+				                    Subagrupacion = text, Orden_Subagrupacion = Int64.Type, Estado = text],
+				        Filas)
+				in
+				    Tabla
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table

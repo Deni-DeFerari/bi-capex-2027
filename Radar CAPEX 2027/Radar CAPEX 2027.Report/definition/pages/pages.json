@@ -1,0 +1,9 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
+  "pageOrder": [
+    "ra01p2027panorama0001",
+    "ra02p2027explorador02",
+    "ra03p2027subeybaja03"
+  ],
+  "activePageName": "ra01p2027panorama0001"
+}

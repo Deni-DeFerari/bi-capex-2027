@@ -1,0 +1,825 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.2.0/schema.json",
+  "displayName": "Maestro sin filtros y volver al Resumen",
+  "name": "4a3f8a65420ebb81b886",
+  "options": {
+    "targetVisualNames": [],
+    "preserveNewVisualVisibility": true
+  },
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "3607bbc561e0be9d6890",
+    "sections": {
+      "a5e7e2027f0e1b2c3d05": {
+        "filters": {
+          "byExpr": [
+            {
+              "name": "3c043b1d8eb5e4f8b846",
+              "type": "Categorical",
+              "expression": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Agrupacion"
+                    }
+                  },
+                  "Property": "Agrupacion"
+                }
+              },
+              "howCreated": 5
+            },
+            {
+              "name": "fe043233d39c59e4e607",
+              "type": "Categorical",
+              "expression": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Agrupacion"
+                    }
+                  },
+                  "Property": "Subagrupacion"
+                }
+              },
+              "howCreated": 5
+            }
+          ]
+        },
+        "visualContainers": {
+          "1b00fb0060304716a1a9": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "2cc1e13c1f3143c4af57",
+                  "type": "Categorical",
+                  "filter": {
+                    "Version": 2,
+                    "From": [
+                      {
+                        "Name": "d",
+                        "Entity": "Dim_Unidad",
+                        "Type": 0
+                      }
+                    ],
+                    "Where": [
+                      {
+                        "Condition": {
+                          "In": {
+                            "Expressions": [
+                              {
+                                "Column": {
+                                  "Expression": {
+                                    "SourceRef": {
+                                      "Source": "d"
+                                    }
+                                  },
+                                  "Property": "Tipo_Unidad"
+                                }
+                              }
+                            ],
+                            "Values": [
+                              [
+                                {
+                                  "Literal": {
+                                    "Value": "'Unidad / dirección'"
+                                  }
+                                }
+                              ]
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dim_Unidad"
+                        }
+                      },
+                      "Property": "Tipo_Unidad"
+                    }
+                  },
+                  "howCreated": 1
+                },
+                {
+                  "name": "edd82d110632c7592fc0",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dim_Unidad"
+                        }
+                      },
+                      "Property": "Unidad"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "slicer",
+              "objects": {
+                "merge": {
+                  "data": [
+                    {
+                      "properties": {
+                        "mode": {
+                          "expr": {
+                            "Literal": {
+                              "Value": "'Dropdown'"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "activeProjections": {
+                "Values": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dim_Unidad"
+                        }
+                      },
+                      "Property": "Unidad"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "2da8886671c74857a94b": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
+            }
+          },
+          "37ff18eb10944eeaa059": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "c30f56e8a9cd28636c7c",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Presupuesto_CAPEX_2027"
+                        }
+                      },
+                      "Property": "Nombre_Solicitud"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "slicer",
+              "objects": {
+                "merge": {
+                  "data": [
+                    {
+                      "properties": {
+                        "mode": {
+                          "expr": {
+                            "Literal": {
+                              "Value": "'Dropdown'"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "activeProjections": {
+                "Values": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Presupuesto_CAPEX_2027"
+                        }
+                      },
+                      "Property": "Nombre_Solicitud"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "4fe6595e94eb4eff8193": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "a1247485d1aac87350bb",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dim_ODV"
+                        }
+                      },
+                      "Property": "ODV"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "slicer",
+              "objects": {
+                "merge": {
+                  "data": [
+                    {
+                      "properties": {
+                        "mode": {
+                          "expr": {
+                            "Literal": {
+                              "Value": "'Dropdown'"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "activeProjections": {
+                "Values": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dim_ODV"
+                        }
+                      },
+                      "Property": "ODV"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "56379da13fbd498fa084": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "f3f40895f7a362be27a2",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dim_Sede"
+                        }
+                      },
+                      "Property": "Sede"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "aef78652ce99b6a74709",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dim_Unidad"
+                        }
+                      },
+                      "Property": "Unidad"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "49eecdb5bc508ec06ba0",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dim_Agrupacion"
+                        }
+                      },
+                      "Property": "Subagrupacion"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "111412137b9fd472be3e",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Presupuesto_CAPEX_2027"
+                        }
+                      },
+                      "Property": "Nombre_Solicitud"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "5a44115149c8fea51fcc",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Medidas"
+                        }
+                      },
+                      "Property": "Total del proyecto 2027 $"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "7a681b35d701a0c0eea1",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Presupuesto_CAPEX_2027"
+                        }
+                      },
+                      "Property": "Item"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "4b9354858fecab472f14",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Medidas"
+                        }
+                      },
+                      "Property": "Presupuesto 2027 $"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "4dd7c5b693a95a9fa96f",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Presupuesto_CAPEX_2027"
+                        }
+                      },
+                      "Property": "Ejecutor"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "8b0ac635721908aee9bb",
+                  "type": "Advanced",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Presupuesto_CAPEX_2027"
+                        }
+                      },
+                      "Property": "Cantidad"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "2735790203f196520a77",
+                  "type": "Advanced",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Presupuesto_CAPEX_2027"
+                        }
+                      },
+                      "Property": "OCO"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "6c47e8cd423627f61107",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Presupuesto_CAPEX_2027"
+                        }
+                      },
+                      "Property": "Cuenta"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "tableEx",
+              "objects": {},
+              "orderBy": [
+                {
+                  "Direction": 2,
+                  "Expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Medidas"
+                        }
+                      },
+                      "Property": "Total del proyecto 2027 $"
+                    }
+                  }
+                },
+                {
+                  "Direction": 1,
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Presupuesto_CAPEX_2027"
+                        }
+                      },
+                      "Property": "Nombre_Solicitud"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "5aae4e63e3ab4764ae4b": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "b0ec44ae4543f18475f9",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dim_Sociedad"
+                        }
+                      },
+                      "Property": "Sociedad"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "slicer",
+              "objects": {
+                "merge": {
+                  "general": [
+                    {
+                      "properties": {
+                        "filter": {
+                          "filter": {
+                            "Version": 2,
+                            "From": [
+                              {
+                                "Name": "d",
+                                "Entity": "Dim_Sociedad",
+                                "Type": 0
+                              }
+                            ],
+                            "Where": [
+                              {
+                                "Condition": {
+                                  "In": {
+                                    "Expressions": [
+                                      {
+                                        "Column": {
+                                          "Expression": {
+                                            "SourceRef": {
+                                              "Source": "d"
+                                            }
+                                          },
+                                          "Property": "Sociedad"
+                                        }
+                                      }
+                                    ],
+                                    "Values": [
+                                      [
+                                        {
+                                          "Literal": {
+                                            "Value": "'IP'"
+                                          }
+                                        }
+                                      ]
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "data": [
+                    {
+                      "properties": {
+                        "mode": {
+                          "expr": {
+                            "Literal": {
+                              "Value": "'Dropdown'"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "activeProjections": {
+                "Values": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dim_Sociedad"
+                        }
+                      },
+                      "Property": "Sociedad"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "617bc24f7aab479fbd24": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "e5c0e1a2027f0e1b2c3d",
+                  "type": "Categorical",
+                  "filter": {
+                    "Version": 2,
+                    "From": [
+                      {
+                        "Name": "d",
+                        "Entity": "Dim_Unidad",
+                        "Type": 0
+                      }
+                    ],
+                    "Where": [
+                      {
+                        "Condition": {
+                          "In": {
+                            "Expressions": [
+                              {
+                                "Column": {
+                                  "Expression": {
+                                    "SourceRef": {
+                                      "Source": "d"
+                                    }
+                                  },
+                                  "Property": "Tipo_Unidad"
+                                }
+                              }
+                            ],
+                            "Values": [
+                              [
+                                {
+                                  "Literal": {
+                                    "Value": "'Escuela'"
+                                  }
+                                }
+                              ]
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dim_Unidad"
+                        }
+                      },
+                      "Property": "Tipo_Unidad"
+                    }
+                  },
+                  "howCreated": 1
+                },
+                {
+                  "name": "56852a0c6857bdbb1b40",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dim_Unidad"
+                        }
+                      },
+                      "Property": "Unidad"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "slicer",
+              "objects": {
+                "merge": {
+                  "data": [
+                    {
+                      "properties": {
+                        "mode": {
+                          "expr": {
+                            "Literal": {
+                              "Value": "'Dropdown'"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "activeProjections": {
+                "Values": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dim_Unidad"
+                        }
+                      },
+                      "Property": "Unidad"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "aadf342f7e684fa59397": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "d0db5e35fe5c95f978f5",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dim_Agrupacion"
+                        }
+                      },
+                      "Property": "Agrupacion"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "slicer",
+              "objects": {
+                "merge": {
+                  "data": [
+                    {
+                      "properties": {
+                        "mode": {
+                          "expr": {
+                            "Literal": {
+                              "Value": "'Dropdown'"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "activeProjections": {
+                "Values": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dim_Agrupacion"
+                        }
+                      },
+                      "Property": "Agrupacion"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "b54937e6c987492187a1": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "2e24552f8e1230d95a1c",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dim_Sede"
+                        }
+                      },
+                      "Property": "Sede"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "slicer",
+              "objects": {
+                "merge": {
+                  "data": [
+                    {
+                      "properties": {
+                        "mode": {
+                          "expr": {
+                            "Literal": {
+                              "Value": "'Dropdown'"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "activeProjections": {
+                "Values": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dim_Sede"
+                        }
+                      },
+                      "Property": "Sede"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "cbb85d1b59e14ce8b289": {
+            "singleVisual": {
+              "visualType": "pageNavigator",
+              "objects": {}
+            }
+          }
+        }
+      }
+    },
+    "objects": {
+      "merge": {
+        "outspacePane": [
+          {
+            "properties": {
+              "expanded": {
+                "expr": {
+                  "Literal": {
+                    "Value": "false"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

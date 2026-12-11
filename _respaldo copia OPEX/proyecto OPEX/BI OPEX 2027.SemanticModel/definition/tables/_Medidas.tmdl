@@ -1,0 +1,767 @@
+table _Medidas
+	lineageTag: eb9cf59e-2e1c-5b4d-8bee-17ee4866582a
+
+	/// MM$ con el signo de la presentación: ingresos +, egresos -.
+	measure 'Monto MM' = DIVIDE ( SUM ( Presupuesto_OPEX[Monto_Resultado] ), 1000000 )
+		formatString: #,0;-#,0;0
+		displayFolder: 1. Base
+		lineageTag: 2337332a-8947-53b6-b1f0-23277fd17b55
+
+	measure 'Ingresos MM' = CALCULATE ( [Monto MM], KEEPFILTERS ( Presupuesto_OPEX[Es_Egreso] = FALSE () ) )
+		formatString: #,0;-#,0;0
+		displayFolder: 1. Base
+		lineageTag: 884e0bec-8729-54ce-9e02-15e629ffd3fc
+
+	measure 'Egresos MM' = CALCULATE ( [Monto MM], KEEPFILTERS ( Presupuesto_OPEX[Es_Egreso] = TRUE () ) )
+		formatString: #,0;-#,0;0
+		displayFolder: 1. Base
+		lineageTag: b0690aff-1f4f-592f-93e7-dfb1f4a10aaf
+
+	/// Egresos del libro BBDD VF, sin provisiones centrales.
+	measure 'Egresos Libro MM' = CALCULATE ( [Egresos MM], KEEPFILTERS ( Presupuesto_OPEX[Es_Linea_Libro] = TRUE () ) )
+		formatString: #,0;-#,0;0
+		displayFolder: 1. Base
+		lineageTag: e2ec2086-f982-556d-adad-7cca3fa94c1f
+
+	measure 'Provisiones Centrales MM' = CALCULATE ( [Monto MM], KEEPFILTERS ( Presupuesto_OPEX[Es_Provision] = TRUE () ) )
+		formatString: #,0;-#,0;0
+		displayFolder: 1. Base
+		lineageTag: 504e45f6-0cd8-567b-821a-4010737d3dfe
+
+	measure 'Resultado Operacional MM' = [Ingresos MM] + [Egresos MM]
+		formatString: #,0;-#,0;0
+		displayFolder: 1. Base
+		lineageTag: 10de6389-e3b3-5aa5-87b0-c1047c7648a0
+
+	measure 'Margen Operacional' = DIVIDE ( [Resultado Operacional MM], [Ingresos MM] )
+		formatString: 0.0 %;-0.0 %;0.0 %
+		displayFolder: 1. Base
+		lineageTag: 3f89a786-1ef6-513f-83b5-9416ffab31ac
+
+	measure 'Monto con IPC $' = SUM ( Presupuesto_OPEX[Monto_IPC] )
+		formatString: #,0
+		displayFolder: 1. Base
+		lineageTag: e5afad37-42ef-5d40-9881-abc0a1ef9423
+
+	measure 'Monto sin IPC $' = SUM ( Presupuesto_OPEX[Monto] )
+		formatString: #,0
+		displayFolder: 1. Base
+		lineageTag: 6d72449f-a971-58f2-806f-9a47a41d2377
+
+	measure 'Ejecución 2025' = CALCULATE ( [Monto MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Ejecución 2025" )
+		formatString: #,0;-#,0;0
+		displayFolder: 2. Escenarios
+		lineageTag: 3d3385a9-e161-5d33-addf-1f4b2c3edeb2
+
+	measure 'Presupuesto 2026' = CALCULATE ( [Monto MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2026" )
+		formatString: #,0;-#,0;0
+		displayFolder: 2. Escenarios
+		lineageTag: e13177ea-1f60-5232-8026-06e2801d3ed8
+
+	measure 'Estimación Cierre 2026' = CALCULATE ( [Monto MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Estimación cierre 2026" )
+		formatString: #,0;-#,0;0
+		displayFolder: 2. Escenarios
+		lineageTag: 6f7c7128-45b8-56a0-823b-4959a821a322
+
+	measure 'Presupuesto 2027' = CALCULATE ( [Monto MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+		formatString: #,0;-#,0;0
+		displayFolder: 2. Escenarios
+		lineageTag: f21bbdec-f004-50ab-a0b7-d5663826e43d
+
+	/// Misma convención que la presentación: (2027 - 2026) / 2026 sobre montos con signo.
+	measure 'Var. Ppto 2026' =
+			VAR B = [Presupuesto 2026]
+			RETURN IF ( NOT ISBLANK ( B ) && B <> 0, DIVIDE ( [Presupuesto 2027] - B, B ) )
+		formatString: 0.0 %;-0.0 %;0.0 %
+		displayFolder: 2. Escenarios
+		lineageTag: 6eae6e7a-b5b0-5a39-afc2-2d3a8863bf17
+
+	measure 'Var. Cierre 2026' =
+			VAR B = [Estimación Cierre 2026]
+			RETURN IF ( NOT ISBLANK ( B ) && B <> 0, DIVIDE ( [Presupuesto 2027] - B, B ) )
+		formatString: 0.0 %;-0.0 %;0.0 %
+		displayFolder: 2. Escenarios
+		lineageTag: ed2890a8-17e1-5da8-b40e-8d29acb7accb
+
+	measure 'Margen Ejecución 2025' = CALCULATE ( [Margen Operacional], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Ejecución 2025" )
+		formatString: 0.0 %;-0.0 %;0.0 %
+		displayFolder: 2. Escenarios
+		lineageTag: 604fad86-bb2e-552e-8a10-54c906f6d4c4
+
+	measure 'Margen Presupuesto 2026' = CALCULATE ( [Margen Operacional], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2026" )
+		formatString: 0.0 %;-0.0 %;0.0 %
+		displayFolder: 2. Escenarios
+		lineageTag: 15fd123f-c1d1-58f3-a35d-78d24dcc1696
+
+	measure 'Margen Estimación Cierre 2026' = CALCULATE ( [Margen Operacional], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Estimación cierre 2026" )
+		formatString: 0.0 %;-0.0 %;0.0 %
+		displayFolder: 2. Escenarios
+		lineageTag: ca9dfb09-e107-5d62-afdc-6b48bc1dd30d
+
+	measure 'Margen Presupuesto 2027' = CALCULATE ( [Margen Operacional], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+		formatString: 0.0 %;-0.0 %;0.0 %
+		displayFolder: 2. Escenarios
+		lineageTag: fb5f4698-dcb7-553d-90c9-132512564d60
+
+	/// Sin total general: las entidades no se consolidan entre sí.
+	measure 'Ejecución 2025 por Entidad' = IF ( ISINSCOPE ( Presupuesto_OPEX[Sociedad] ), [Ejecución 2025] )
+		formatString: #,0;-#,0;0
+		displayFolder: 2. Escenarios
+		lineageTag: 2d6bd722-7b65-5732-9f5e-7422a1394662
+
+	/// Sin total general: las entidades no se consolidan entre sí.
+	measure 'Presupuesto 2026 por Entidad' = IF ( ISINSCOPE ( Presupuesto_OPEX[Sociedad] ), [Presupuesto 2026] )
+		formatString: #,0;-#,0;0
+		displayFolder: 2. Escenarios
+		lineageTag: b6fd6869-a1f8-505a-ae66-a000b8dd75bd
+
+	/// Sin total general: las entidades no se consolidan entre sí.
+	measure 'Estimación Cierre 2026 por Entidad' = IF ( ISINSCOPE ( Presupuesto_OPEX[Sociedad] ), [Estimación Cierre 2026] )
+		formatString: #,0;-#,0;0
+		displayFolder: 2. Escenarios
+		lineageTag: a1007de0-6cc0-5d3e-a7fa-d6dc9a358755
+
+	/// Sin total general: las entidades no se consolidan entre sí.
+	measure 'Presupuesto 2027 por Entidad' = IF ( ISINSCOPE ( Presupuesto_OPEX[Sociedad] ), [Presupuesto 2027] )
+		formatString: #,0;-#,0;0
+		displayFolder: 2. Escenarios
+		lineageTag: ec9b2fe1-5b87-5f7f-a322-b9e2aa65e0ec
+
+	/// Sin total general: las entidades no se consolidan entre sí.
+	measure 'Var. Ppto 2026 por Entidad' = IF ( ISINSCOPE ( Presupuesto_OPEX[Sociedad] ), [Var. Ppto 2026] )
+		formatString: 0.0 %;-0.0 %;0.0 %
+		displayFolder: 2. Escenarios
+		lineageTag: 5bca7c99-41c1-5b32-9db5-6f81616f6fbd
+
+	/// Sin total general: las entidades no se consolidan entre sí.
+	measure 'Var. Cierre 2026 por Entidad' = IF ( ISINSCOPE ( Presupuesto_OPEX[Sociedad] ), [Var. Cierre 2026] )
+		formatString: 0.0 %;-0.0 %;0.0 %
+		displayFolder: 2. Escenarios
+		lineageTag: e01547b7-c4b2-5a6a-8c80-fb27842f1911
+
+	measure 'Ejecución 2025 Lámina' =
+			IF (
+			    ISFILTERED ( Presupuesto_OPEX[Sede] ),
+			    CALCULATE ( [Ejecución 2025], KEEPFILTERS ( Presupuesto_OPEX[Incluido_Lamina_Sede] = TRUE () ) ),
+			    [Ejecución 2025]
+			)
+		formatString: #,0;-#,0;0
+		displayFolder: 2. Escenarios
+		lineageTag: 9ad5739a-0826-5583-b175-00eb4d9d090f
+
+	measure 'Presupuesto 2026 Lámina' =
+			IF (
+			    ISFILTERED ( Presupuesto_OPEX[Sede] ),
+			    CALCULATE ( [Presupuesto 2026], KEEPFILTERS ( Presupuesto_OPEX[Incluido_Lamina_Sede] = TRUE () ) ),
+			    [Presupuesto 2026]
+			)
+		formatString: #,0;-#,0;0
+		displayFolder: 2. Escenarios
+		lineageTag: 7b943cbe-5c30-5f7e-b36d-71bbeeb3f64f
+
+	measure 'Estimación Cierre 2026 Lámina' =
+			IF (
+			    ISFILTERED ( Presupuesto_OPEX[Sede] ),
+			    CALCULATE ( [Estimación Cierre 2026], KEEPFILTERS ( Presupuesto_OPEX[Incluido_Lamina_Sede] = TRUE () ) ),
+			    [Estimación Cierre 2026]
+			)
+		formatString: #,0;-#,0;0
+		displayFolder: 2. Escenarios
+		lineageTag: d4a108ad-ef36-5501-af3c-13712665d13a
+
+	measure 'Presupuesto 2027 Lámina' =
+			IF (
+			    ISFILTERED ( Presupuesto_OPEX[Sede] ),
+			    CALCULATE ( [Presupuesto 2027], KEEPFILTERS ( Presupuesto_OPEX[Incluido_Lamina_Sede] = TRUE () ) ),
+			    [Presupuesto 2027]
+			)
+		formatString: #,0;-#,0;0
+		displayFolder: 2. Escenarios
+		lineageTag: d7222259-c94f-512e-9991-d832c082be57
+
+	measure 'Var. Ppto 2026 Lámina' =
+			VAR B = [Presupuesto 2026 Lámina]
+			RETURN IF ( NOT ISBLANK ( B ) && B <> 0, DIVIDE ( [Presupuesto 2027 Lámina] - B, B ) )
+		formatString: 0.0 %;-0.0 %;0.0 %
+		displayFolder: 2. Escenarios
+		lineageTag: 69fd1c00-aefc-5059-a605-9c27565f4d11
+
+	measure 'Var. Cierre 2026 Lámina' =
+			VAR B = [Estimación Cierre 2026 Lámina]
+			RETURN IF ( NOT ISBLANK ( B ) && B <> 0, DIVIDE ( [Presupuesto 2027 Lámina] - B, B ) )
+		formatString: 0.0 %;-0.0 %;0.0 %
+		displayFolder: 2. Escenarios
+		lineageTag: 727acae5-11d7-5168-9f57-cfca691d2e02
+
+	/// Resultado operacional con costos directos, como la primera parte de las láminas de sede.
+	measure 'Resultado Directo MM' = CALCULATE ( [Resultado Operacional MM], KEEPFILTERS ( Presupuesto_OPEX[Tipo_Costo] = "Directo" ), KEEPFILTERS ( Presupuesto_OPEX[Incluido_Lamina_Sede] = TRUE () ) )
+		formatString: #,0;-#,0;0
+		displayFolder: 3. Sedes
+		lineageTag: 0d4d18d3-c0f5-5ddf-8d85-b0215e7647b7
+
+	measure 'Margen Directo' = DIVIDE ( [Resultado Directo MM], CALCULATE ( [Ingresos MM], KEEPFILTERS ( Presupuesto_OPEX[Incluido_Lamina_Sede] = TRUE () ) ) )
+		formatString: 0.0 %;-0.0 %;0.0 %
+		displayFolder: 3. Sedes
+		lineageTag: 2e65c770-8090-5fa2-9a87-77eb13b84f10
+
+	/// Excluye el cargo distribuido de RFID de bibliotecas, como la presentación.
+	measure 'Costos Distribuidos MM' = CALCULATE ( [Egresos MM], KEEPFILTERS ( Presupuesto_OPEX[Tipo_Costo] = "Distribuido" ), KEEPFILTERS ( Presupuesto_OPEX[Incluido_Lamina_Sede] = TRUE () ) )
+		formatString: #,0;-#,0;0
+		displayFolder: 3. Sedes
+		lineageTag: ec5b4a7a-4e50-591c-85dc-41a6fa285cb7
+
+	measure 'Resultado Tras Distribuidos MM' = [Resultado Directo MM] + [Costos Distribuidos MM]
+		formatString: #,0;-#,0;0
+		displayFolder: 3. Sedes
+		lineageTag: 7bc17e5f-22c1-50b1-b64b-90ada83bc6c1
+
+	measure 'Resultado Directo 2027' = CALCULATE ( [Resultado Directo MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+		formatString: #,0;-#,0;0
+		displayFolder: 3. Sedes
+		lineageTag: 423a4da3-6660-5d69-a5a6-e74d81085f78
+
+	measure 'Margen Directo 2027' = CALCULATE ( [Margen Directo], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+		formatString: 0.0 %;-0.0 %;0.0 %
+		displayFolder: 3. Sedes
+		lineageTag: b3611095-d633-5df2-9ae3-8f0fa8b4a0a0
+
+	measure 'Costos Distribuidos 2027' = CALCULATE ( [Costos Distribuidos MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+		formatString: #,0;-#,0;0
+		displayFolder: 3. Sedes
+		lineageTag: d19b5db2-bc59-5dd6-8542-69d6c5d86977
+
+	measure 'Resultado Tras Distribuidos 2027' = CALCULATE ( [Resultado Tras Distribuidos MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+		formatString: #,0;-#,0;0
+		displayFolder: 3. Sedes
+		lineageTag: 5bf2de63-262b-564b-892d-11e39b757db9
+
+	measure 'N Líneas' = CALCULATE ( COUNTROWS ( Presupuesto_OPEX ), KEEPFILTERS ( Presupuesto_OPEX[Es_Linea_Libro] = TRUE () ) )
+		formatString: #,0
+		displayFolder: 4. Alcance
+		lineageTag: 3d55b2d3-7bb7-51ab-9d75-9a8df51e8290
+
+	measure 'N Centros de Costo' = CALCULATE ( DISTINCTCOUNT ( Presupuesto_OPEX[CeCo] ), KEEPFILTERS ( Presupuesto_OPEX[Es_Linea_Libro] = TRUE () ) )
+		formatString: #,0
+		displayFolder: 4. Alcance
+		lineageTag: 727bb097-3e1f-5dd3-b796-48908bd6175b
+
+	measure 'N Áreas Responsables' = CALCULATE ( DISTINCTCOUNT ( Presupuesto_OPEX[Entrega] ), KEEPFILTERS ( Presupuesto_OPEX[Es_Linea_Libro] = TRUE () ) )
+		formatString: #,0
+		displayFolder: 4. Alcance
+		lineageTag: 6c240280-d46a-5a4c-9de9-2e53ac871190
+
+	measure 'Es Vista Institucional' =
+			VAR E = [Egresos MM]
+			VAR Todo =
+			    CALCULATE (
+			        [Egresos MM],
+			        REMOVEFILTERS ( Presupuesto_OPEX ),
+			        REMOVEFILTERS ( Mapa_Cuenta_Directorio ),
+			        REMOVEFILTERS ( Maestro_CeCo ),
+			        VALUES ( Dim_Escenario[Escenario] ),
+			        Presupuesto_OPEX[Sociedad] = "Instituto Profesional"
+			    )
+			RETURN
+			    // Solo el total del Instituto Profesional se compara con la lámina 6.
+			    SELECTEDVALUE ( Presupuesto_OPEX[Sociedad] ) = "Instituto Profesional"
+			        && NOT ISBLANK ( E ) && ABS ( E - Todo ) < 0.000001
+		displayFolder: 5. Conciliación
+		lineageTag: 5125e452-0a63-5004-973f-c09a1b05079a
+
+	measure 'Egresos Directorio MM' =
+			CALCULATE (
+			    SUM ( Directorio_Agrupacion[Monto_MM] ),
+			    KEEPFILTERS ( Directorio_Agrupacion[Linea] = "Total Gastos Operacionales" )
+			)
+		formatString: #,0;-#,0;0
+		displayFolder: 5. Conciliación
+		lineageTag: 45e46701-7e71-5611-a7a2-580170c6df23
+
+	/// Parte de los egresos aprobados que está en el libro; el resto son las provisiones centrales.
+	measure 'Cobertura del Libro' = IF ( [Es Vista Institucional], DIVIDE ( [Egresos Libro MM], [Egresos Directorio MM] ) )
+		formatString: 0.0 %;-0.0 %;0.0 %
+		displayFolder: 5. Conciliación
+		lineageTag: f3113f9e-f9d0-55ef-b94a-9526f52bcf4c
+
+	measure 'Diferencia Egresos vs Directorio MM' = IF ( [Es Vista Institucional], [Egresos MM] - [Egresos Directorio MM] )
+		formatString: #,0.0;-#,0.0;0.0
+		displayFolder: 5. Conciliación
+		lineageTag: 5075a53c-23f8-5a08-9afe-3fc86ec519a3
+
+	measure 'Línea BI MM' =
+			VAR L = SELECTEDVALUE ( Lineas_Resultado[Linea] )
+			RETURN
+			    SWITCH (
+			        L,
+			        "Ingresos de Operación", CALCULATE ( [Monto MM], KEEPFILTERS ( Presupuesto_OPEX[Agrupacion] = "1-Ingresos" ) ),
+			        "Costo Docente", CALCULATE ( [Monto MM], KEEPFILTERS ( Presupuesto_OPEX[Agrupacion] = "2-Costo Docente" ) ),
+			        "Costo Planta", CALCULATE ( [Monto MM], KEEPFILTERS ( Presupuesto_OPEX[Agrupacion] = "3-Costo Planta" ) ),
+			        "Gastos Generales", CALCULATE ( [Monto MM], KEEPFILTERS ( Presupuesto_OPEX[Agrupacion] = "4-Gastos Generales" ) ),
+			        "Beca Materiales", CALCULATE ( [Provisiones Centrales MM], KEEPFILTERS ( Presupuesto_OPEX[Grupo_Cuenta] = "Beca Materiales" ) ),
+			        "Plan Estratégico", CALCULATE ( [Provisiones Centrales MM], KEEPFILTERS ( Presupuesto_OPEX[Grupo_Cuenta] = "Plan Estratégico" ) ),
+			        "Total Gastos Operacionales", [Egresos MM],
+			        "Resultado Operacional", [Resultado Operacional MM],
+			        "Margen Operacional", [Margen Operacional]
+			    )
+		displayFolder: 5. Conciliación
+		lineageTag: e6a7c0a8-9151-5b64-898e-056fbdec0fe7
+
+		formatStringDefinition = IF ( SELECTEDVALUE ( Lineas_Resultado[Linea] ) = "Margen Operacional", "0.0 %", "#,0;-#,0;0" )
+
+	measure 'Línea Directorio MM' =
+			IF (
+			    HASONEVALUE ( Lineas_Resultado[Linea] ) && [Es Vista Institucional],
+			    CALCULATE (
+			        SUM ( Directorio_Agrupacion[Monto_MM] ),
+			        TREATAS ( VALUES ( Lineas_Resultado[Linea] ), Directorio_Agrupacion[Linea] )
+			    )
+			)
+		displayFolder: 5. Conciliación
+		lineageTag: 7d68e006-e825-571a-b4e5-8e2dc4b02ff0
+
+		formatStringDefinition = IF ( SELECTEDVALUE ( Lineas_Resultado[Linea] ) = "Margen Operacional", "0.0 %", "#,0;-#,0;0" )
+
+	measure 'Línea Diferencia MM' =
+			VAR D = [Línea Directorio MM]
+			RETURN IF ( NOT ISBLANK ( D ), [Línea BI MM] - D )
+		displayFolder: 5. Conciliación
+		lineageTag: 1df349f0-dd64-5209-8d79-0f535945601e
+
+		formatStringDefinition = IF ( SELECTEDVALUE ( Lineas_Resultado[Linea] ) = "Margen Operacional", "+0.0 %;-0.0 %;0.0 %", "+#,0.0;-#,0.0;0.0" )
+
+	measure 'N Chequeos OK' = COUNTROWS ( FILTER ( Control_Calidad_OPEX, Control_Calidad_OPEX[Semaforo] = "OK" ) ) + 0
+		formatString: 0
+		displayFolder: 6. Calidad
+		lineageTag: 481e41c5-feb9-52bf-ace4-91bbe3aea825
+
+	measure 'N Avisos' = COUNTROWS ( FILTER ( Control_Calidad_OPEX, Control_Calidad_OPEX[Semaforo] = "AVISO" ) ) + 0
+		formatString: 0
+		displayFolder: 6. Calidad
+		lineageTag: 1f2cab38-34f0-58e6-9a35-96f2042d6bc6
+
+	measure 'N Revisar' = COUNTROWS ( FILTER ( Control_Calidad_OPEX, Control_Calidad_OPEX[Semaforo] = "REVISAR" ) ) + 0
+		formatString: 0
+		displayFolder: 6. Calidad
+		lineageTag: 924a4184-7f13-5183-8eb9-6212ef3d3994
+
+	measure 'Estado del Modelo' =
+			SWITCH (
+			    TRUE (),
+			    [N Revisar] = 0 && [N Avisos] = 0, "🟢 Consistente",
+			    [N Revisar] = 0, "🟡 Con avisos",
+			    "🔴 " & [N Revisar] & " por revisar"
+			)
+		displayFolder: 6. Calidad
+		lineageTag: aed4fa89-3fd9-589b-9661-29fa6e0210f8
+
+	measure 'Última Actualización' =
+			VAR f = MAX ( Control_Calidad_OPEX[Fecha_Refresh] )
+			RETURN IF ( ISBLANK ( f ), "Sin datos", FORMAT ( f, "dd-MM-yyyy HH:mm" ) )
+		displayFolder: 6. Calidad
+		lineageTag: abebd5f4-499f-5489-a0ff-d7880f7b92c8
+
+	measure 'Tarjeta Ingresos 2027' =
+			VAR v = CALCULATE ( [Ingresos MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+			RETURN IF ( ISBLANK ( v ), "—", SUBSTITUTE ( FORMAT ( v, "#,0", "en-US" ), ",", "." ) )
+		displayFolder: 7. Tarjetas
+		lineageTag: 4e1e2109-45c2-592c-bed8-d104c70559d5
+
+	measure 'Tarjeta Egresos 2027' =
+			VAR v = CALCULATE ( [Egresos MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+			RETURN IF ( ISBLANK ( v ), "—", SUBSTITUTE ( FORMAT ( v, "#,0", "en-US" ), ",", "." ) )
+		displayFolder: 7. Tarjetas
+		lineageTag: d00d4baf-4388-5670-a098-5613503f2856
+
+	measure 'Tarjeta Resultado 2027' =
+			VAR v = CALCULATE ( [Resultado Operacional MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+			RETURN IF ( ISBLANK ( v ), "—", SUBSTITUTE ( FORMAT ( v, "#,0", "en-US" ), ",", "." ) )
+		displayFolder: 7. Tarjetas
+		lineageTag: ae49af2e-bc3e-5daa-a32b-e5d4b5049400
+
+	measure 'Tarjeta Margen 2027' =
+			VAR v = CALCULATE ( [Margen Operacional], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+			RETURN IF ( ISBLANK ( v ), "—", SUBSTITUTE ( FORMAT ( v, "0.0 %", "en-US" ), ".", "," ) )
+		displayFolder: 7. Tarjetas
+		lineageTag: 69ef212a-fe31-55de-afe5-324f5454340d
+
+	measure 'Tarjeta Egresos Directorio 2027' =
+			VAR v = CALCULATE ( [Egresos Directorio MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+			RETURN IF ( ISBLANK ( v ), "—", SUBSTITUTE ( FORMAT ( v, "#,0", "en-US" ), ",", "." ) )
+		displayFolder: 7. Tarjetas
+		lineageTag: ae30bb70-3402-5a02-aaa2-75ab0acfda34
+
+	measure 'Tarjeta Diferencia Directorio 2027' =
+			VAR v = CALCULATE ( [Diferencia Egresos vs Directorio MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+			RETURN IF ( ISBLANK ( v ), "—", SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( FORMAT ( v, "#,0.0", "en-US" ), ",", "|" ), ".", "," ), "|", "." ) )
+		displayFolder: 7. Tarjetas
+		lineageTag: 3155b10b-5d38-5910-8d31-677a43b7b4e7
+
+	measure 'Tarjeta Cobertura 2027' =
+			VAR v = CALCULATE ( [Cobertura del Libro], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+			RETURN IF ( ISBLANK ( v ), "—", SUBSTITUTE ( FORMAT ( v, "0.0 %", "en-US" ), ".", "," ) )
+		displayFolder: 7. Tarjetas
+		lineageTag: 663f53bf-e9fe-588f-8ccc-8ea721928107
+
+	measure 'Tarjeta Resultado Directo 2027' =
+			VAR v = CALCULATE ( [Resultado Directo MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+			RETURN IF ( ISBLANK ( v ), "—", SUBSTITUTE ( FORMAT ( v, "#,0", "en-US" ), ",", "." ) )
+		displayFolder: 7. Tarjetas
+		lineageTag: be3af4ea-3a05-5207-9e3e-7598c00748e1
+
+	measure 'Tarjeta Margen Directo 2027' =
+			VAR v = CALCULATE ( [Margen Directo], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+			RETURN IF ( ISBLANK ( v ), "—", SUBSTITUTE ( FORMAT ( v, "0.0 %", "en-US" ), ".", "," ) )
+		displayFolder: 7. Tarjetas
+		lineageTag: d2d6ac3b-7036-546d-8628-456964f3b597
+
+	measure 'Tarjeta Distribuidos 2027' =
+			VAR v = CALCULATE ( [Costos Distribuidos MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+			RETURN IF ( ISBLANK ( v ), "—", SUBSTITUTE ( FORMAT ( v, "#,0", "en-US" ), ",", "." ) )
+		displayFolder: 7. Tarjetas
+		lineageTag: 4c05f7f5-223b-52ca-adea-24fe8da2512d
+
+	measure 'Tarjeta Resultado Tras Distribuidos 2027' =
+			VAR v = CALCULATE ( [Resultado Tras Distribuidos MM], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+			RETURN IF ( ISBLANK ( v ), "—", SUBSTITUTE ( FORMAT ( v, "#,0", "en-US" ), ",", "." ) )
+		displayFolder: 7. Tarjetas
+		lineageTag: 53f5423a-2eac-5200-aad4-1fc019f77eaa
+
+	measure 'Tarjeta Monto Selección' =
+			VAR v = [Monto MM]
+			RETURN IF ( ISBLANK ( v ), "—", SUBSTITUTE ( FORMAT ( v, "#,0", "en-US" ), ",", "." ) )
+		displayFolder: 7. Tarjetas
+		lineageTag: 1c8f66c6-cb11-584c-bdab-1b081ffd63cb
+
+	measure 'Tarjeta Líneas' =
+			VAR v = [N Líneas]
+			RETURN IF ( ISBLANK ( v ), "0", SUBSTITUTE ( FORMAT ( v, "#,0", "en-US" ), ",", "." ) )
+		displayFolder: 7. Tarjetas
+		lineageTag: ee9a8c46-f327-561c-971a-223eeba9389a
+
+	measure 'Tarjeta Centros de Costo' =
+			VAR v = [N Centros de Costo]
+			RETURN IF ( ISBLANK ( v ), "0", SUBSTITUTE ( FORMAT ( v, "#,0", "en-US" ), ",", "." ) )
+		displayFolder: 7. Tarjetas
+		lineageTag: 5b390233-6b39-53d2-951c-71b5ff2627cf
+
+	measure 'Tarjeta Áreas Responsables' =
+			VAR v = [N Áreas Responsables]
+			RETURN IF ( ISBLANK ( v ), "0", SUBSTITUTE ( FORMAT ( v, "#,0", "en-US" ), ",", "." ) )
+		displayFolder: 7. Tarjetas
+		lineageTag: dae138b7-330b-5645-b2dd-b8620b31c811
+
+	/// Lo que está filtrado, para que una captura se entienda sola.
+	measure 'Texto Selección' =
+			IF ( ISFILTERED ( Presupuesto_OPEX[Sociedad] ) && HASONEVALUE ( Presupuesto_OPEX[Sociedad] ), " · " & SELECTEDVALUE ( Presupuesto_OPEX[Sociedad] ), "" )
+			    & IF ( ISFILTERED ( Presupuesto_OPEX[Vicerrectoria_Direccion] ) && HASONEVALUE ( Presupuesto_OPEX[Vicerrectoria_Direccion] ), " · " & SELECTEDVALUE ( Presupuesto_OPEX[Vicerrectoria_Direccion] ), "" )
+			    & IF ( ISFILTERED ( Presupuesto_OPEX[Unidad_Presentacion] ) && HASONEVALUE ( Presupuesto_OPEX[Unidad_Presentacion] ), " · " & SELECTEDVALUE ( Presupuesto_OPEX[Unidad_Presentacion] ), "" )
+			    & IF ( ISFILTERED ( Presupuesto_OPEX[Sede] ) && HASONEVALUE ( Presupuesto_OPEX[Sede] ), " · Sede " & SELECTEDVALUE ( Presupuesto_OPEX[Sede] ), "" )
+			    & IF ( ISFILTERED ( Presupuesto_OPEX[CeCo_Etiqueta] ) && HASONEVALUE ( Presupuesto_OPEX[CeCo_Etiqueta] ), " · CeCo " & SELECTEDVALUE ( Presupuesto_OPEX[CeCo_Etiqueta] ), "" )
+			    & IF ( ISFILTERED ( Presupuesto_OPEX[Segmento_Presentacion] ) && HASONEVALUE ( Presupuesto_OPEX[Segmento_Presentacion] ), " · " & SELECTEDVALUE ( Presupuesto_OPEX[Segmento_Presentacion] ), "" )
+			    & IF ( ISFILTERED ( Presupuesto_OPEX[Tipo_Partida] ) && HASONEVALUE ( Presupuesto_OPEX[Tipo_Partida] ), " · " & SELECTEDVALUE ( Presupuesto_OPEX[Tipo_Partida] ), "" )
+			    & IF ( ISFILTERED ( Presupuesto_OPEX[Tipo_Costo] ) && HASONEVALUE ( Presupuesto_OPEX[Tipo_Costo] ), " · Costo " & SELECTEDVALUE ( Presupuesto_OPEX[Tipo_Costo] ), "" )
+			    & IF ( ISFILTERED ( Mapa_Cuenta_Directorio[Agrupacion_Directorio] ) && HASONEVALUE ( Mapa_Cuenta_Directorio[Agrupacion_Directorio] ), " · " & SELECTEDVALUE ( Mapa_Cuenta_Directorio[Agrupacion_Directorio] ), "" )
+			    & IF ( ISFILTERED ( Presupuesto_OPEX[Entrega] ) && HASONEVALUE ( Presupuesto_OPEX[Entrega] ), " · " & SELECTEDVALUE ( Presupuesto_OPEX[Entrega] ), "" )
+		displayFolder: 8. Títulos
+		lineageTag: 73788c1d-fcc8-5e18-95be-c9904a963067
+
+	measure 'Título Consolidado' = "Resultado operacional por sociedad en MM$" & [Texto Selección]
+		displayFolder: 8. Títulos
+		lineageTag: 5c5cf94a-09fe-5281-a362-4e0ec2c34ac6
+
+	measure 'Título Margen por Entidad' = "Margen operacional por sociedad" & [Texto Selección]
+		displayFolder: 8. Títulos
+		lineageTag: 9489b8b6-07be-59c5-93f2-865eb2e9137d
+
+	measure 'Título Resultado IP' = "Resultado Instituto Profesional por Dirección/Vicerrectoría y Escuela/Sede, Unidad, Grupo de cuenta y cuenta · MM$" & [Texto Selección]
+		displayFolder: 8. Títulos
+		lineageTag: 8eadccac-683c-5c7d-8ca1-ecc788f0a21b
+
+	measure 'Título Unidades' = "Margen operacional por vicerrectoría, dirección y escuela · MM$" & [Texto Selección]
+		displayFolder: 8. Títulos
+		lineageTag: cce2103a-9233-557c-848d-6061f14de139
+
+	measure 'Título Sedes' = "Margen operacional por sede · Presupuesto 2027 · MM$" & [Texto Selección]
+		displayFolder: 8. Títulos
+		lineageTag: a5a72287-2430-5e38-a3d7-5d0252a75c24
+
+	measure 'Título Lámina Selección' = "Resultado operacional IP por cuenta · MM$" & [Texto Selección]
+		displayFolder: 8. Títulos
+		lineageTag: b662d4a5-2e68-585b-886a-415192f3c92b
+
+	measure 'Título Liceo y Fundación' = "Resumen y detalle por cuenta · MM$" & [Texto Selección]
+		displayFolder: 8. Títulos
+		lineageTag: f7fb54b2-dabe-57e8-b747-3ed5000338fa
+
+	measure 'Título Detalle' =
+			VAR Esc = IF ( HASONEVALUE ( Dim_Escenario[Escenario] ), VALUES ( Dim_Escenario[Escenario] ), "Todos los escenarios" )
+			RETURN "Detalle de partidas presupuestarias · " & Esc & [Texto Selección] & " · " & SUBSTITUTE ( FORMAT ( [N Líneas], "#,0", "en-US" ), ",", "." ) & " líneas del libro"
+		displayFolder: 8. Títulos
+		lineageTag: ffe434da-be10-5efd-8853-351d72eecf70
+
+	/// Igual que [Ejecución 2025], sin la línea repetida "(Total de la agrupación)" de Fundación y P&S.
+	measure 'Ejecución 2025 Detalle' = IF ( ISINSCOPE ( Mapa_Cuenta_Directorio[Grupo_Cuenta] ) && SELECTEDVALUE ( Mapa_Cuenta_Directorio[Grupo_Cuenta] ) = "(Total de la agrupación)", BLANK (), [Ejecución 2025] )
+		formatString: #,0;-#,0;0
+		displayFolder: 9. Liceo y Fundación
+		lineageTag: bc7cf61d-a616-4e3a-afbc-d4927d52985d
+
+	/// Igual que [Presupuesto 2026], sin la línea repetida "(Total de la agrupación)" de Fundación y P&S.
+	measure 'Presupuesto 2026 Detalle' = IF ( ISINSCOPE ( Mapa_Cuenta_Directorio[Grupo_Cuenta] ) && SELECTEDVALUE ( Mapa_Cuenta_Directorio[Grupo_Cuenta] ) = "(Total de la agrupación)", BLANK (), [Presupuesto 2026] )
+		formatString: #,0;-#,0;0
+		displayFolder: 9. Liceo y Fundación
+		lineageTag: ef70c84f-8d61-4865-ab63-40b72e72be6e
+
+	/// Igual que [Estimación Cierre 2026], sin la línea repetida "(Total de la agrupación)" de Fundación y P&S.
+	measure 'Estimación Cierre 2026 Detalle' = IF ( ISINSCOPE ( Mapa_Cuenta_Directorio[Grupo_Cuenta] ) && SELECTEDVALUE ( Mapa_Cuenta_Directorio[Grupo_Cuenta] ) = "(Total de la agrupación)", BLANK (), [Estimación Cierre 2026] )
+		formatString: #,0;-#,0;0
+		displayFolder: 9. Liceo y Fundación
+		lineageTag: 4b0d5dbc-254d-40c1-9480-92e749f43ae9
+
+	/// Igual que [Presupuesto 2027], sin la línea repetida "(Total de la agrupación)" de Fundación y P&S.
+	measure 'Presupuesto 2027 Detalle' = IF ( ISINSCOPE ( Mapa_Cuenta_Directorio[Grupo_Cuenta] ) && SELECTEDVALUE ( Mapa_Cuenta_Directorio[Grupo_Cuenta] ) = "(Total de la agrupación)", BLANK (), [Presupuesto 2027] )
+		formatString: #,0;-#,0;0
+		displayFolder: 9. Liceo y Fundación
+		lineageTag: 6daec5ea-0ccf-476c-86b8-84c313af6be6
+
+	/// Igual que [Var. Ppto 2026], sin la línea repetida "(Total de la agrupación)" de Fundación y P&S.
+	measure 'Var. Ppto 2026 Detalle' = IF ( ISINSCOPE ( Mapa_Cuenta_Directorio[Grupo_Cuenta] ) && SELECTEDVALUE ( Mapa_Cuenta_Directorio[Grupo_Cuenta] ) = "(Total de la agrupación)", BLANK (), [Var. Ppto 2026] )
+		formatString: 0.0 %;-0.0 %;0.0 %
+		displayFolder: 9. Liceo y Fundación
+		lineageTag: d1c0b618-ecf0-416e-944c-0760ec2770e7
+
+	/// Igual que [Var. Cierre 2026], sin la línea repetida "(Total de la agrupación)" de Fundación y P&S.
+	measure 'Var. Cierre 2026 Detalle' = IF ( ISINSCOPE ( Mapa_Cuenta_Directorio[Grupo_Cuenta] ) && SELECTEDVALUE ( Mapa_Cuenta_Directorio[Grupo_Cuenta] ) = "(Total de la agrupación)", BLANK (), [Var. Cierre 2026] )
+		formatString: 0.0 %;-0.0 %;0.0 %
+		displayFolder: 9. Liceo y Fundación
+		lineageTag: 1f33f15c-e9f4-4b4e-9235-a1efc14848ca
+
+	measure 'Comentario Selección' =
+			VAR S = SELECTEDVALUE ( Presupuesto_OPEX[Sociedad] )
+			RETURN IF ( NOT ISBLANK ( S ), MAXX ( FILTER ( Comentarios_Presentacion, Comentarios_Presentacion[Sociedad] = S ), Comentarios_Presentacion[Comentario] ) )
+		displayFolder: 9. Liceo y Fundación
+		lineageTag: 5a5d82ed-a758-4b59-90f1-e5c2056b8aee
+
+	measure 'Cifra Selección' =
+			VAR S = SELECTEDVALUE ( Presupuesto_OPEX[Sociedad] )
+			RETURN IF ( NOT ISBLANK ( S ), MAXX ( FILTER ( Comentarios_Presentacion, Comentarios_Presentacion[Sociedad] = S ), Comentarios_Presentacion[Cifra] ) )
+		displayFolder: 9. Liceo y Fundación
+		lineageTag: 9bb21a7b-7321-4a3b-9026-7b79998985c4
+
+	/// Presupuesto 2027 menos Estimación cierre 2026, en MM$ con signo.
+	measure 'Var. vs Cierre 2026' = [Presupuesto 2027] - [Estimación Cierre 2026]
+		formatString: #,0;-#,0;0
+		displayFolder: 10. Variación por unidad
+		lineageTag: a859c5f5-a660-4f5c-aa83-968c2f0408a5
+
+	/// Cascada Cierre 2026 → Ppto 2027. El total del gráfico es el Ppto 2027.
+	measure Cascada = SWITCH ( [T Tipo], "Inicio", [Cierre Sel], "Paso", [T Var Hojas] )
+		displayFolder: 10. Variación por unidad
+		lineageTag: 843b0c25-d01c-47c5-bfcc-ca6809b385af
+
+		formatStringDefinition = IF ( [T Tipo] = "Paso", "+#,0;-#,0;0", "#,0;-#,0;0" )
+
+	/// Monto según el selector Ingreso / Egreso / Resultado (Resultado por defecto).
+	measure 'Valor Sel' =
+			VAR T = SELECTEDVALUE ( Tipo_Valor[Valor], "Resultado" )
+			RETURN SWITCH ( T, "Ingreso", [Ingresos MM], "Egreso", [Egresos MM], [Monto MM] )
+		formatString: #,0;-#,0;0
+		displayFolder: 10. Variación por unidad
+		lineageTag: 4c4429ea-cd27-4800-8f17-59a22a8f9af9
+
+	measure 'Cierre Sel' = CALCULATE ( [Valor Sel], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Estimación cierre 2026" )
+		formatString: #,0;-#,0;0
+		displayFolder: 10. Variación por unidad
+		lineageTag: 0a067eda-213a-4133-8534-bf79db9df40c
+
+	measure 'Ppto 2027 Sel' = CALCULATE ( [Valor Sel], REMOVEFILTERS ( Dim_Escenario ), Dim_Escenario[Escenario] = "Presupuesto 2027" )
+		formatString: #,0;-#,0;0
+		displayFolder: 10. Variación por unidad
+		lineageTag: c6bdd767-61f0-4ae8-850a-f0d98d555f4e
+
+	/// Variación Cierre 2026 → Ppto 2027 del valor elegido.
+	measure 'Var Sel' = [Ppto 2027 Sel] - [Cierre Sel]
+		formatString: #,0;-#,0;0
+		displayFolder: 10. Variación por unidad
+		lineageTag: 59d07daf-647c-4d25-8b05-e3988f81f5b4
+
+	measure 'Título Cascada Temporal' = SWITCH ( SELECTEDVALUE ( Tipo_Valor[Valor], "Resultado" ), "Ingreso", "Ingresos", "Egreso", "Egresos", "Resultado operacional" ) & " · Cierre 2026 → Ppto 2027 · MM$" & [Texto Selección]
+		displayFolder: 8. Títulos
+		lineageTag: 1a56460e-539e-4a71-b72c-277994d0dc0f
+
+	/// Inicio o Paso.
+	measure 'T Tipo' = IF ( HASONEVALUE ( Cascada_Pasos[Tipo] ), VALUES ( Cascada_Pasos[Tipo] ) )
+		displayFolder: 10. Variación por unidad
+		lineageTag: 4ec3af86-62c7-4367-bf75-af02a14be76c
+
+	/// Variación de las hojas visibles. Regla 80/20 con el valor elegido y los filtros: las unidades que suman el 80 % de la variación absoluta son pasos propios; el resto va a Otras unidades.
+	measure 'T Var Hojas' =
+			VAR Cand =
+			    ADDCOLUMNS (
+			        CALCULATETABLE ( VALUES ( Presupuesto_OPEX[Vicerrectoria_Direccion] ),
+			            Presupuesto_OPEX[Escenario] IN { "Estimación cierre 2026", "Presupuesto 2027" } ),
+			        "A", ABS ( [Var Sel] ) )
+			VAR Tot = SUMX ( Cand, [A] )
+			VAR Sel =
+			    FILTER ( Cand,
+			        VAR A0 = [A] VAR V0 = Presupuesto_OPEX[Vicerrectoria_Direccion]
+			        RETURN SUMX ( FILTER ( Cand, [A] > A0 || ( [A] = A0 && Presupuesto_OPEX[Vicerrectoria_Direccion] < V0 ) ), [A] ) < 0.8 * Tot )
+			VAR SelVR = SELECTCOLUMNS ( Sel, "V", Presupuesto_OPEX[Vicerrectoria_Direccion] )
+			VAR H =
+			    FILTER ( Cascada_Pasos,
+			        Cascada_Pasos[Tipo] = "Paso"
+			            && IF ( Cascada_Pasos[Ruta] = "Unidad", Cascada_Pasos[VR] IN SelVR, NOT ( Cascada_Pasos[VR] IN SelVR ) ) )
+			RETURN
+			    IF ( NOT ISEMPTY ( H ),
+			        CALCULATE ( [Var Sel],
+			            TREATAS ( SELECTCOLUMNS ( H, "V", Cascada_Pasos[VR], "U", Cascada_Pasos[Unidad], "K", Cascada_Pasos[Clave_Cuenta] ),
+			                Presupuesto_OPEX[Vicerrectoria_Direccion], Presupuesto_OPEX[Unidad_Presentacion], Presupuesto_OPEX[Clave_Cuenta] ) ) )
+		formatString: #,0;-#,0;0
+		displayFolder: 10. Variación por unidad
+		lineageTag: 5ee00d7d-8e29-4101-9f26-72e59ccbf9ab
+
+	/// Orden de las barras: inicio, luego de mayor a menor impacto, y Otras unidades al final.
+	measure 'T Orden' =
+			SWITCH ( TRUE (),
+			    [T Tipo] = "Inicio", -1E12,
+			    ISINSCOPE ( Cascada_Pasos[Paso] ) && NOT ISINSCOPE ( Cascada_Pasos[Detalle] ) && SELECTEDVALUE ( Cascada_Pasos[Paso] ) = "Otras unidades", 1E12,
+			    - ABS ( [Cascada] ) )
+		formatString: 0
+		displayFolder: 10. Variación por unidad
+		lineageTag: d599e78c-e14c-48e5-8047-9366b87a4fc0
+
+	/// Inicio del eje de la cascada (no a escala, como en las láminas 8 y 9). En blanco al hacer drill o si la cascada toca valores negativos.
+	measure 'T Eje Mínimo' =
+			VAR Cand =
+			    ADDCOLUMNS (
+			        CALCULATETABLE ( VALUES ( Presupuesto_OPEX[Vicerrectoria_Direccion] ),
+			            Presupuesto_OPEX[Escenario] IN { "Estimación cierre 2026", "Presupuesto 2027" } ),
+			        "A", ABS ( [Var Sel] ) )
+			VAR Tot = SUMX ( Cand, [A] )
+			VAR Sel =
+			    FILTER ( Cand,
+			        VAR A0 = [A] VAR V0 = Presupuesto_OPEX[Vicerrectoria_Direccion]
+			        RETURN SUMX ( FILTER ( Cand, [A] > A0 || ( [A] = A0 && Presupuesto_OPEX[Vicerrectoria_Direccion] < V0 ) ), [A] ) < 0.8 * Tot )
+			VAR SelVR = SELECTCOLUMNS ( Sel, "V", Presupuesto_OPEX[Vicerrectoria_Direccion] )
+			VAR Pasos = ADDCOLUMNS ( Sel, "D", [Var Sel] )
+			VAR C0 = [Cierre Sel]
+			VAR C1 = [Ppto 2027 Sel]
+			VAR SinOtras = C0 + SUMX ( Pasos, [D] )
+			VAR Acum =
+			    ADDCOLUMNS ( Pasos, "Nivel",
+			        VAR A0 = ABS ( [D] ) VAR V0 = Presupuesto_OPEX[Vicerrectoria_Direccion]
+			        RETURN C0 + SUMX ( FILTER ( Pasos, ABS ( [D] ) > A0 || ( ABS ( [D] ) = A0 && Presupuesto_OPEX[Vicerrectoria_Direccion] <= V0 ) ), [D] ) )
+			VAR Lo = MIN ( MIN ( C0, C1 ), MIN ( SinOtras, COALESCE ( MINX ( Acum, [Nivel] ), C0 ) ) )
+			VAR Hi = MAX ( MAX ( C0, C1 ), MAX ( SinOtras, COALESCE ( MAXX ( Acum, [Nivel] ), C0 ) ) )
+			RETURN IF ( NOT HASONEVALUE ( Cascada_Pasos[Paso] ) && Lo > 0, MAX ( 0, Lo - ( Hi - Lo ) * 0.6 ) )
+		formatString: #,0;-#,0;0
+		displayFolder: 10. Variación por unidad
+		lineageTag: 7ad63da2-8076-4eef-bffe-a632bccc8820
+
+	/// Variación Cierre 2026 → Ppto 2027 de la primera unidad.
+	measure 'C Var A' = CALCULATE ( [Var Sel], TREATAS ( VALUES ( Comparacion_A[Vicerrectoria_Direccion] ), Presupuesto_OPEX[Vicerrectoria_Direccion] ) )
+		formatString: #,0;-#,0;0
+		displayFolder: 10. Variación por unidad
+		lineageTag: 1c69fd6b-6115-4612-946c-824060432c48
+
+	/// Variación Cierre 2026 → Ppto 2027 de la segunda unidad.
+	measure 'C Var B' = CALCULATE ( [Var Sel], TREATAS ( VALUES ( Comparacion_B[Vicerrectoria_Direccion] ), Presupuesto_OPEX[Vicerrectoria_Direccion] ) )
+		formatString: #,0;-#,0;0
+		displayFolder: 10. Variación por unidad
+		lineageTag: b9d64f0a-cf54-4b1a-a884-93660e198dfc
+
+	measure 'C Nombre A' = SELECTEDVALUE ( Comparacion_A[Vicerrectoria_Direccion], "Varias unidades" )
+		displayFolder: 10. Variación por unidad
+		lineageTag: f58d9bfc-72f1-499a-9bf9-e0f0140432ee
+
+	measure 'C Nombre B' = SELECTEDVALUE ( Comparacion_B[Vicerrectoria_Direccion], "Varias unidades" )
+		displayFolder: 10. Variación por unidad
+		lineageTag: 75b9c2dc-df00-44a9-9d60-ae598098b9cc
+
+	/// Diferencia entre la variación de la segunda unidad y la de la primera.
+	measure 'C Dif' = [C Var B] - [C Var A]
+		formatString: #,0;-#,0;0
+		displayFolder: 10. Variación por unidad
+		lineageTag: c27b8278-e910-4857-be2f-1396fe89f580
+
+	/// Cascada entre dos unidades: parte en la variación de la primera, cada agrupación suma la diferencia y el total es la variación de la segunda. La agrupación elegida en «Abrir agrupación» se muestra por grupo de cuenta, y el grupo elegido, por cuenta.
+	measure Comparación =
+			VAR T = SELECTEDVALUE ( Eje_Comparacion[Tipo] )
+			VAR Ag = SELECTEDVALUE ( Eje_Comparacion[Agrupacion] )
+			VAR Gr = SELECTEDVALUE ( Eje_Comparacion[Grupo] )
+			VAR Cu = SELECTEDVALUE ( Eje_Comparacion[Cuenta] )
+			VAR AO = SELECTEDVALUE ( Abrir_Agrupacion[Agrupacion] )
+			VAR GO = IF ( NOT ISBLANK ( AO ) && SELECTEDVALUE ( Abrir_Grupo[Agrupacion] ) = AO, SELECTEDVALUE ( Abrir_Grupo[Grupo] ) )
+			VAR Mostrar =
+			    SWITCH ( T,
+			        "Nombre", SELECTEDVALUE ( Eje_Comparacion[Base] ) = [C Nombre A],
+			        "Agr", ISBLANK ( AO ) || Ag <> AO,
+			        "Grupo", Ag = AO && ( ISBLANK ( GO ) || Gr <> GO ),
+			        "Cuenta", Ag = AO && NOT ISBLANK ( GO ) && Gr = GO,
+			        FALSE () )
+			VAR V =
+			    SWITCH ( T,
+			        "Nombre", [C Var A],
+			        "Agr", CALCULATE ( [C Dif], KEEPFILTERS ( Mapa_Cuenta_Directorio[Agrupacion_Directorio] = Ag ) ),
+			        "Grupo", CALCULATE ( [C Dif], KEEPFILTERS ( Mapa_Cuenta_Directorio[Agrupacion_Directorio] = Ag ), KEEPFILTERS ( Mapa_Cuenta_Directorio[Grupo_Directorio] = Gr ) ),
+			        "Cuenta", CALCULATE ( [C Dif], KEEPFILTERS ( Mapa_Cuenta_Directorio[Agrupacion_Directorio] = Ag ), KEEPFILTERS ( Mapa_Cuenta_Directorio[Grupo_Directorio] = Gr ), KEEPFILTERS ( Mapa_Cuenta_Directorio[Grupo_Cuenta] = Cu ) ) )
+			RETURN IF ( Mostrar && ( T = "Nombre" || ( NOT ISBLANK ( V ) && V <> 0 ) ), V )
+		displayFolder: 10. Variación por unidad
+		lineageTag: 8af6ce1f-298a-4e3c-b41f-f49cd2fb104a
+
+		formatStringDefinition = "+#,0;-#,0;0"
+
+	measure 'Título Cascada Comparación' = "Diferencia de variación Cierre 2026 → Ppto 2027 · " & [C Nombre A] & " → " & [C Nombre B] & " (Total) · MM$"
+		displayFolder: 8. Títulos
+		lineageTag: 0c86eae6-fe24-47d1-953d-66010bf517a0
+
+	/// Paso abierto (texto) para la cascada de Python; en blanco donde no hay datos, para no agregar filas.
+	measure 'Py Abrir Paso' = IF ( NOT ISBLANK ( [Cierre Sel] ) || NOT ISBLANK ( [Ppto 2027 Sel] ), SELECTEDVALUE ( Abrir_Paso[Paso], "" ) )
+		displayFolder: 11. Python
+		lineageTag: ee52cab6-4ba2-4edf-b04b-25ec399edf76
+
+	/// Unidad abierta en grupos de cuenta (texto) para la cascada de Python.
+	measure 'Py Abrir Detalle' =
+			VAR P = SELECTEDVALUE ( Abrir_Paso[Paso] )
+			RETURN IF ( NOT ISBLANK ( [Cierre Sel] ) || NOT ISBLANK ( [Ppto 2027 Sel] ), IF ( NOT ISBLANK ( P ) && SELECTEDVALUE ( Abrir_Detalle[Paso] ) = P, SELECTEDVALUE ( Abrir_Detalle[Detalle], "" ), "" ) )
+		displayFolder: 11. Python
+		lineageTag: fcff7f2a-e599-4942-be56-93eb6e238807
+
+	/// Nombre de la primera unidad para la cascada comparativa de Python.
+	measure 'Py Nombre A' = IF ( NOT ISBLANK ( [C Var A] ) || NOT ISBLANK ( [C Var B] ), [C Nombre A] )
+		displayFolder: 11. Python
+		lineageTag: 1eb42d25-03e1-42bc-8841-c75534cde3ed
+
+	/// Nombre de la segunda unidad para la cascada comparativa de Python.
+	measure 'Py Nombre B' = IF ( NOT ISBLANK ( [C Var A] ) || NOT ISBLANK ( [C Var B] ), [C Nombre B] )
+		displayFolder: 11. Python
+		lineageTag: 2eb6c89d-f5a9-4c23-820f-c9dca7e72c9d
+
+	/// Agrupación abierta (texto) para la cascada comparativa de Python.
+	measure 'Py Abrir Agrupación' = IF ( NOT ISBLANK ( [C Var A] ) || NOT ISBLANK ( [C Var B] ), SELECTEDVALUE ( Abrir_Agrupacion[Agrupacion], "" ) )
+		displayFolder: 11. Python
+		lineageTag: f05b7d88-e56c-4bdb-be52-672baee34324
+
+	/// Grupo de cuenta abierto (texto) para la cascada comparativa de Python.
+	measure 'Py Abrir Grupo' =
+			VAR A = SELECTEDVALUE ( Abrir_Agrupacion[Agrupacion] )
+			RETURN IF ( NOT ISBLANK ( [C Var A] ) || NOT ISBLANK ( [C Var B] ), IF ( NOT ISBLANK ( A ) && SELECTEDVALUE ( Abrir_Grupo[Agrupacion] ) = A, SELECTEDVALUE ( Abrir_Grupo[Grupo], "" ), "" ) )
+		displayFolder: 11. Python
+		lineageTag: c840606c-5387-4405-8d10-8b56529c7626
+
+	/// Título
+	measure 'Título Cascada Comparación Py' = "Variación Cierre 2026 → Ppto 2027 · " & [C Nombre A] & " frente a " & [C Nombre B] & " · MM$"
+		displayFolder: 11. Python
+		lineageTag: bc70fc87-d8f0-4e58-8943-ee9bc360363e
+
+	partition _Medidas = m
+		mode: import
+		source =
+				let
+				    Origen = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [_Medidas = _t]),
+				    #"Tipo cambiado" = Table.TransformColumnTypes(Origen,{{"_Medidas", type text}}),
+				    #"Columnas quitadas" = Table.RemoveColumns(#"Tipo cambiado",{"_Medidas"})
+				in
+				    #"Columnas quitadas"
+
+	annotation PBI_ResultType = Table
+

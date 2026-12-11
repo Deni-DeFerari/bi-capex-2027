@@ -1,0 +1,195 @@
+/// Medidas del BI CAPEX 2027.
+table _Medidas
+	lineageTag: 33dc7124-98bb-5cf4-a305-24462e8c029f
+
+	/// Post_Resolucion de la Matriz CAPEX 2027 más SIS-ERP, en MM$.
+	measure 'Presupuesto 2027' = DIVIDE ( SUM ( Presupuesto_CAPEX_2027[Monto] ), 1000000 )
+		formatString: #,0;-#,0;0
+		displayFolder: 1. Montos MM$
+		lineageTag: f6bc23e5-23ed-5515-b397-cc18fe2c7f7c
+
+	/// Post Resolución 2026 del Cuadro de Mando, en MM$.
+	measure 'Post Resolución 2026' = DIVIDE ( SUM ( Base_CAPEX_2026[Post_Resolucion] ), 1000000 )
+		formatString: #,0;-#,0;0
+		displayFolder: 1. Montos MM$
+		lineageTag: 031f332c-f964-5f5c-86af-eaf4b97b7a78
+
+	/// Asignado SAP 2026 (real + comprometido) al corte del reporte SAP, en MM$. Mismo criterio que el Cuadro de Mando.
+	measure 'Ejecución 2026' = DIVIDE ( SUM ( Base_CAPEX_2026[Ejecucion_Asignada] ), 1000000 )
+		formatString: #,0;-#,0;0
+		displayFolder: 1. Montos MM$
+		lineageTag: 2706c944-ba62-56bc-a063-1f5c3fbb6105
+
+	/// Solo el gasto real SAP 2026, sin comprometido, en MM$.
+	measure 'Ejecución real 2026' = DIVIDE ( SUM ( Base_CAPEX_2026[Ejecucion_Real] ), 1000000 )
+		formatString: #,0;-#,0;0
+		displayFolder: 1. Montos MM$
+		lineageTag: 19559062-0b84-5a6b-85bd-bb2cb14d618a
+
+	/// Plan de gasto 2027 por mes de la matriz, en MM$. No incluye SIS-ERP (sin plan mensual).
+	measure 'Plan mensual 2027' = DIVIDE ( SUM ( Plan_Mensual_2027[Monto] ), 1000000 )
+		formatString: #,0;-#,0;0
+		displayFolder: 1. Montos MM$
+		lineageTag: e37c5d29-515e-5ccf-a936-8614274e45c3
+
+	measure '% Ejecución 2026' = DIVIDE ( [Ejecución 2026], [Post Resolución 2026] )
+		formatString: 0.0 %;-0.0 %;0.0 %
+		displayFolder: 2. Comparación 2026 - 2027
+		lineageTag: bffec03d-b1fd-5cec-9de7-32f3d7b45433
+
+	/// (Presupuesto 2027 - Post Resolución 2026) / Post Resolución 2026.
+	measure 'Var. vs Post Res. 2026' =
+			VAR b = [Post Resolución 2026]
+			RETURN IF ( NOT ISBLANK ( b ) && b <> 0, DIVIDE ( [Presupuesto 2027] - b, b ) )
+		formatString: 0.0 %;-0.0 %;0.0 %
+		displayFolder: 2. Comparación 2026 - 2027
+		lineageTag: 826def1b-34c3-57a4-9567-b7fb8f711667
+
+	/// (Presupuesto 2027 - Ejecución 2026) / Ejecución 2026.
+	measure 'Var. vs Ejecución 2026' =
+			VAR b = [Ejecución 2026]
+			RETURN IF ( NOT ISBLANK ( b ) && b <> 0, DIVIDE ( [Presupuesto 2027] - b, b ) )
+		formatString: 0.0 %;-0.0 %;0.0 %
+		displayFolder: 2. Comparación 2026 - 2027
+		lineageTag: 7a5dc618-cc8f-5d1e-8f27-541fffe746c9
+
+	measure 'Diferencia vs Post Res. 2026' = IF ( NOT ISBLANK ( [Presupuesto 2027] ) || NOT ISBLANK ( [Post Resolución 2026] ), [Presupuesto 2027] - [Post Resolución 2026] )
+		formatString: #,0;-#,0;0
+		displayFolder: 2. Comparación 2026 - 2027
+		lineageTag: 704d58db-0eca-5214-986f-595805fe772e
+
+	measure 'Diferencia vs Ejecución 2026' = IF ( NOT ISBLANK ( [Presupuesto 2027] ) || NOT ISBLANK ( [Post Resolución 2026] ), [Presupuesto 2027] - [Ejecución 2026] )
+		formatString: #,0;-#,0;0
+		displayFolder: 2. Comparación 2026 - 2027
+		lineageTag: 9ca21d00-f026-5bd6-be62-35dbfd70e477
+
+	/// Cifra de la lámina del mismo nivel que la fila (agrupación, subagrupación o detalle). En blanco si se filtra por sede o unidad, que las láminas no traen.
+	measure 'Cifra Lámina' =
+			VAR nivelVisual = SWITCH ( TRUE (),
+			    ISINSCOPE ( Dim_Agrupacion[Detalle] ), 3,
+			    ISINSCOPE ( Dim_Agrupacion[Subagrupacion] ), 2,
+			    1 )
+			VAR nivelFiltro = SWITCH ( TRUE (),
+			    ISFILTERED ( Dim_Agrupacion[Detalle] ), 3,
+			    ISFILTERED ( Dim_Agrupacion[Subagrupacion] ) || ISFILTERED ( Dim_Agrupacion[Estado] ), 2,
+			    1 )
+			VAR nivel = MAX ( nivelVisual, nivelFiltro )
+			VAR conCorte = ISFILTERED ( Dim_Sede[Sede] ) || ISFILTERED ( Dim_Unidad[Unidad] ) || ISFILTERED ( Dim_Unidad[Tipo_Unidad] )
+			RETURN
+			    IF ( NOT conCorte,
+			        SWITCH ( nivel,
+			            1, CALCULATE ( SUM ( Cifras_Presentacion[Monto_MM] ), Cifras_Presentacion[Nivel] = 1,
+			                   TREATAS ( VALUES ( Dim_Agrupacion[Clave_Agrupacion] ), Cifras_Presentacion[Clave_Agrupacion] ) ),
+			            2, CALCULATE ( SUM ( Cifras_Presentacion[Monto_MM] ), Cifras_Presentacion[Nivel] = 2,
+			                   TREATAS ( VALUES ( Dim_Agrupacion[Clave_Subagrupacion] ), Cifras_Presentacion[Clave_Subagrupacion] ) ),
+			            CALCULATE ( SUM ( Cifras_Presentacion[Monto_MM] ), Cifras_Presentacion[Nivel] = 3,
+			                TREATAS ( VALUES ( Dim_Agrupacion[Clave_Detalle] ), Cifras_Presentacion[Clave_Detalle] ) ) ) )
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 3. Láminas
+		lineageTag: 5de777f7-bf16-5c79-8156-e026967188ba
+
+	measure 'Ejecución 2025 (lámina)' = CALCULATE ( [Cifra Lámina], Cifras_Presentacion[Escenario] = "Ejecución 2025" )
+		formatString: #,0;-#,0;0
+		displayFolder: 3. Láminas
+		lineageTag: aefe917e-3bc6-5fe5-9fb2-de7ab8f2fd2c
+
+	/// Solo el Liceo lo presenta por agrupación.
+	measure 'Presupuesto 2026 (lámina)' = CALCULATE ( [Cifra Lámina], Cifras_Presentacion[Escenario] = "Presupuesto 2026" )
+		formatString: #,0;-#,0;0
+		displayFolder: 3. Láminas
+		lineageTag: 2383fffb-5173-5d64-b7d5-e7e0777a5aba
+
+	measure 'Estimación cierre 2026 (lámina)' = CALCULATE ( [Cifra Lámina], Cifras_Presentacion[Escenario] = "Estimación cierre 2026" )
+		formatString: #,0;-#,0;0
+		displayFolder: 3. Láminas
+		lineageTag: 5c0f8006-4caa-50f0-9629-3ecaa3f8f53e
+
+	measure 'Presupuesto 2027 (lámina)' = CALCULATE ( [Cifra Lámina], Cifras_Presentacion[Escenario] = "Presupuesto 2027" )
+		formatString: #,0;-#,0;0
+		displayFolder: 3. Láminas
+		lineageTag: 31e9bab7-25eb-51da-b26b-7061530f4acd
+
+	measure 'Diferencia BI - lámina 2027' =
+			VAR l = [Presupuesto 2027 (lámina)]
+			RETURN IF ( NOT ISBLANK ( l ), [Presupuesto 2027] - l )
+		formatString: #,0;-#,0;0
+		displayFolder: 3. Láminas
+		lineageTag: 57dd9b26-fe7e-525b-b9e4-7273fe161db7
+
+	measure 'Estado de aprobación' =
+			IF ( NOT ISBLANK ( [Presupuesto 2027] ) || NOT ISBLANK ( [Post Resolución 2026] ),
+			    IF ( HASONEVALUE ( Dim_Agrupacion[Estado] ), VALUES ( Dim_Agrupacion[Estado] ), "Varios" ) )
+		displayFolder: 4. Textos
+		lineageTag: d3668b35-5079-5310-a4d7-07a37f293176
+
+	measure 'Corte SAP' = "Ejecución 2026: SAP al " & COALESCE ( FORMAT ( MAX ( Fecha_SAP[Fecha_SAP] ), "dd-mm-yyyy" ), MAX ( Fecha_SAP[Fecha_SAP_Texto] ) )
+		displayFolder: 4. Textos
+		lineageTag: 40f20267-0419-5f25-9fe6-ec8463db7dc0
+
+	measure 'Presupuesto 2027 $' = SUM ( Presupuesto_CAPEX_2027[Monto] )
+		formatString: #,0
+		displayFolder: 5. Detalle
+		lineageTag: c2efd863-0697-571f-a438-39498c5a3aa0
+
+	measure 'Post Resolución 2026 $' = SUM ( Base_CAPEX_2026[Post_Resolucion] )
+		formatString: #,0
+		displayFolder: 5. Detalle
+		lineageTag: 52f5b0a3-a888-56b0-bb3a-ef7d24a3d8a1
+
+	measure 'Ejecución 2026 $' = SUM ( Base_CAPEX_2026[Ejecucion_Asignada] )
+		formatString: #,0
+		displayFolder: 5. Detalle
+		lineageTag: 90222b94-fc88-5a96-bcdc-0eb1b7af1da5
+
+	measure 'Líneas 2027' = COUNTROWS ( Presupuesto_CAPEX_2027 ) + 0
+		formatString: #,0
+		displayFolder: 5. Detalle
+		lineageTag: f677f081-6eed-5c77-bceb-fb9b7298a552
+
+	measure 'Solicitudes 2027' = DISTINCTCOUNT ( Presupuesto_CAPEX_2027[Nombre_Solicitud] )
+		formatString: #,0
+		displayFolder: 5. Detalle
+		lineageTag: e5527bee-6175-56fb-b1ad-d079436ffa60
+
+	measure 'Líneas 2026' = COUNTROWS ( Base_CAPEX_2026 ) + 0
+		formatString: #,0
+		displayFolder: 5. Detalle
+		lineageTag: 583fdb3f-1ea8-50b3-8299-de227cc3da0f
+
+	/// Total Presupuesto 2027 de las láminas de las entidades seleccionadas (IP con la lámina SIS-ERP actualizada).
+	measure 'Presentado 2027 (láminas)' = CALCULATE ( SUM ( Cifras_Presentacion[Monto_MM] ), Cifras_Presentacion[Nivel] = 0, Cifras_Presentacion[Escenario] = "Presupuesto 2027" )
+		formatString: #,0;-#,0;0
+		displayFolder: 6. Conciliación
+		lineageTag: e337ee14-16d4-5cd5-bc57-dab7852a5185
+
+	measure 'Diferencia BI - láminas' = [Presupuesto 2027] - [Presentado 2027 (láminas)]
+		formatString: #,0;-#,0;0
+		displayFolder: 6. Conciliación
+		lineageTag: ad2f9977-902b-5b61-823b-65595423bb05
+
+	/// Cifras de Presupuesto 2027 de las láminas que cuadran con el BI (o cuya diferencia está explicada).
+	measure 'Cifras que cuadran' =
+			VAR t = COUNTROWS ( Conciliacion_Laminas )
+			VAR ok = COUNTROWS ( FILTER ( Conciliacion_Laminas, Conciliacion_Laminas[Estado] <> "No cuadra" ) ) + 0
+			RETURN FORMAT ( ok, "0" ) & " de " & FORMAT ( t, "0" )
+		displayFolder: 6. Conciliación
+		lineageTag: ad6cab04-df80-5ebe-8565-d0dc92935755
+
+	measure 'Estado del Modelo' =
+			VAR n = COUNTROWS ( FILTER ( ALL ( Control_Calidad ), Control_Calidad[Tipo] = "Control" && Control_Calidad[Estado] = "Revisar" ) ) + 0
+			RETURN IF ( n = 0, "Sin observaciones", FORMAT ( n, "0" ) & IF ( n = 1, " control por revisar", " controles por revisar" ) )
+		displayFolder: 6. Conciliación
+		lineageTag: 87651e1f-6285-5088-bf6d-ddd2d88bc310
+
+	partition _Medidas = m
+		mode: import
+		source =
+				let
+				    Origen = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [_Medidas = _t]),
+				    #"Tipo cambiado" = Table.TransformColumnTypes(Origen,{{"_Medidas", type text}}),
+				    #"Columnas quitadas" = Table.RemoveColumns(#"Tipo cambiado",{"_Medidas"})
+				in
+				    #"Columnas quitadas"
+
+	annotation PBI_ResultType = Table

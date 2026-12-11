@@ -1,0 +1,24 @@
+relationship 488fc09e-daff-5130-b189-a34f8913614c
+	fromColumn: Presupuesto_OPEX.Escenario
+	toColumn: Dim_Escenario.Escenario
+
+relationship cf9e932e-8d18-5238-8e83-a9a52848c694
+	fromColumn: Presupuesto_OPEX.CeCo
+	toColumn: Maestro_CeCo.CeCo
+
+relationship b803de0e-21db-525b-a632-0b29b1292a28
+	fromColumn: Directorio_Agrupacion.Escenario
+	toColumn: Dim_Escenario.Escenario
+
+relationship 76acb195-ed2a-5b98-8607-aa71c880f64d
+	fromColumn: Presupuesto_OPEX.Clave_Cuenta
+	toColumn: Mapa_Cuenta_Directorio.Clave_Cuenta
+
+relationship 38c8ea26-47e8-4fad-b888-39a945d341ff
+	fromColumn: Abrir_Grupo.Agrupacion
+	toColumn: Abrir_Agrupacion.Agrupacion
+
+relationship f06de7b5-81fc-4ea3-bb55-90a2b77ea91f
+	fromColumn: Abrir_Detalle.Paso
+	toColumn: Abrir_Paso.Paso
+

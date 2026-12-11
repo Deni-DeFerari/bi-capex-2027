@@ -1,0 +1,80 @@
+/// Comentarios de las láminas 4 a 7, 12 y 14 de la presentación de Liceo y Fundación. Tabla desconectada: las medidas de comentario la leen según la sociedad elegida.
+table Comentarios_Presentacion
+	lineageTag: 61fefa6d-2d32-404e-b4d2-f2f565fa07c8
+
+	column Sociedad
+		dataType: string
+		lineageTag: 1d955599-b429-41c4-89fb-ae4bf64af6ef
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Sociedad]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9a0eb5e4-cc55-4be6-b6cf-93751620b75c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tema
+		dataType: string
+		lineageTag: 9b5cdeef-4420-4741-908d-b69af232a247
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Tema]
+		sortByColumn: Orden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cifra
+		dataType: string
+		lineageTag: cdf3a53a-f6f6-4245-989c-0135fd387ede
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Cifra]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Comentario
+		dataType: string
+		lineageTag: 32c7b60a-ed86-4907-ab2c-9dfe524cf05c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Comentario]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Lamina
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4eed3765-5d61-428c-bf69-28be15eed97b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Lamina]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Comentarios_Presentacion = calculated
+		mode: import
+		source =
+				DATATABLE (
+					"Sociedad", STRING, "Orden", INTEGER, "Tema", STRING,
+					"Cifra", STRING, "Comentario", STRING, "Lamina", INTEGER,
+					{
+					{ "Liceo Politécnico Andes", 1, "Ingresos", "MM$ 77", "Cantidad de alumnos proyectada: 1.300. Asistencia proyectada de 90 %.", 4 },
+					{ "Liceo Politécnico Andes", 2, "Costo Docente", "MM$ 73", "Aumento de bonos ministeriales, avance en carrera docente (tramos y antigüedad). Se mantiene el cuerpo docente 2026 y sala cuna 3 personas. BRP, cambio de estructura según resultado de evaluación de carrera docente y aumento en el aporte previsional con cargo al empleador.", 5 },
+					{ "Liceo Politécnico Andes", 3, "Costo Planta", "MM$ -74", "Ajuste en tasa de ocupación esperada, tasa de ausentismo del liceo, ajustes de la reforma previsional y ajuste en topes de UF para descuentos de leyes sociales. Cambio de Servicios de Personal Externo a Gastos Generales.", 6 },
+					{ "Fundación Duoc UC", 1, "Ingresos", "", "Arriendos empresas relacionadas: MM$ 25.298.", 12 },
+					{ "Fundación Duoc UC", 4, "Gastos Generales", "", "Lastarrias, seguridad y mantenciones: MM$ 290.", 12 },
+					{ "P&S", 1, "Ingresos", "", "Baja en ingresos MM$ 871: estacionamientos MM$ 67; puntos de alimentación MM$ 616; antenas MM$ 129; otros MM$ 59.", 14 },
+					{ "P&S", 5, "Egresos", "", "Baja en egresos MM$ 195: estacionamientos MM$ 3; puntos de alimentación MM$ 73; otros MM$ 119.", 14 }
+					}
+				)
+

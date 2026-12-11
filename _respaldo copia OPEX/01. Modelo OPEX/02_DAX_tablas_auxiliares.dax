@@ -1,0 +1,307 @@
+// Copia de lectura. La fuente de verdad es la carpeta 'BI OPEX 2027.SemanticModel':
+// si se edita algo, se edita allá (archivo por archivo) o en Power BI Desktop.
+
+//═══ TABLA CALCULADA · Dim_Escenario ═══════════════════════════════════════════════
+Dim_Escenario =
+// Los cuatro escenarios del directorio: las cuatro columnas de todas las
+// láminas del deck. Filtra a Presupuesto_OPEX y a Directorio_Agrupacion a la vez.
+DATATABLE (
+    "Escenario",       STRING,
+    "Orden_Escenario", INTEGER,
+    "Anio_Ref",        INTEGER,
+    "Tipo",            STRING,
+    "Es_Vigente",      BOOLEAN,
+    {
+        { "Ejecución 2025",         1, 2025, "Cierre",      FALSE },
+        { "Presupuesto 2026",       2, 2026, "Presupuesto", FALSE },
+        { "Estimación cierre 2026", 3, 2026, "Forecast",    FALSE },
+        { "Presupuesto 2027",       4, 2027, "Presupuesto", TRUE  }
+    }
+)
+
+
+//═══ TABLA CALCULADA · Mapa_Cuenta_Directorio ══════════════════════════════════════
+Mapa_Cuenta_Directorio =
+// Traduce el "Grupo Cuenta" de la base al agrupado del directorio. Tres
+// agregaciones reales (Costo Docente y Costo Planta "04 - Beneficios", Gastos
+// Generales "20 - Servicio Personal Externo"); el resto son diferencias de
+// nombre. La clave es Agrupacion + Grupo_Cuenta: "01 - Sueldos" existe en
+// Costo Docente y en Costo Planta.
+VAR Base =
+    DATATABLE (
+        "Agrupacion",        STRING,
+        "Grupo_Cuenta",      STRING,
+        "Grupo_Directorio",  STRING,
+        "Orden_Directorio",  INTEGER,
+        "Es_Agregado",       BOOLEAN,
+        {
+            // ── 1-Ingresos ────────────────────────────────────────────────────────
+            { "1-Ingresos", "01 - Matriculas",                            "01 - Matrículas",                  1, FALSE },
+            { "1-Ingresos", "02 - Cuotas",                                "02 - Cuotas",                      2, FALSE },
+            { "1-Ingresos", "04 - Descuentos",                            "04 - Descuentos",                  3, FALSE },
+            { "1-Ingresos", "07 - Deficit Gratuidad",                     "07 - Déficit Gratuidad",           4, FALSE },
+            { "1-Ingresos", "09 - Intereses por Mora",                    "09 - Intereses por Mora",          5, FALSE },
+            { "1-Ingresos", "10 - Otros Ingresos Operacionales",          "10 - Otros Ingresos Operacionales",6, FALSE },
+            { "1-Ingresos", "17 - Prov. Estimación Deudores Incobrables", "17 - Prov. Est. Deudores Incob.",  7, FALSE },
+
+            // ── 2-Costo Docente ───────────────────────────────────────────────────
+            { "2-Costo Docente", "01 - Sueldos",                    "01 - Sueldos",               1, FALSE },
+            { "2-Costo Docente", "02 - Bono",                       "02 - Bono",                  2, FALSE },
+            { "2-Costo Docente", "03 - Asignación",                 "03 - Asignación",            3, FALSE },
+            // Las cuatro que el deck junta en "04 - Beneficios"
+            { "2-Costo Docente", "04 - Aguinaldos",                 "04 - Beneficios",            4, TRUE  },
+            { "2-Costo Docente", "12 - Sala Cuna",                  "04 - Beneficios",            4, TRUE  },
+            { "2-Costo Docente", "17 - Beneficios Complementarios", "04 - Beneficios",            4, TRUE  },
+            { "2-Costo Docente", "18 - Beneficio Almuerzo Docente", "04 - Beneficios",            4, TRUE  },
+            { "2-Costo Docente", "06 - Ayudantías académicas",      "06 - Ayudantías académicas", 5, FALSE },
+            { "2-Costo Docente", "09 - Coordinaciones",             "09 - Coordinaciones",        6, FALSE },
+            { "2-Costo Docente", "10 - Aporte de Empresas",         "10 - Aporte de Empresas",    7, FALSE },
+            { "2-Costo Docente", "11 - Aporte Seguro Cesantía",     "11 - Aporte Seguro Cesantía",8, FALSE },
+            { "2-Costo Docente", "13 - Finiquitos",                 "13 - Finiquitos",            9, FALSE },
+            { "2-Costo Docente", "15 - Honorarios Docentes",        "15 - Honorarios Docentes",  10, FALSE },
+            { "2-Costo Docente", "19 - Formación Docente",          "19 - Formación Docente",    11, FALSE },
+
+            // ── 3-Costo Planta ────────────────────────────────────────────────────
+            { "3-Costo Planta", "01 - Sueldos",                     "01 - Sueldos",                 1, FALSE },
+            { "3-Costo Planta", "02 - Horas Extras",                "02 - Horas Extras",            2, FALSE },
+            { "3-Costo Planta", "03 - Bono",                         "03 - Bono",                   3, FALSE },
+            // Las seis que el deck junta en "04 - Beneficios"
+            { "3-Costo Planta", "04 - Aguinaldos",                  "04 - Beneficios",              4, TRUE  },
+            { "3-Costo Planta", "09 - Uniformes",                   "04 - Beneficios",              4, TRUE  },
+            { "3-Costo Planta", "10 - Sala Cuna",                   "04 - Beneficios",              4, TRUE  },
+            { "3-Costo Planta", "14 - Clima",                       "04 - Beneficios",              4, TRUE  },
+            { "3-Costo Planta", "17 - Beneficios Complementarios",  "04 - Beneficios",              4, TRUE  },
+            { "3-Costo Planta", "19 - Beneficio Almuerzo Personal", "04 - Beneficios",              4, TRUE  },
+            { "3-Costo Planta", "05 - Asignaciones",                "05 - Asignaciones",            5, FALSE },
+            { "3-Costo Planta", "06 - Finiquitos",                  "06 - Finiquitos",              6, FALSE },
+            { "3-Costo Planta", "07 - Aporte de Empresas",          "07 - Aporte de Empresas",      7, FALSE },
+            { "3-Costo Planta", "08 - Aporte Seguro Cesantía",      "08 - Aporte Seguro Cesantía",  8, FALSE },
+            { "3-Costo Planta", "11 - Costo Empresa Capacitación",  "11 - Costo Empresa Capacitación", 9, FALSE },
+            { "3-Costo Planta", "12 - Honorarios",                  "12 - Honorarios",             10, FALSE },
+            { "3-Costo Planta", "13 - Ayudantías de Servicios",     "13 - Ayudantías de Servicios",11, FALSE },
+
+            // ── 4-Gastos Generales ────────────────────────────────────────────────
+            { "4-Gastos Generales", "01 - Servicios Profesionales",       "01 - Servicios Profesionales",  1, FALSE },
+            { "4-Gastos Generales", "02 - Mantenciones",                  "02 - Mantenciones",             2, FALSE },
+            { "4-Gastos Generales", "03 - Gastos De Oficina",             "03 - Gastos De Oficina",        3, FALSE },
+            { "4-Gastos Generales", "04 - Gastos De Enseñanza",           "04 - Gastos De Enseñanza",      4, FALSE },
+            { "4-Gastos Generales", "05 - Seguros Generales",             "05 - Seguros Generales",        5, FALSE },
+            { "4-Gastos Generales", "06 - Arriendos",                     "06 - Arriendos",                6, FALSE },
+            { "4-Gastos Generales", "07 - Gastos De Viaje",               "07 - Gastos De Viaje",          7, FALSE },
+            { "4-Gastos Generales", "08 - Consumos Básicos",              "08 - Consumos Básicos",         8, FALSE },
+            { "4-Gastos Generales", "09 - Telecomunicaciones",            "09 - Telecomunicaciones",       9, FALSE },
+            { "4-Gastos Generales", "10 - Publicidad Y Promoción",        "10 - Publicidad Y Promoción",  10, FALSE },
+            { "4-Gastos Generales", "11 - Otros Gastos General",          "11 - Otros Gastos Generales",  11, FALSE },
+            { "4-Gastos Generales", "12 - Comisión por Recaudación",      "12 - Comisión por Recaudación",12, FALSE },
+            { "4-Gastos Generales", "12 - Reclutamiento y Selección",     "12 - Reclutamiento y Selección",13,FALSE },
+            { "4-Gastos Generales", "13 - Arriendos Inmuebles Fundación", "13 - Arriendos Inm. Fundación",14, FALSE },
+            { "4-Gastos Generales", "14 - Arriendos Inmuebles Mall",      "14 - Arriendos Inm. Mall",     15, FALSE },
+            // Las tres que el deck junta en "20 - Servicio Personal Externo"
+            { "4-Gastos Generales", "20 - Servicio de Seguridad",          "20 - Servicio Personal Externo",16, TRUE },
+            { "4-Gastos Generales", "21 - Servicio de Aseo y Jardineria",  "20 - Servicio Personal Externo",16, TRUE },
+            { "4-Gastos Generales", "22 - Servicio de Personal Externo",   "20 - Servicio Personal Externo",16, TRUE },
+
+            // ── 5-Provisiones Centrales ───────────────────────────────────────────
+            // No están en el libro: entran como filas propias desde la consulta.
+            { "5-Provisiones Centrales", "Beca Materiales",  "Beca Materiales",  1, FALSE },
+            { "5-Provisiones Centrales", "Plan Estratégico", "Plan Estratégico", 2, FALSE },
+
+            // ── Liceo, Fundación y P&S (cifras de su presentación) ──────────────
+            { "1-Ingresos", "03 - Subvenciones Estatales", "03 - Subvenciones Estatales", 8, FALSE },
+            { "1-Ingresos", "(Total de la agrupación)", "Total de la agrupación", 99, FALSE },
+            { "2-Costos Operacionales", "(Total de la agrupación)", "Total de la agrupación", 99, FALSE },
+            { "3-Costo Planta", "(Total de la agrupación)", "Total de la agrupación", 99, FALSE },
+            { "4-Gastos Generales", "(Total de la agrupación)", "Total de la agrupación", 99, FALSE },
+            { "2-Costo Docente", "(Redondeo de la lámina)", "Redondeo de la lámina", 98, FALSE },
+            { "3-Costo Planta", "(Redondeo de la lámina)", "Redondeo de la lámina", 98, FALSE },
+            { "4-Gastos Generales", "(Redondeo de la lámina)", "Redondeo de la lámina", 98, FALSE },
+            { "1-Ingresos", "(Redondeo de la lámina)", "Redondeo de la lámina", 98, FALSE }
+        }
+    )
+RETURN
+    ADDCOLUMNS (
+        ADDCOLUMNS (
+            Base,
+            "Clave_Cuenta", [Agrupacion] & " | " & [Grupo_Cuenta],
+            "Agrupacion_Directorio",
+                SWITCH (
+                    [Agrupacion],
+                    "1-Ingresos", "Ingresos de Operación",
+                    "2-Costo Docente", "Costo Docente",
+                    "2-Costos Operacionales", "Costos Operacionales",
+                    "3-Costo Planta", "Costo Planta",
+                    "4-Gastos Generales", "Gastos Generales",
+                    "5-Provisiones Centrales", "Provisiones Centrales",
+                    [Agrupacion]
+                )
+        ),
+        "Cuenta_Directorio", [Agrupacion_Directorio] & " · " & [Grupo_Directorio]
+    )
+
+
+//═══ TABLA CALCULADA · Directorio_Agrupacion ═══════════════════════════════════════
+Directorio_Agrupacion =
+// Lámina 6 del deck "Primera discusión Presupuesto 2027 - Versión LM", tal
+// como se presentó: MM$, egresos en negativo. Es la referencia contra la que
+// se mide el BI, para que la cuadratura sea contra un número declarado y no
+// contra una suma que el propio BI calcula.
+// SE MANTIENE A MANO con cada versión del deck.
+DATATABLE (
+    "Escenario", STRING,
+    "Linea",     STRING,
+    "Monto_MM",  DOUBLE,
+    {
+        { "Ejecución 2025", "Ingresos de Operación",       309374.0 },
+        { "Ejecución 2025", "Costo Docente",               -86716.0 },
+        { "Ejecución 2025", "Costo Planta",                -82910.0 },
+        { "Ejecución 2025", "Gastos Generales",            -89479.0 },
+        { "Ejecución 2025", "Beca Materiales",              -3438.0 },
+        { "Ejecución 2025", "Plan Estratégico",             -4763.0 },
+        { "Ejecución 2025", "Total Gastos Operacionales", -267305.0 },
+        { "Ejecución 2025", "Resultado Operacional",        42069.0 },
+        { "Ejecución 2025", "Margen Operacional",           0.136 },
+
+        { "Presupuesto 2026", "Ingresos de Operación",       308780.0 },
+        { "Presupuesto 2026", "Costo Docente",               -86113.0 },
+        { "Presupuesto 2026", "Costo Planta",                -86020.0 },
+        { "Presupuesto 2026", "Gastos Generales",            -96314.0 },
+        { "Presupuesto 2026", "Beca Materiales",              -1096.0 },
+        { "Presupuesto 2026", "Plan Estratégico",             -5621.0 },
+        { "Presupuesto 2026", "Total Gastos Operacionales", -275164.0 },
+        { "Presupuesto 2026", "Resultado Operacional",        33616.0 },
+        { "Presupuesto 2026", "Margen Operacional",           0.109 },
+
+        { "Estimación cierre 2026", "Ingresos de Operación",       308613.0 },
+        { "Estimación cierre 2026", "Costo Docente",               -89383.0 },
+        { "Estimación cierre 2026", "Costo Planta",                -83099.0 },
+        { "Estimación cierre 2026", "Gastos Generales",            -90989.0 },
+        { "Estimación cierre 2026", "Beca Materiales",              -1096.0 },
+        { "Estimación cierre 2026", "Plan Estratégico",             -2735.0 },
+        { "Estimación cierre 2026", "Total Gastos Operacionales", -267301.0 },
+        { "Estimación cierre 2026", "Resultado Operacional",        41312.0 },
+        { "Estimación cierre 2026", "Margen Operacional",           0.134 },
+
+        { "Presupuesto 2027", "Ingresos de Operación",       318516.0 },
+        { "Presupuesto 2027", "Costo Docente",               -94035.0 },
+        { "Presupuesto 2027", "Costo Planta",                -86882.0 },
+        { "Presupuesto 2027", "Gastos Generales",            -95897.0 },
+        { "Presupuesto 2027", "Beca Materiales",              -4500.0 },
+        { "Presupuesto 2027", "Plan Estratégico",             -6000.0 },
+        { "Presupuesto 2027", "Total Gastos Operacionales", -287314.0 },
+        { "Presupuesto 2027", "Resultado Operacional",        31202.0 },
+        { "Presupuesto 2027", "Margen Operacional",           0.098 }
+    }
+)
+
+
+//═══ TABLA CALCULADA · Lineas_Resultado ════════════════════════════════════════════
+Lineas_Resultado =
+// Las filas del estado de resultados, en el orden de la lámina 6.
+DATATABLE (
+    "Orden",      INTEGER,
+    "Linea",      STRING,
+    "Tipo_Linea", STRING,
+    {
+        { 1, "Ingresos de Operación",      "Monto" },
+        { 2, "Costo Docente",              "Monto" },
+        { 3, "Costo Planta",               "Monto" },
+        { 4, "Gastos Generales",           "Monto" },
+        { 5, "Beca Materiales",            "Monto" },
+        { 6, "Plan Estratégico",           "Monto" },
+        { 7, "Total Gastos Operacionales", "Total" },
+        { 8, "Resultado Operacional",      "Total" },
+        { 9, "Margen Operacional",         "Porcentaje" }
+    }
+)
+
+
+//═══ TABLA CALCULADA · Diferencias_Directorio ══════════════════════════════════════
+Diferencias_Directorio =
+// Diferencias entre la base y lo presentado al directorio, nombradas y medidas.
+// Las tres primeras explican por qué el libro solo no alcanza el total de la
+// lámina 6; las tres siguientes son láminas que no siguen a su propia base.
+// MM$ con el signo de la presentación. Se recalcula en cada actualización.
+VAR IP = "Instituto Profesional"
+VAR Esc = "Presupuesto 2027"
+VAR fnMM = 1000000
+VAR corr =
+    SUMX (
+        FILTER ( Presupuesto_OPEX, Presupuesto_OPEX[Es_Corregido] ),
+        Presupuesto_OPEX[Monto_Resultado]
+    ) / fnMM
+VAR nCorr = COUNTROWS ( FILTER ( Presupuesto_OPEX, Presupuesto_OPEX[Es_Corregido] ) )
+VAR beca =
+    SUMX (
+        FILTER ( Presupuesto_OPEX,
+            Presupuesto_OPEX[Es_Provision] && Presupuesto_OPEX[Escenario] = Esc
+                && Presupuesto_OPEX[Grupo_Cuenta] = "Beca Materiales" ),
+        Presupuesto_OPEX[Monto_Resultado]
+    ) / fnMM
+VAR plan =
+    SUMX (
+        FILTER ( Presupuesto_OPEX,
+            Presupuesto_OPEX[Es_Provision] && Presupuesto_OPEX[Escenario] = Esc
+                && Presupuesto_OPEX[Grupo_Cuenta] = "Plan Estratégico" ),
+        Presupuesto_OPEX[Monto_Resultado]
+    ) / fnMM
+// Lámina 10, Estimación cierre 2026: total de ingresos en la base
+VAR ing26 =
+    SUMX (
+        FILTER ( Presupuesto_OPEX,
+            Presupuesto_OPEX[Entidad] = IP && Presupuesto_OPEX[Escenario] = "Estimación cierre 2026"
+                && NOT Presupuesto_OPEX[Es_Egreso] ),
+        Presupuesto_OPEX[Monto_Resultado]
+    ) / fnMM
+// Lámina 12, Costo Docente 2027 en la base
+VAR cd27 =
+    SUMX (
+        FILTER ( Presupuesto_OPEX,
+            Presupuesto_OPEX[Entidad] = IP && Presupuesto_OPEX[Escenario] = Esc
+                && Presupuesto_OPEX[Agrupacion] = "2-Costo Docente" ),
+        Presupuesto_OPEX[Monto_Resultado]
+    ) / fnMM
+// Lámina 21, VREG 2027 en la base
+VAR vreg27 =
+    SUMX (
+        FILTER ( Presupuesto_OPEX,
+            Presupuesto_OPEX[Entidad] = IP && Presupuesto_OPEX[Escenario] = Esc
+                && Presupuesto_OPEX[Nueva_Macro_Unidad] = "VREG" ),
+        Presupuesto_OPEX[Monto_Resultado]
+    ) / fnMM
+RETURN
+    UNION (
+        ROW ("Orden", 4, "Diferencia", "Lámina 10 · Ingresos Estimación cierre 2026",
+              "Monto_Lamina", 306610.0, "Monto_BI", ing26, "Monto_MM", ing26 - 306610.0,
+              "Estado", "Error de la lámina",
+              "Detalle", "La tabla dinámica y la lámina 6 dan el valor del BI." ),
+        ROW ("Orden", 1, "Diferencia", "Rectoría · Costo Planta 2027",
+              "Monto_Lamina", BLANK (), "Monto_BI", corr, "Monto_MM", BLANK (),
+              "Estado", "Corregida con la tabla dinámica TD VR",
+              "Detalle", FORMAT ( nCorr, "0" ) & " celdas #REF! en el libro (CeCo 1). Reparar en el origen." ),
+        ROW ("Orden", 2, "Diferencia", "Beca Materiales 2027",
+              "Monto_Lamina", BLANK (), "Monto_BI", beca, "Monto_MM", BLANK (),
+              "Estado", "Carga manual",
+              "Detalle", "Fuera del libro. Monto de la lámina 6." ),
+        ROW ("Orden", 3, "Diferencia", "Plan Estratégico 2027",
+              "Monto_Lamina", BLANK (), "Monto_BI", plan, "Monto_MM", BLANK (),
+              "Estado", "Carga manual",
+              "Detalle", "Fuera del libro. Monto de la lámina 6." ),
+        ROW ("Orden", 5, "Diferencia", "Lámina 12 · Costo Docente 2027",
+              "Monto_Lamina", -94035.0, "Monto_BI", cd27, "Monto_MM", cd27 + 94035.0,
+              "Estado", "Error de la lámina",
+              "Detalle", "El detalle de la lámina suma 94.032; la tabla dinámica, 94.034." ),
+        ROW ("Orden", 6, "Diferencia", "Lámina 21 · Resultado VREG 2027",
+              "Monto_Lamina", 416.0, "Monto_BI", vreg27, "Monto_MM", vreg27 - 416.0,
+              "Estado", "En revisión",
+              "Detalle", "La lámina no suma su Costo Planta ni todo su Gasto General. El BI usa la base." )
+    )
+
+
+//═══ COLUMNA CALCULADA en Presupuesto_OPEX ════════════════════════════════════
+CeCo_Etiqueta = Presupuesto_OPEX[CeCo] & IF ( ISBLANK ( RELATED ( Maestro_CeCo[CeCo_Desc] ) ), "", " · " & RELATED ( Maestro_CeCo[CeCo_Desc] ) )
+
+// Relaciones (todas muchos a uno, filtro simple):
+//   Presupuesto_OPEX[Escenario]      → Dim_Escenario[Escenario]
+//   Presupuesto_OPEX[Clave_Cuenta]   → Mapa_Cuenta_Directorio[Clave_Cuenta]
+//   Presupuesto_OPEX[CeCo]           → Maestro_CeCo[CeCo]
+//   Directorio_Agrupacion[Escenario] → Dim_Escenario[Escenario]

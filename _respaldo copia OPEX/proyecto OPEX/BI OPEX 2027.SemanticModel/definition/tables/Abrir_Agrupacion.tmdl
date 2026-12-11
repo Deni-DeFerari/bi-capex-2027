@@ -1,0 +1,31 @@
+/// Agrupación que se abre dentro de la cascada comparativa. Tabla desconectada.
+table Abrir_Agrupacion
+	lineageTag: c019ede5-933a-4ff3-a5f3-bd81566780d8
+
+	column Agrupacion
+		dataType: string
+		lineageTag: 249d9994-1d6e-411b-a48d-cf85d01d691e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Agrupacion]
+		sortByColumn: Orden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 174259f2-7df6-47c5-a383-d8923d97bd79
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Abrir_Agrupacion = calculated
+		mode: import
+		source =
+				VAR Cods = DISTINCT ( SELECTCOLUMNS ( Mapa_Cuenta_Directorio, "Cod", Mapa_Cuenta_Directorio[Agrupacion], "Agrupacion", Mapa_Cuenta_Directorio[Agrupacion_Directorio] ) )
+				RETURN SELECTCOLUMNS ( Cods, "Agrupacion", [Agrupacion], "Orden", VAR C = [Cod] RETURN COUNTROWS ( FILTER ( Cods, [Cod] < C ) ) + 1 )
+

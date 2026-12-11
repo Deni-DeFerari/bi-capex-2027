@@ -1,0 +1,22 @@
+/// Sedes de 2026 y 2027.
+table Dim_Sede
+	lineageTag: 591bf072-f8cb-52d2-a970-d95123c3defd
+
+	column Sede
+		dataType: string
+		lineageTag: e4186704-4c73-51ce-b5bd-cfd6ab2fdab5
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Sede]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Sede = calculated
+		mode: import
+		source =
+				DISTINCT ( UNION (
+				    SELECTCOLUMNS ( Presupuesto_CAPEX_2027, "Sede", Presupuesto_CAPEX_2027[Sede] ),
+				    SELECTCOLUMNS ( Base_CAPEX_2026, "Sede", Base_CAPEX_2026[Sede] )
+				) )
+
+	annotation PBI_Id = 591bf072f8cb52d2a970d95123c3defd

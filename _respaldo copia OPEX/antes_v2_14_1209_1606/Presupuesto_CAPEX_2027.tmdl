@@ -1,0 +1,505 @@
+/// Presupuesto final CAPEX 2027: una fila por línea de la Matriz CAPEX 2027.
+table Presupuesto_CAPEX_2027
+	lineageTag: 17a5ae9d-7bab-5b52-bedc-33768b881834
+
+	/// Entidad: IP, FD o Liceo.
+	column Sociedad
+		dataType: string
+		displayFolder: Presentación
+		lineageTag: d2b3eca8-6cc6-5915-95ba-92d5316ab7e2
+		summarizeBy: none
+		sourceColumn: Sociedad
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Cartera de la matriz.
+	column Agrupacion
+		dataType: string
+		displayFolder: Presentación
+		lineageTag: ea472ea5-c98c-5211-9053-e87d0142e927
+		summarizeBy: none
+		sourceColumn: Agrupacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column Subagrupacion
+		dataType: string
+		displayFolder: Presentación
+		lineageTag: 2de3914b-ffef-5efc-883d-52eadd60a23f
+		summarizeBy: none
+		sourceColumn: Subagrupacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column Detalle
+		dataType: string
+		displayFolder: Presentación
+		lineageTag: f711f996-9b98-51f0-a4ea-6c1998cb7ab7
+		summarizeBy: none
+		sourceColumn: Detalle
+
+		annotation SummarizationSetBy = Automatic
+
+	column Clave_Detalle
+		dataType: string
+		isHidden
+		lineageTag: c331f930-728a-5454-88de-8671df21ed53
+		summarizeBy: none
+		sourceColumn: Clave_Detalle
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sede
+		dataType: string
+		displayFolder: Presentación
+		lineageTag: f7cd787a-7882-5195-adb1-6ac66bbf587b
+		summarizeBy: none
+		sourceColumn: Sede
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Escuela o unidad, con el nombre de la matriz 2027.
+	column Unidad
+		dataType: string
+		displayFolder: Presentación
+		lineageTag: bdfd7e55-4f1e-5509-939d-788147f3c901
+		summarizeBy: none
+		sourceColumn: Unidad
+
+		annotation SummarizationSetBy = Automatic
+
+	column Nombre_Solicitud
+		dataType: string
+		displayFolder: Presentación
+		lineageTag: 7880d8a1-b42f-5d65-9d4b-ac90e46cdbc4
+		summarizeBy: none
+		sourceColumn: Nombre_Solicitud
+
+		annotation SummarizationSetBy = Automatic
+
+	column Descripcion
+		dataType: string
+		displayFolder: Presentación
+		lineageTag: 356f860a-628c-5895-ac48-bcc716e1456b
+		summarizeBy: none
+		sourceColumn: Descripcion
+
+		annotation SummarizationSetBy = Automatic
+
+	column Carreras_Destino
+		dataType: string
+		displayFolder: Presentación
+		lineageTag: c7879a54-faa1-56f1-bbf3-e95be9e4797f
+		summarizeBy: none
+		sourceColumn: Carreras_Destino
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ejecutor
+		dataType: string
+		displayFolder: Presentación
+		lineageTag: f5174da9-a523-565c-b248-c48dd85b2f54
+		summarizeBy: none
+		sourceColumn: Ejecutor
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tipo_Item
+		dataType: string
+		displayFolder: Presentación
+		lineageTag: cf51ce11-f7f1-59dc-a30b-8c481b4cc6f5
+		summarizeBy: none
+		sourceColumn: Tipo_Item
+
+		annotation SummarizationSetBy = Automatic
+
+	column Item
+		dataType: string
+		displayFolder: Presentación
+		lineageTag: 1ce8d942-7608-55fb-ae83-782d6a061e85
+		summarizeBy: none
+		sourceColumn: Item
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cantidad
+		dataType: double
+		formatString: #,0
+		displayFolder: Presentación
+		lineageTag: b2c7cd26-4bc6-57f9-8ec0-0cb102a914c8
+		summarizeBy: none
+		sourceColumn: Cantidad
+
+		annotation SummarizationSetBy = Automatic
+
+	column OCO
+		dataType: int64
+		formatString: 0
+		displayFolder: Presentación
+		lineageTag: eeedf918-a4d7-5b8c-9fa0-17d65005c271
+		summarizeBy: none
+		sourceColumn: OCO
+
+		annotation SummarizationSetBy = Automatic
+
+	column CECO
+		dataType: string
+		displayFolder: Presentación
+		lineageTag: 4a6faebc-a30e-58f1-b562-e706a8f3b3c1
+		summarizeBy: none
+		sourceColumn: CECO
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cuenta
+		dataType: string
+		displayFolder: Presentación
+		lineageTag: 951392eb-09f4-5a7c-a1e5-5a593cdf3e9d
+		summarizeBy: none
+		sourceColumn: Cuenta
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Post_Resolucion de la matriz, en pesos.
+	column Monto
+		dataType: double
+		formatString: #,0
+		lineageTag: 99ddc6c6-10db-50b1-a8c0-8fc07599d731
+		summarizeBy: sum
+		sourceColumn: Monto
+
+		annotation SummarizationSetBy = Automatic
+
+	column Monto_Resolucion
+		dataType: double
+		formatString: #,0
+		lineageTag: e719f526-4db0-55d8-8b2a-f9f854425841
+		summarizeBy: sum
+		sourceColumn: Monto_Resolucion
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mes_01
+		dataType: double
+		isHidden
+		formatString: #,0
+		displayFolder: Plan mensual
+		lineageTag: f8caab44-4db0-5c50-9a86-291e3dcea515
+		summarizeBy: none
+		sourceColumn: Mes_01
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mes_02
+		dataType: double
+		isHidden
+		formatString: #,0
+		displayFolder: Plan mensual
+		lineageTag: 8336069c-401a-5405-9293-54eed62169ce
+		summarizeBy: none
+		sourceColumn: Mes_02
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mes_03
+		dataType: double
+		isHidden
+		formatString: #,0
+		displayFolder: Plan mensual
+		lineageTag: a852de0f-bc88-5eda-8488-5eeb27079461
+		summarizeBy: none
+		sourceColumn: Mes_03
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mes_04
+		dataType: double
+		isHidden
+		formatString: #,0
+		displayFolder: Plan mensual
+		lineageTag: 36c7a495-5021-5a84-bdba-1f88f4313289
+		summarizeBy: none
+		sourceColumn: Mes_04
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mes_05
+		dataType: double
+		isHidden
+		formatString: #,0
+		displayFolder: Plan mensual
+		lineageTag: ed6d5ead-f113-5187-ae9d-118a73b84cf0
+		summarizeBy: none
+		sourceColumn: Mes_05
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mes_06
+		dataType: double
+		isHidden
+		formatString: #,0
+		displayFolder: Plan mensual
+		lineageTag: 0c920c2b-ea12-5f2a-9b70-a902d0a4064c
+		summarizeBy: none
+		sourceColumn: Mes_06
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mes_07
+		dataType: double
+		isHidden
+		formatString: #,0
+		displayFolder: Plan mensual
+		lineageTag: 0940e492-a50d-5b35-92ae-6dfeec6f77ff
+		summarizeBy: none
+		sourceColumn: Mes_07
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mes_08
+		dataType: double
+		isHidden
+		formatString: #,0
+		displayFolder: Plan mensual
+		lineageTag: a41b4a92-37de-56c1-9853-9cee9bcd3378
+		summarizeBy: none
+		sourceColumn: Mes_08
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mes_09
+		dataType: double
+		isHidden
+		formatString: #,0
+		displayFolder: Plan mensual
+		lineageTag: e116bc07-aeec-56e8-b08e-3489c587579d
+		summarizeBy: none
+		sourceColumn: Mes_09
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mes_10
+		dataType: double
+		isHidden
+		formatString: #,0
+		displayFolder: Plan mensual
+		lineageTag: 643c76b7-c61f-5b6c-b8fe-dea22f956014
+		summarizeBy: none
+		sourceColumn: Mes_10
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mes_11
+		dataType: double
+		isHidden
+		formatString: #,0
+		displayFolder: Plan mensual
+		lineageTag: d6b768c4-4c44-5d0b-8974-8b5af76c21b1
+		summarizeBy: none
+		sourceColumn: Mes_11
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mes_12
+		dataType: double
+		isHidden
+		formatString: #,0
+		displayFolder: Plan mensual
+		lineageTag: 352a4a01-fd42-5c14-9cf5-8ab2f7e9b695
+		summarizeBy: none
+		sourceColumn: Mes_12
+
+		annotation SummarizationSetBy = Automatic
+
+	column Diferencia_Meses
+		dataType: double
+		isHidden
+		formatString: #,0
+		displayFolder: Control
+		lineageTag: 55ec357c-310e-54d4-a83e-54d52865c0c9
+		summarizeBy: none
+		sourceColumn: Diferencia_Meses
+
+		annotation SummarizationSetBy = Automatic
+
+	column Es_Disponible
+		dataType: boolean
+		displayFolder: Control
+		lineageTag: 43053775-b5bf-5b3a-86e2-f09a48245cda
+		summarizeBy: none
+		sourceColumn: Es_Disponible
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_Matriz
+		dataType: int64
+		formatString: 0
+		displayFolder: Origen en la matriz
+		lineageTag: 01375dff-83c2-5dda-8231-30263ca60ecc
+		summarizeBy: none
+		sourceColumn: ID_Matriz
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sede_Origen
+		dataType: string
+		displayFolder: Origen en la matriz
+		lineageTag: 6c0e08fe-7296-50ac-8b47-362bf7f0d1e5
+		summarizeBy: none
+		sourceColumn: Sede_Origen
+
+		annotation SummarizationSetBy = Automatic
+
+	column Unidad_Origen
+		dataType: string
+		displayFolder: Origen en la matriz
+		lineageTag: 3068bd44-3674-5708-8d66-6911078c02ab
+		summarizeBy: none
+		sourceColumn: Unidad_Origen
+
+		annotation SummarizationSetBy = Automatic
+
+	column Archivo_Origen
+		dataType: string
+		displayFolder: Origen en la matriz
+		lineageTag: d65ed7b4-e5cb-50a1-a7cb-18eb765bb440
+		summarizeBy: none
+		sourceColumn: Archivo_Origen
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Fila de Excel en la hoja Matriz 2027.
+	column Fila_Origen
+		dataType: int64
+		formatString: 0
+		displayFolder: Origen en la matriz
+		lineageTag: b3a83489-dc21-5672-a889-e059586c5c57
+		summarizeBy: none
+		sourceColumn: Fila_Origen
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Obra de Verano 2027: la línea viene marcada con el prefijo «ODV_» en Tipo_Item de la matriz.
+	column Es_ODV
+		dataType: boolean
+		displayFolder: Aprobación
+		lineageTag: adaacf52-c0a2-4510-8846-d1248dd12b9c
+		summarizeBy: none
+		sourceColumn: Es_ODV
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Categoría de Obra de Verano 2027 (lámina ODV) cuando la línea es ODV; en blanco si no lo es.
+	column Categoria_ODV = IF ( Presupuesto_CAPEX_2027[Es_ODV], COALESCE ( LOOKUPVALUE ( ODV_2027[Categoria_ODV], ODV_2027[ID_Matriz], Presupuesto_CAPEX_2027[ID_Matriz] ), "Sin categoría de lámina" ) )
+		dataType: string
+		displayFolder: Aprobación
+		lineageTag: 82972b2d-0bb9-4819-8c39-434dfbf7ccdf
+		summarizeBy: none
+
+	/// Aprobado = IP: SIS-ERP, RT y CAPE continuidad, más las Obras de Verano IP y FD. El resto, Por aprobar.
+	column Aprobacion_2027 = IF ( ( Presupuesto_CAPEX_2027[Sociedad] = "IP" && Presupuesto_CAPEX_2027[Agrupacion] IN { "SIS-ERP", "Renovación tecnológica (RT)", "CAPE continuidad" } ) || Presupuesto_CAPEX_2027[Es_ODV], "Aprobado", "Por aprobar" )
+		dataType: string
+		displayFolder: Aprobación
+		lineageTag: b83b00f4-4898-4e15-8c18-7c22d6e24c9f
+		summarizeBy: none
+
+	/// Obra de verano o Resto (filtro ODV común a 2026 y 2027).
+	column ODV = IF ( Presupuesto_CAPEX_2027[Es_ODV], "Obra de verano", "Resto" )
+		dataType: string
+		displayFolder: Aprobación
+		lineageTag: f52c5176-cc5c-4589-bdfe-1a79d7a0d778
+		summarizeBy: none
+
+	partition Presupuesto_CAPEX_2027 = m
+		mode: import
+		source =
+				// ═══════════════════════════════════════════════════════════════════════════════
+				//  CONSULTA · Presupuesto_CAPEX_2027
+				//
+				//  Presupuesto final CAPEX 2027: hoja "Matriz 2027" del archivo "Matriz_CAPEX_2027 ... .xlsx"
+				//  más reciente de la carpeta de fuentes. Una fila por línea de la matriz.
+				//
+				//  MONTO: columna Post_Resolucion (incluye los movimientos de la bitácora).
+				//  NIVELES: Agrupación = Cartera · Subagrupación = Subcartera · Detalle = Detalle_Subcartera,
+				//  tal como vienen en la matriz (categorías definitivas del 30-11-2026).
+				// ═══════════════════════════════════════════════════════════════════════════════
+				let
+				    Archivo = fnArchivoFuentes("MATRIZ_CAPEX_2027"),
+				    Libro   = Excel.Workbook(Archivo[Contenido], true, true),
+				    Hoja    = let h = Table.SelectRows(Libro, each [Kind] = "Sheet" and Comparer.OrdinalIgnoreCase([Name], "Matriz 2027") = 0)
+				              in if Table.RowCount(h) = 0 then error Error.Record("Falta la hoja 'Matriz 2027'", Archivo[Nombre]) else h{0}[Data],
+				    Requeridas = {"IDMatriz", "Sociedad", "Cartera", "Subcartera", "Division", "Unidad_Escuela", "Nombre_Solicitud",
+				                  "Detalle_Subcartera", "Ejecutor", "Tipo_Item", "Item", "OCO", "Monto_Resolucion", "Post_Resolucion"},
+				    Faltan     = List.Difference(Requeridas, Table.ColumnNames(Hoja)),
+				    Validada   = if List.IsEmpty(Faltan) then Hoja
+				                 else error Error.Record("Faltan columnas en la matriz", Text.Combine(Faltan, ", "), Archivo[Nombre]),
+				    ConFila    = Table.AddIndexColumn(Validada, "Fila_Origen", 2, 1, Int64.Type),
+				    Lineas     = Table.SelectRows(ConFila, each [IDMatriz] <> null and fnTexto([Sociedad]) <> null),
+				
+				    Meses = {"01_Enero", "02_Febrero", "03_Marzo", "04_Abril", "05_Mayo", "06_Junio",
+				             "07_Julio", "08_Agosto", "09_Septiembre", "10_Octubre", "11_Noviembre", "12_Diciembre"},
+				    Num = (v) => if v = null then 0 else try Number.From(v) otherwise 0,
+				
+				    Filas = Table.AddColumn(Lineas, "R", each
+				        let
+				            soc   = fnTexto([Sociedad]),
+				            cart  = fnTexto([Cartera]) ?? "(Sin cartera)",
+				            sub   = fnTexto([Subcartera]) ?? "(Sin subcartera)",
+				            det   = fnTexto([Detalle_Subcartera]) ?? sub,
+				            mes   = List.Transform(Meses, (c) => Num(Record.FieldOrDefault(_, c, 0))),
+				            monto = Num([Post_Resolucion]),
+				            id    = Num([IDMatriz]),
+				            nom   = fnTexto([Nombre_Solicitud])
+				        in
+				            [
+				                Sociedad          = soc,
+				                Agrupacion        = cart,
+				                Subagrupacion     = sub,
+				                Detalle           = det,
+				                ID_Matriz         = Int64.From(id),
+				                Sede_Origen       = fnTexto([Division]),
+				                Sede              = fnSede([Division]),
+				                Unidad_Origen     = fnTexto([Unidad_Escuela]),
+				                Unidad            = fnUnidad([Unidad_Escuela]),
+				                Carreras_Destino  = fnTexto(Record.FieldOrDefault(_, "Carreras_Destino", null)),
+				                Nombre_Solicitud  = nom ?? "(Sin nombre)",
+				                Descripcion       = fnTexto(Record.FieldOrDefault(_, "Descripcion_Solicitud", null)),
+				                Ejecutor          = fnTexto([Ejecutor]) ?? "(Sin ejecutor)",
+				                Tipo_Item         = (let t = fnTexto([Tipo_Item]) in if t <> null and Text.StartsWith(t, "ODV_") then Text.Middle(t, 4) else t) ?? "(Sin tipo)",
+				                // v2_13: la matriz marca las Obras de Verano con el prefijo "ODV_" en Tipo_Item
+				                Es_ODV            = (let t = fnTexto([Tipo_Item]) in t <> null and Text.StartsWith(t, "ODV_")),
+				                Item              = fnTexto([Item]),
+				                Cantidad          = Num(Record.FieldOrDefault(_, "Cantidad", null)),
+				                OCO               = try Int64.From([OCO]) otherwise null,
+				                CECO              = fnTexto(Record.FieldOrDefault(_, "CECO", null)),
+				                Cuenta            = fnTexto(Record.FieldOrDefault(_, "Cuenta", null)),
+				                Monto_Resolucion  = Num([Monto_Resolucion]),
+				                Monto             = monto,
+				                Mes_01 = mes{0}, Mes_02 = mes{1}, Mes_03 = mes{2}, Mes_04 = mes{3}, Mes_05 = mes{4}, Mes_06 = mes{5},
+				                Mes_07 = mes{6}, Mes_08 = mes{7}, Mes_09 = mes{8}, Mes_10 = mes{9}, Mes_11 = mes{10}, Mes_12 = mes{11},
+				                Diferencia_Meses  = List.Sum(mes) - monto,
+				                Es_Disponible     = id < 0 and nom <> null and Text.StartsWith(nom, "Disponible"),
+				                Archivo_Origen    = Archivo[Nombre],
+				                Fila_Origen       = [Fila_Origen]
+				            ]),
+				    Tabla = Table.FromRecords(Filas[R]),
+				    ConClaves = Table.AddColumn(Tabla, "Clave_Detalle", each
+				                    Text.Combine({[Sociedad], [Agrupacion], [Subagrupacion], [Detalle]}, "|"), type text),
+				    Tipos = Table.TransformColumnTypes(ConClaves, {
+				        {"Sociedad", type text}, {"Agrupacion", type text}, {"Subagrupacion", type text}, {"Detalle", type text},
+				        {"ID_Matriz", Int64.Type}, {"Sede_Origen", type text}, {"Sede", type text}, {"Unidad_Origen", type text},
+				        {"Unidad", type text}, {"Carreras_Destino", type text}, {"Nombre_Solicitud", type text}, {"Descripcion", type text},
+				        {"Ejecutor", type text}, {"Tipo_Item", type text}, {"Es_ODV", type logical}, {"Item", type text}, {"Cantidad", type number},
+				        {"OCO", Int64.Type}, {"CECO", type text}, {"Cuenta", type text}, {"Monto_Resolucion", type number},
+				        {"Monto", type number}, {"Mes_01", type number}, {"Mes_02", type number}, {"Mes_03", type number},
+				        {"Mes_04", type number}, {"Mes_05", type number}, {"Mes_06", type number}, {"Mes_07", type number},
+				        {"Mes_08", type number}, {"Mes_09", type number}, {"Mes_10", type number}, {"Mes_11", type number},
+				        {"Mes_12", type number}, {"Diferencia_Meses", type number}, {"Es_Disponible", type logical},
+				        {"Archivo_Origen", type text}, {"Fila_Origen", Int64.Type}})
+				in
+				    Tipos
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+
