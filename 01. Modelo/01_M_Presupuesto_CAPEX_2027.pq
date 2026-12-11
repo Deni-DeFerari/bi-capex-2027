@@ -1,6 +1,7 @@
-// Copia de lectura. La fuente de verdad es la carpeta 'BI CAPEX 2027.SemanticModel':
-// si se edita algo, se edita allá o en Power BI Desktop.
+// Copia de lectura generada por exportar_lectura.py desde los TMDL de 'BI CAPEX 2027.SemanticModel'.
+// Si se edita algo, se edita allá o en Power BI Desktop, y se vuelve a exportar.
 
+// ── Presupuesto_CAPEX_2027 ──
 // ═══════════════════════════════════════════════════════════════════════════════
 //  CONSULTA · Presupuesto_CAPEX_2027
 //
@@ -16,10 +17,14 @@ let
     Libro   = Excel.Workbook(Archivo[Contenido], true, true),
     Hoja    = let h = Table.SelectRows(Libro, each [Kind] = "Sheet" and Comparer.OrdinalIgnoreCase([Name], "Matriz 2027") = 0)
               in if Table.RowCount(h) = 0 then error Error.Record("Falta la hoja 'Matriz 2027'", Archivo[Nombre]) else h{0}[Data],
+    // v2_14: la matriz renombró Tipo_Item -> Tipo_Item_Criterio y Post_Resolucion -> Presupuesto_Control; se aceptan ambos nombres
+    Nombres    = Table.ColumnNames(Hoja),
+    Renombrada = Table.RenameColumns(Hoja, List.Select({{"Tipo_Item_Criterio", "Tipo_Item"}, {"Presupuesto_Control", "Post_Resolucion"}},
+                     each List.Contains(Nombres, _{0}) and not List.Contains(Nombres, _{1}))),
     Requeridas = {"IDMatriz", "Sociedad", "Cartera", "Subcartera", "Division", "Unidad_Escuela", "Nombre_Solicitud",
                   "Detalle_Subcartera", "Ejecutor", "Tipo_Item", "Item", "OCO", "Monto_Resolucion", "Post_Resolucion"},
-    Faltan     = List.Difference(Requeridas, Table.ColumnNames(Hoja)),
-    Validada   = if List.IsEmpty(Faltan) then Hoja
+    Faltan     = List.Difference(Requeridas, Table.ColumnNames(Renombrada)),
+    Validada   = if List.IsEmpty(Faltan) then Renombrada
                  else error Error.Record("Faltan columnas en la matriz", Text.Combine(Faltan, ", "), Archivo[Nombre]),
     ConFila    = Table.AddIndexColumn(Validada, "Fila_Origen", 2, 1, Int64.Type),
     Lineas     = Table.SelectRows(ConFila, each [IDMatriz] <> null and fnTexto([Sociedad]) <> null),
@@ -53,7 +58,9 @@ let
                 Nombre_Solicitud  = nom ?? "(Sin nombre)",
                 Descripcion       = fnTexto(Record.FieldOrDefault(_, "Descripcion_Solicitud", null)),
                 Ejecutor          = fnTexto([Ejecutor]) ?? "(Sin ejecutor)",
-                Tipo_Item         = fnTexto([Tipo_Item]) ?? "(Sin tipo)",
+                Tipo_Item         = (let t = fnTexto([Tipo_Item]) in if t <> null and Text.StartsWith(t, "ODV_") then Text.Middle(t, 4) else t) ?? "(Sin tipo)",
+                // v2_13: la matriz marca las Obras de Verano con el prefijo "ODV_" en Tipo_Item
+                Es_ODV            = (let t = fnTexto([Tipo_Item]) in t <> null and Text.StartsWith(t, "ODV_")),
                 Item              = fnTexto([Item]),
                 Cantidad          = Num(Record.FieldOrDefault(_, "Cantidad", null)),
                 OCO               = try Int64.From([OCO]) otherwise null,
@@ -75,7 +82,7 @@ let
         {"Sociedad", type text}, {"Agrupacion", type text}, {"Subagrupacion", type text}, {"Detalle", type text},
         {"ID_Matriz", Int64.Type}, {"Sede_Origen", type text}, {"Sede", type text}, {"Unidad_Origen", type text},
         {"Unidad", type text}, {"Carreras_Destino", type text}, {"Nombre_Solicitud", type text}, {"Descripcion", type text},
-        {"Ejecutor", type text}, {"Tipo_Item", type text}, {"Item", type text}, {"Cantidad", type number},
+        {"Ejecutor", type text}, {"Tipo_Item", type text}, {"Es_ODV", type logical}, {"Item", type text}, {"Cantidad", type number},
         {"OCO", Int64.Type}, {"CECO", type text}, {"Cuenta", type text}, {"Monto_Resolucion", type number},
         {"Monto", type number}, {"Mes_01", type number}, {"Mes_02", type number}, {"Mes_03", type number},
         {"Mes_04", type number}, {"Mes_05", type number}, {"Mes_06", type number}, {"Mes_07", type number},

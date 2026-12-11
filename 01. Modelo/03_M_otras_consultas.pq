@@ -1,102 +1,18 @@
-// Copia de lectura. La fuente de verdad es la carpeta 'BI CAPEX 2027.SemanticModel':
-// si se edita algo, se edita allá o en Power BI Desktop.
+// Copia de lectura generada por exportar_lectura.py desde los TMDL de 'BI CAPEX 2027.SemanticModel'.
+// Si se edita algo, se edita allá o en Power BI Desktop, y se vuelve a exportar.
 
-// ═══ Cifras_Presentacion ═══
-// ═══════════════════════════════════════════════════════════════════════════════
-//  CONSULTA · Cifras_Presentacion
-//
-//  Cifras de las láminas del directorio, leídas por "04. Formato/extraer_laminas_capex.py"
-//  desde las dos presentaciones y guardadas en "Cifras_Presentacion_CAPEX_2027.xlsx", con
-//  las agrupaciones renombradas a las categorías de la matriz final. Dan Ejecución 2025 y
-//  Estimación cierre 2026, y permiten ver qué cambió entre lo presentado y el presupuesto final.
-//  Si cambia una presentación: volver a correr el script y actualizar el BI.
-//  Nivel 0 = total de la entidad · 1 = agrupación · 2 = subagrupación · 3 = detalle (FD).
-// ═══════════════════════════════════════════════════════════════════════════════
-let
-    Archivo = fnArchivoFuentes("CIFRAS_PRESENTACION_CAPEX_2027"),
-    Libro   = Excel.Workbook(Archivo[Contenido], true, true),
-    Hoja    = Libro{[Item = "Laminas", Kind = "Sheet"]}[Data],
-    Tipos0  = Table.TransformColumnTypes(Hoja, {
-        {"Sociedad", type text}, {"Agrupacion", type text}, {"Subagrupacion", type text}, {"Detalle", type text},
-        {"Nivel", Int64.Type}, {"Escenario", type text}, {"Monto_MM", type number}, {"Lamina", type text},
-        {"Archivo", type text}, {"Origen", type text}}),
-    Filas   = Table.SelectRows(Tipos0, each [Sociedad] <> null and [Monto_MM] <> null),
-    Clave   = (r, n) => Text.Combine(List.FirstN({r[Sociedad], r[Agrupacion], r[Subagrupacion], r[Detalle]}, n + 1), "|"),
-    C1 = Table.AddColumn(Filas, "Clave_Agrupacion",    each if [Nivel] >= 1 then Clave(_, 1) else null, type text),
-    C2 = Table.AddColumn(C1,    "Clave_Subagrupacion", each if [Nivel] >= 2 then Clave(_, 2) else null, type text),
-    C3 = Table.AddColumn(C2,    "Clave_Detalle",       each if [Nivel] >= 3 then Clave(_, 3) else null, type text),
-    Orden = Table.AddColumn(C3, "Orden_Escenario", each
-                if [Escenario] = "Ejecución 2025" then 1 else if [Escenario] = "Presupuesto 2026" then 2
-                else if [Escenario] = "Estimación cierre 2026" then 3 else 4, Int64.Type)
-in
-    Orden
+// ═══ Parámetros, funciones y consultas sin carga (expressions.tmdl) ═══
 
-// ═══ Ejecucion_SAP_2026 ═══
-// Reporte SAP 2026 (capex.txt) por OCO, tal como lo lee el Cuadro de Mando.
-// Se carga para la página de control (ejecución SAP que no está en las matrices).
-let
-    Origen = #"Ejecución 2026",
-    Sel = Table.SelectColumns(Origen, {"Órdenes.1", "Órdenes.2", "Real", "Asignado"}),
-    Ren = Table.RenameColumns(Sel, {{"Órdenes.1", "OCO"}, {"Órdenes.2", "Descripcion_OCO"}, {"Real", "Real"}, {"Asignado", "Asignado"}}),
-    Tipos = Table.TransformColumnTypes(Ren, {{"OCO", Int64.Type}, {"Descripcion_OCO", type text}, {"Real", type number}, {"Asignado", type number}})
-in
-    Tipos
+// Sitio de OneDrive donde está la carpeta de fuentes.
+// ── Sitio_SharePoint ──
+Sitio_SharePoint = "https://duoccl0-my.sharepoint.com/personal/dsantisd_duoc_cl" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 
-// ═══ Fecha_SAP ═══
-// Fecha del reporte SAP 2026 (capex.txt): misma lectura que "fecha SAP" del Cuadro de Mando.
-let
-    Origen = Csv.Document(Web.Contents("https://duoccl0.sharepoint.com/sites/SDPSub-direccindeProyectos/Documentos%20compartidos/Otros/Automatizaci%C3%B3n%20BI/Archivo%20base%20ERP%20Capex%202026/capex.txt"), [Delimiter = "	", Columns = 19, Encoding = 1252, QuoteStyle = QuoteStyle.None]),
-    Fila   = Table.FirstN(Table.Skip(Table.SelectColumns(Origen, {"Column4"}), 5), 1),
-    Texto  = Text.Trim(Text.From(Fila{0}[Column4] ?? "")),
-    Fecha  = try Date.FromText(Text.Replace(Texto, ".", "-"), [Format = "dd-MM-yyyy"]) otherwise null,
-    Tabla  = #table(type table [Fecha_SAP = nullable date, Fecha_SAP_Texto = text], {{Fecha, Texto}})
-in
-    Tabla
+// Carpeta de fuentes del BI CAPEX (matriz 2027 y cifras de las láminas).
+// ── Ruta_Fuentes ──
+Ruta_Fuentes = "Documents/Escritorio/Apoyo compras/01. BI OPEX CAPEX/BI CAPEX/03. Fuentes" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 
-// ═══ Dim_Sociedad ═══
-// Entidades del selector. Sociedad = código de la matriz.
-#table(
-    type table [Sociedad = text, Entidad = text, Orden_Entidad = Int64.Type],
-    {
-        {"IP",    "Instituto Profesional",   1},
-        {"FD",    "Fundación Duoc UC",       2},
-        {"Liceo", "Liceo Politécnico Andes", 3}
-    }
-)
-
-// ═══ Orden_Agrupacion ═══
-// Orden de las agrupaciones (carteras) como en la matriz. Una nueva queda al final (99).
-#table(
-    type table [Sociedad = text, Agrupacion = text, Orden_Agrupacion = Int64.Type],
-    {
-        {"IP", "SIS-ERP",                         1},
-        {"IP", "Renovación tecnológica (RT)",     2},
-        {"IP", "CAPE continuidad",                3},
-        {"IP", "CAPE y APCA",                     4},
-        {"IP", "Reposición Equipamiento Escuela", 5},
-        {"IP", "Inversión Sedes",                 6},
-        {"IP", "Inversión Corporativo",           7},
-        {"IP", "Renovación de switches",          8},
-        {"FD", "Infraestructura",                 1},
-        {"Liceo", "Liceo Renca",                  1}
-    }
-)
-
-// ═══ Orden_Subagrupacion ═══
-// Orden de las subagrupaciones (subcarteras). Es uno solo para todas las entidades,
-// porque Directo e Infraestructura (normalización) se repiten en IP, FD y Liceo.
-let
-    Lista = {"SIS", "ERP", "Renovación tecnológica segmentada", "PC CAPE (A&N 2024 y Diseño 2026)",
-             "CAPE 2024", "CAPE 2025", "CAPE 2026", "APCA 2026", "CAPE 2027", "APCA 2027",
-             "Reposición Equipamiento Escuela", "Continuidad", "Directo", "Centralizado",
-             "Infraestructura (normalización)", "Campus Virtual", "Inversión Corporativo",
-             "Renovación de switches", "Cartera FD 2026"}
-in
-    #table(type table [Subagrupacion = text, Orden_Subagrupacion = Int64.Type],
-           List.Transform(List.Positions(Lista), (i) => {Lista{i}, i + 1}))
-
-// ═══ fnArchivoFuentes ═══
-// Devuelve el archivo MÁS RECIENTE de la carpeta de fuentes (Ruta_Fuentes) cuyo nombre
+// ── fnArchivoFuentes ──
+fnArchivoFuentes = // Devuelve el archivo MÁS RECIENTE de la carpeta de fuentes (Ruta_Fuentes) cuyo nombre
 // contiene el patrón. Así una versión nueva de la matriz reemplaza a la anterior sin
 // tocar la consulta: se deja el archivo en la carpeta y entra solo.
 (Patron as text) as record =>
@@ -130,8 +46,8 @@ let
 in
     [Nombre = Elegido[Name], Contenido = Elegido[Content], Modificado = Elegido[Date modified]]
 
-// ═══ fnTexto ═══
-// Texto limpio: sin saltos de línea, sin espacios dobles ni al borde. Vacío -> null.
+// ── fnTexto ──
+fnTexto = // Texto limpio: sin saltos de línea, sin espacios dobles ni al borde. Vacío -> null.
 (v as any) as nullable text =>
 let
     t = if v = null then "" else Text.From(v),
@@ -139,8 +55,8 @@ let
 in
     if u = "" then null else u
 
-// ═══ fnSede ═══
-// Sede común a 2026 y 2027 (las matrices escriben algunas sedes de dos formas).
+// ── fnSede ──
+fnSede = // Sede común a 2026 y 2027 (las matrices escriben algunas sedes de dos formas).
 (v as any) as text =>
 let
     Mapa = [
@@ -151,8 +67,8 @@ let
 in
     if t = null then "(Sin sede)" else Record.FieldOrDefault(Mapa, t, t)
 
-// ═══ fnUnidad ═══
-// Escuela / unidad común a 2026 y 2027. Se usa el nombre de la matriz 2027.
+// ── fnUnidad ──
+fnUnidad = // Escuela / unidad común a 2026 y 2027. Se usa el nombre de la matriz 2027.
 // Para agregar una equivalencia: una línea más en Mapa.
 (v as any) as text =>
 let
@@ -168,10 +84,8 @@ let
 in
     if t = null then "(Sin unidad)" else Record.FieldOrDefault(Mapa, t, t)
 
-// ═══ Consultas copiadas del Cuadro de Mando 2026 (grupo 'CM 2026', no se cargan) ═══
-
-// ─── CapexRegular26 FD ───
-// Copia de la consulta "CapexRegular26 FD" del Cuadro de Mando 2026 (pbix del 19-11-2026).
+// ── CapexRegular26 FD ──
+CapexRegular26 FD = // Copia de la consulta "CapexRegular26 FD" del Cuadro de Mando 2026 (pbix del 19-11-2026).
 // Si cambia en el Cuadro de Mando, se copia de nuevo aquí.
 let
     Origen = Excel.Workbook(Web.Contents("https://duoccl0.sharepoint.com/sites/SDPSub-direccindeProyectos/Documentos%20compartidos/CAPEX%202026/5-%20Matriz de Inversiones/Matriz%20FD%20CAPEX%20Regular%202026.xlsx"), null, true),
@@ -185,8 +99,8 @@ let
 in
     #"Filas filtradas"
 
-// ─── CapexRegular26 IP y FD ───
-// Copia de la consulta "CapexRegular26 IP y FD" del Cuadro de Mando 2026 (pbix del 19-11-2026).
+// ── CapexRegular26 IP y FD ──
+CapexRegular26 IP y FD = // Copia de la consulta "CapexRegular26 IP y FD" del Cuadro de Mando 2026 (pbix del 19-11-2026).
 // Si cambia en el Cuadro de Mando, se copia de nuevo aquí.
 let
     //==============================
@@ -326,8 +240,8 @@ let
 in
     #"Columnas con nombre cambiado"
 
-// ─── CapexRegular26 IP Especiales ───
-// Copia de la consulta "CapexRegular26 IP Especiales" del Cuadro de Mando 2026 (pbix del 19-11-2026).
+// ── CapexRegular26 IP Especiales ──
+CapexRegular26 IP Especiales = // Copia de la consulta "CapexRegular26 IP Especiales" del Cuadro de Mando 2026 (pbix del 19-11-2026).
 // Si cambia en el Cuadro de Mando, se copia de nuevo aquí.
 let
     //==============================
@@ -416,8 +330,8 @@ let
 in
     #"Filas filtradas1"
 
-// ─── CapexRegular26 IP +esp y FD ───
-// Copia de la consulta "CapexRegular26 IP +esp y FD" del Cuadro de Mando 2026 (pbix del 19-11-2026).
+// ── CapexRegular26 IP +esp y FD ──
+CapexRegular26 IP +esp y FD = // Copia de la consulta "CapexRegular26 IP +esp y FD" del Cuadro de Mando 2026 (pbix del 19-11-2026).
 // Si cambia en el Cuadro de Mando, se copia de nuevo aquí.
 let
     Origen = Table.Combine({#"CapexRegular26 IP y FD", #"CapexRegular26 IP Especiales"}),
@@ -429,8 +343,8 @@ let
 in
     #"Tipo cambiado1"
 
-// ─── Ejecución 2026 ───
-// Copia de la consulta "Ejecución 2026" del Cuadro de Mando 2026 (pbix del 19-11-2026).
+// ── Ejecución 2026 ──
+Ejecución 2026 = // Copia de la consulta "Ejecución 2026" del Cuadro de Mando 2026 (pbix del 19-11-2026).
 // Si cambia en el Cuadro de Mando, se copia de nuevo aquí.
 let
     Origen = Csv.Document(Web.Contents("https://duoccl0.sharepoint.com/sites/SDPSub-direccindeProyectos/Documentos%20compartidos/Otros/Automatizaci%C3%B3n%20BI/Archivo%20base%20ERP%20Capex%202026/capex.txt"),[Delimiter="	", Columns=19, Encoding=1252, QuoteStyle=QuoteStyle.None]),
@@ -454,8 +368,8 @@ let
 in
     #"Columnas con nombre cambiado2"
 
-// ─── CAPE & APCA CONSOLIDADO ───
-// Copia de la consulta "CAPE & APCA CONSOLIDADO" del Cuadro de Mando 2026 (pbix del 19-11-2026).
+// ── CAPE & APCA CONSOLIDADO ──
+CAPE & APCA CONSOLIDADO = // Copia de la consulta "CAPE & APCA CONSOLIDADO" del Cuadro de Mando 2026 (pbix del 19-11-2026).
 // Si cambia en el Cuadro de Mando, se copia de nuevo aquí.
 // Diferencia con el original: se quitan los pasos "Merge Ejecucion" y "Estado Proyecto"
 // (el BI CAPEX no usa el estado de proyecto y era la parte lenta).
@@ -531,3 +445,112 @@ let
     #"Tipo cambiado1" = Table.TransformColumnTypes(#"Personalizada agregada", {{"Año", Int64.Type}})
 in
     #"Tipo cambiado1"
+
+// ═══ Particiones M del resto de las tablas ═══
+
+// ── Cifras_Presentacion ──
+// ═══════════════════════════════════════════════════════════════════════════════
+//  CONSULTA · Cifras_Presentacion
+//
+//  Cifras de las láminas del directorio, leídas por "04. Formato/extraer_laminas_capex.py"
+//  desde las dos presentaciones y guardadas en "Cifras_Presentacion_CAPEX_2027.xlsx", con
+//  las agrupaciones renombradas a las categorías de la matriz final. Dan Ejecución 2025 y
+//  Estimación cierre 2026, y permiten ver qué cambió entre lo presentado y el presupuesto final.
+//  Si cambia una presentación: volver a correr el script y actualizar el BI.
+//  Nivel 0 = total de la entidad · 1 = agrupación · 2 = subagrupación · 3 = detalle (FD).
+// ═══════════════════════════════════════════════════════════════════════════════
+let
+    Archivo = fnArchivoFuentes("CIFRAS_PRESENTACION_CAPEX_2027"),
+    Libro   = Excel.Workbook(Archivo[Contenido], true, true),
+    Hoja    = Libro{[Item = "Laminas", Kind = "Sheet"]}[Data],
+    Tipos0  = Table.TransformColumnTypes(Hoja, {
+        {"Sociedad", type text}, {"Agrupacion", type text}, {"Subagrupacion", type text}, {"Detalle", type text},
+        {"Nivel", Int64.Type}, {"Escenario", type text}, {"Monto_MM", type number}, {"Lamina", type text},
+        {"Archivo", type text}, {"Origen", type text}}),
+    Filas   = Table.SelectRows(Tipos0, each [Sociedad] <> null and [Monto_MM] <> null),
+    Clave   = (r, n) => Text.Combine(List.FirstN({r[Sociedad], r[Agrupacion], r[Subagrupacion], r[Detalle]}, n + 1), "|"),
+    C1 = Table.AddColumn(Filas, "Clave_Agrupacion",    each if [Nivel] >= 1 then Clave(_, 1) else null, type text),
+    C2 = Table.AddColumn(C1,    "Clave_Subagrupacion", each if [Nivel] >= 2 then Clave(_, 2) else null, type text),
+    C3 = Table.AddColumn(C2,    "Clave_Detalle",       each if [Nivel] >= 3 then Clave(_, 3) else null, type text),
+    Orden = Table.AddColumn(C3, "Orden_Escenario", each
+                if [Escenario] = "Ejecución 2025" then 1 else if [Escenario] = "Presupuesto 2026" then 2
+                else if [Escenario] = "Estimación cierre 2026" then 3 else 4, Int64.Type)
+in
+    Orden
+
+// ── Dim_Sociedad ──
+// Entidades del selector. Sociedad = código de la matriz.
+#table(
+    type table [Sociedad = text, Entidad = text, Orden_Entidad = Int64.Type],
+    {
+        {"IP",    "Instituto Profesional",   1},
+        {"FD",    "Fundación Duoc UC",       2},
+        {"Liceo", "Liceo Politécnico Andes", 3}
+    }
+)
+
+// ── Ejecucion_SAP_2026 ──
+// Reporte SAP 2026 (capex.txt) por OCO, tal como lo lee el Cuadro de Mando.
+// Se carga para la página de control (ejecución SAP que no está en las matrices).
+let
+    Origen = #"Ejecución 2026",
+    Sel = Table.SelectColumns(Origen, {"Órdenes.1", "Órdenes.2", "Real", "Asignado"}),
+    Ren = Table.RenameColumns(Sel, {{"Órdenes.1", "OCO"}, {"Órdenes.2", "Descripcion_OCO"}, {"Real", "Real"}, {"Asignado", "Asignado"}}),
+    Tipos = Table.TransformColumnTypes(Ren, {{"OCO", Int64.Type}, {"Descripcion_OCO", type text}, {"Real", type number}, {"Asignado", type number}}),
+    // v2_9: OCO que en la matriz CM 2026 están en líneas IP «NO T1» (ejecución anticipada del Presupuesto 2027)
+    Up = (v) => Text.Upper(Text.Trim(if v = null then "" else Text.From(v))),
+    NoT1 = List.Buffer(List.Distinct(List.RemoveNulls(List.Transform(Table.SelectRows(Table.RemoveRowsWithErrors(#"CapexRegular26 IP +esp y FD", {"OCO", "Empresa", "Trimestre"}),
+               each (try (Up([Empresa]) = "IP" and Up([Trimestre]) = "NO T1") otherwise false) = true)[OCO], each try Int64.From(_) otherwise null)))),
+    Marca = Table.AddColumn(Tipos, "En_IP_NO_T1", each (try List.Contains(NoT1, [OCO]) otherwise false) = true, type logical)
+in
+    Marca
+
+// ── Fecha_SAP ──
+// Fecha del reporte SAP 2026 (capex.txt): misma lectura que "fecha SAP" del Cuadro de Mando.
+let
+    Origen = Csv.Document(Web.Contents("https://duoccl0.sharepoint.com/sites/SDPSub-direccindeProyectos/Documentos%20compartidos/Otros/Automatizaci%C3%B3n%20BI/Archivo%20base%20ERP%20Capex%202026/capex.txt"), [Delimiter = "	", Columns = 19, Encoding = 1252, QuoteStyle = QuoteStyle.None]),
+    Fila   = Table.FirstN(Table.Skip(Table.SelectColumns(Origen, {"Column4"}), 5), 1),
+    Texto  = Text.Trim(Text.From(Fila{0}[Column4] ?? "")),
+    Fecha  = try Date.FromText(Text.Replace(Texto, ".", "-"), [Format = "dd-MM-yyyy"]) otherwise null,
+    Tabla  = #table(type table [Fecha_SAP = nullable date, Fecha_SAP_Texto = text], {{Fecha, Texto}})
+in
+    Tabla
+
+// ── Orden_Agrupacion ──
+// Orden de las agrupaciones (carteras) como en la matriz. Una nueva queda al final (99).
+#table(
+    type table [Sociedad = text, Agrupacion = text, Orden_Agrupacion = Int64.Type],
+    {
+        {"IP", "SIS-ERP",                         1},
+        {"IP", "Renovación tecnológica (RT)",     2},
+        {"IP", "CAPE continuidad",                3},
+        {"IP", "CAPE y APCA",                     4},
+        {"IP", "Reposición Equipamiento Escuela", 5},
+        {"IP", "Inversión Sedes",                 6},
+        {"IP", "Inversión Corporativo",           7},
+        {"IP", "Renovación de switches",          8},
+        {"FD", "Infraestructura",                 1},
+        {"Liceo", "Liceo Renca",                  1}
+    }
+)
+
+// ── Orden_Subagrupacion ──
+// Orden de las subagrupaciones (subcarteras). Es uno solo para todas las entidades,
+// porque Directo e Infraestructura (normalización) se repiten en IP, FD y Liceo.
+let
+    Lista = {"SIS", "ERP", "Renovación tecnológica segmentada", "PC CAPE (A&N 2024 y Diseño 2026)",
+             "CAPE 2024", "CAPE 2025", "CAPE 2026", "APCA 2026", "CAPE 2027", "APCA 2027",
+             "Reposición Equipamiento Escuela", "Continuidad", "Directo", "Centralizado",
+             "Infraestructura (normalización)", "Campus Virtual", "Inversión Corporativo",
+             "Renovación de switches", "Cartera FD 2026"}
+in
+    #table(type table [Subagrupacion = text, Orden_Subagrupacion = Int64.Type],
+           List.Transform(List.Positions(Lista), (i) => {Lista{i}, i + 1}))
+
+// ── _Medidas ──
+let
+    Origen = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [_Medidas = _t]),
+    #"Tipo cambiado" = Table.TransformColumnTypes(Origen,{{"_Medidas", type text}}),
+    #"Columnas quitadas" = Table.RemoveColumns(#"Tipo cambiado",{"_Medidas"})
+in
+    #"Columnas quitadas"

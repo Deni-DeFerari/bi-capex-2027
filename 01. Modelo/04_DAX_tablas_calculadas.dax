@@ -1,93 +1,22 @@
--- Copia de lectura. La fuente de verdad es la carpeta 'BI CAPEX 2027.SemanticModel':
--- si se edita algo, se edita allá o en Power BI Desktop.
+-- Copia de lectura generada por exportar_lectura.py desde los TMDL de 'BI CAPEX 2027.SemanticModel'.
+-- Si se edita algo, se edita allá o en Power BI Desktop, y se vuelve a exportar.
 
--- ═══ Dim_Agrupacion ═══
-Dim_Agrupacion =
-// Agrupaciones de 2027, de 2026 y de las láminas. Ordenar siempre por las columnas Orden_.
-VAR k27 = SELECTCOLUMNS ( Presupuesto_CAPEX_2027,
-    "Sociedad", Presupuesto_CAPEX_2027[Sociedad], "Agrupacion", Presupuesto_CAPEX_2027[Agrupacion],
-    "Subagrupacion", Presupuesto_CAPEX_2027[Subagrupacion], "Detalle", Presupuesto_CAPEX_2027[Detalle] )
-VAR k26 = SELECTCOLUMNS ( Base_CAPEX_2026,
-    "Sociedad", Base_CAPEX_2026[Sociedad], "Agrupacion", Base_CAPEX_2026[Agrupacion],
-    "Subagrupacion", Base_CAPEX_2026[Subagrupacion], "Detalle", Base_CAPEX_2026[Detalle] )
-VAR kl = SELECTCOLUMNS ( FILTER ( Cifras_Presentacion, Cifras_Presentacion[Nivel] = 3 ),
-    "Sociedad", Cifras_Presentacion[Sociedad], "Agrupacion", Cifras_Presentacion[Agrupacion],
-    "Subagrupacion", Cifras_Presentacion[Subagrupacion], "Detalle", Cifras_Presentacion[Detalle] )
-VAR base = DISTINCT ( UNION ( k27, k26, kl ) )
-RETURN
-    ADDCOLUMNS (
-        base,
-        "Clave_Detalle", [Sociedad] & "|" & [Agrupacion] & "|" & [Subagrupacion] & "|" & [Detalle],
-        "Clave_Subagrupacion", [Sociedad] & "|" & [Agrupacion] & "|" & [Subagrupacion],
-        "Clave_Agrupacion", [Sociedad] & "|" & [Agrupacion],
-        // Mismos nombres que Dim_Sociedad (no se lee de ella: está relacionada con esta tabla).
-        "Entidad", SWITCH ( [Sociedad], "IP", "Instituto Profesional", "FD", "Fundación Duoc UC", "Liceo", "Liceo Politécnico Andes", [Sociedad] ),
-        "Orden_Entidad", SWITCH ( [Sociedad], "IP", 1, "FD", 2, "Liceo", 3, 9 ),
-        "Orden_Agrupacion", VAR s = [Sociedad] VAR a = [Agrupacion]
-            RETURN COALESCE ( MINX ( FILTER ( Orden_Agrupacion, Orden_Agrupacion[Sociedad] = s && Orden_Agrupacion[Agrupacion] = a ), Orden_Agrupacion[Orden_Agrupacion] ), 99 ),
-        "Orden_Subagrupacion", VAR b = [Subagrupacion]
-            RETURN COALESCE ( MINX ( FILTER ( Orden_Subagrupacion, Orden_Subagrupacion[Subagrupacion] = b ), Orden_Subagrupacion[Orden_Subagrupacion] ), 99 ),
-        "Estado", VAR s = [Sociedad] VAR a = [Agrupacion] VAR b = [Subagrupacion]
-            VAR en2027 = NOT ISEMPTY ( FILTER ( Presupuesto_CAPEX_2027, Presupuesto_CAPEX_2027[Sociedad] = s && Presupuesto_CAPEX_2027[Agrupacion] = a && Presupuesto_CAPEX_2027[Subagrupacion] = b ) )
-            RETURN IF ( a = "Sin equivalencia", "Revisar equivalencia", IF ( en2027, "Presupuesto 2027", "Solo 2026" ) )
-    )
+-- ═══ Tablas calculadas ═══
 
--- ═══ Dim_Sede ═══
-Dim_Sede =
-DISTINCT ( UNION (
-    SELECTCOLUMNS ( Presupuesto_CAPEX_2027, "Sede", Presupuesto_CAPEX_2027[Sede] ),
-    SELECTCOLUMNS ( Base_CAPEX_2026, "Sede", Base_CAPEX_2026[Sede] )
-) )
+-- ── Cascada_Pasos ──
+Cascada_Pasos =
+// Pasos de la cascada Ejecución 2026 -> Presupuesto 2027 (igual que la del BI OPEX).
+// Paso = agrupación; se abre a subagrupación y detalle. La barra Total del gráfico es el Presupuesto 2027.
+VAR Pasos =
+    SELECTCOLUMNS ( Dim_Agrupacion,
+        "Tipo", "Paso", "Paso", SUBSTITUTE ( Dim_Agrupacion[Agrupacion], "Equipamiento", "Equip." ), "Subagrupacion", Dim_Agrupacion[Subagrupacion],
+        "Detalle", Dim_Agrupacion[Detalle], "Clave_Detalle", Dim_Agrupacion[Clave_Detalle] )
+VAR Inicio =
+    DATATABLE ( "Tipo", STRING, "Paso", STRING, "Subagrupacion", STRING, "Detalle", STRING, "Clave_Detalle", STRING,
+        { { "Inicio", "Ejecución 2026", "Ejecución 2026", "Ejecución 2026", "" } } )
+RETURN UNION ( Inicio, Pasos )
 
--- ═══ Dim_Unidad ═══
-Dim_Unidad =
-VAR u = DISTINCT ( UNION (
-    SELECTCOLUMNS ( Presupuesto_CAPEX_2027, "Unidad", Presupuesto_CAPEX_2027[Unidad] ),
-    SELECTCOLUMNS ( Base_CAPEX_2026, "Unidad", Base_CAPEX_2026[Unidad] )
-) )
-RETURN ADDCOLUMNS ( u, "Tipo_Unidad", IF ( LEFT ( [Unidad], 10 ) = "Escuela de", "Escuela", "Unidad / dirección" ) )
-
--- ═══ Plan_Mensual_2027 ═══
-Plan_Mensual_2027 =
-// Plan mensual 2027 de la matriz (columnas 01_Enero a 12_Diciembre), una fila por línea y mes.
-VAR meses = DATATABLE ( "Orden_Mes", INTEGER, "Mes", STRING, {
-    { 1, "Enero" },
-    { 2, "Febrero" },
-    { 3, "Marzo" },
-    { 4, "Abril" },
-    { 5, "Mayo" },
-    { 6, "Junio" },
-    { 7, "Julio" },
-    { 8, "Agosto" },
-    { 9, "Septiembre" },
-    { 10, "Octubre" },
-    { 11, "Noviembre" },
-    { 12, "Diciembre" }
-} )
-VAR lineas = SELECTCOLUMNS ( Presupuesto_CAPEX_2027,
-    "Clave_Detalle", Presupuesto_CAPEX_2027[Clave_Detalle], "Sede", Presupuesto_CAPEX_2027[Sede],
-    "Unidad", Presupuesto_CAPEX_2027[Unidad], "Tipo_Item", Presupuesto_CAPEX_2027[Tipo_Item],
-    "Ejecutor", Presupuesto_CAPEX_2027[Ejecutor],
-    "M01", Presupuesto_CAPEX_2027[Mes_01],
-    "M02", Presupuesto_CAPEX_2027[Mes_02],
-    "M03", Presupuesto_CAPEX_2027[Mes_03],
-    "M04", Presupuesto_CAPEX_2027[Mes_04],
-    "M05", Presupuesto_CAPEX_2027[Mes_05],
-    "M06", Presupuesto_CAPEX_2027[Mes_06],
-    "M07", Presupuesto_CAPEX_2027[Mes_07],
-    "M08", Presupuesto_CAPEX_2027[Mes_08],
-    "M09", Presupuesto_CAPEX_2027[Mes_09],
-    "M10", Presupuesto_CAPEX_2027[Mes_10],
-    "M11", Presupuesto_CAPEX_2027[Mes_11],
-    "M12", Presupuesto_CAPEX_2027[Mes_12] )
-VAR cruce = ADDCOLUMNS ( GENERATE ( lineas, meses ), "Monto",
-    SWITCH ( [Orden_Mes], 1, [M01], 2, [M02], 3, [M03], 4, [M04], 5, [M05], 6, [M06], 7, [M07], 8, [M08], 9, [M09], 10, [M10], 11, [M11], 12, [M12] ) )
-RETURN
-    SELECTCOLUMNS ( FILTER ( cruce, [Monto] <> 0 ),
-        "Clave_Detalle", [Clave_Detalle], "Sede", [Sede], "Unidad", [Unidad], "Tipo_Item", [Tipo_Item],
-        "Ejecutor", [Ejecutor], "Orden_Mes", [Orden_Mes], "Mes", [Mes], "Monto", [Monto] )
-
--- ═══ Conciliacion_Laminas ═══
+-- ── Conciliacion_Laminas ──
 Conciliacion_Laminas =
 // Cada cifra "Presupuesto 2027" de las láminas frente al presupuesto final (matriz) en el mismo nivel.
 VAR c = FILTER ( Cifras_Presentacion, Cifras_Presentacion[Escenario] = "Presupuesto 2027" )
@@ -138,7 +67,7 @@ RETURN
                         "El presupuesto final difiere de la lámina en MM$ " & FORMAT ( d, "#,0;-#,0" ) ) )
     )
 
--- ═══ Control_Calidad ═══
+-- ── Control_Calidad ──
 Control_Calidad =
 // Chequeos de calidad. Tipo "Control": debe dar 0 filas. Tipo "Informativo": se muestra para saberlo.
 VAR f01 = FILTER ( Presupuesto_CAPEX_2027, ABS ( Presupuesto_CAPEX_2027[Diferencia_Meses] ) > 1 )
@@ -149,7 +78,8 @@ VAR f07 = FILTER ( Presupuesto_CAPEX_2027, Presupuesto_CAPEX_2027[Monto] > 0 && 
 VAR f08 = FILTER ( Base_CAPEX_2026, Base_CAPEX_2026[Agrupacion] = "Sin equivalencia" )
 VAR f09 = FILTER ( Base_CAPEX_2026, Base_CAPEX_2026[Lineas_OCO] > 1 )
 VAR ocos = DISTINCT ( SELECTCOLUMNS ( Base_CAPEX_2026, "OCO", Base_CAPEX_2026[OCO] ) )
-VAR f10 = FILTER ( Ejecucion_SAP_2026, NOT ( Ejecucion_SAP_2026[OCO] IN ocos ) && Ejecucion_SAP_2026[Asignado] <> 0 )
+VAR f10 = FILTER ( Ejecucion_SAP_2026, NOT ( Ejecucion_SAP_2026[OCO] IN ocos ) && Ejecucion_SAP_2026[Asignado] <> 0 && Ejecucion_SAP_2026[En_IP_NO_T1] )
+VAR f10b = FILTER ( Ejecucion_SAP_2026, NOT ( Ejecucion_SAP_2026[OCO] IN ocos ) && Ejecucion_SAP_2026[Asignado] <> 0 && NOT Ejecucion_SAP_2026[En_IP_NO_T1] )
 VAR agr = ADDCOLUMNS ( DISTINCT ( SELECTCOLUMNS ( Base_CAPEX_2026, "A", Base_CAPEX_2026[Sociedad] & " · " & Base_CAPEX_2026[Agrupacion] ) ),
     "PR", VAR a = [A] RETURN SUMX ( FILTER ( Base_CAPEX_2026, Base_CAPEX_2026[Sociedad] & " · " & Base_CAPEX_2026[Agrupacion] = a ), Base_CAPEX_2026[Post_Resolucion] ),
     "EJ", VAR a = [A] RETURN SUMX ( FILTER ( Base_CAPEX_2026, Base_CAPEX_2026[Sociedad] & " · " & Base_CAPEX_2026[Agrupacion] = a ), Base_CAPEX_2026[Ejecucion_Asignada] ) )
@@ -171,8 +101,10 @@ VAR filas = UNION (
           "Filas", COUNTROWS ( f08 ) + 0, "Monto_MM", DIVIDE ( SUMX ( f08, Base_CAPEX_2026[Post_Resolucion] ), 1000000 ) + 0 ),
     ROW ( "Codigo", "C09", "Tipo", "Informativo", "Chequeo", "CM 2026: líneas cuya OCO está en otras líneas (la ejecución se reparte; las del PC CAPE van enteras al PC CAPE)",
           "Filas", COUNTROWS ( f09 ) + 0, "Monto_MM", DIVIDE ( SUMX ( f09, Base_CAPEX_2026[Ejecucion_Asignada] ), 1000000 ) + 0 ),
-    ROW ( "Codigo", "C10", "Tipo", "Informativo", "Chequeo", "SAP 2026: órdenes con ejecución que no están en ninguna matriz 2026 (quedan fuera del BI; el Cuadro de Mando las suma en su total)",
+    ROW ( "Codigo", "C10a", "Tipo", "Informativo", "Chequeo", "SAP 2026: ejecución anticipada del Presupuesto 2027 (OCO de líneas IP «NO T1» de la matriz CM 2026; fuera de la Ejecución 2026)",
           "Filas", COUNTROWS ( f10 ) + 0, "Monto_MM", DIVIDE ( SUMX ( f10, Ejecucion_SAP_2026[Asignado] ), 1000000 ) + 0 ),
+    ROW ( "Codigo", "C10b", "Tipo", "Informativo", "Chequeo", "SAP 2026: órdenes con ejecución que no están en ninguna matriz 2026 (sin comparación con el Presupuesto 2027; el Cuadro de Mando las suma en su total)",
+          "Filas", COUNTROWS ( f10b ) + 0, "Monto_MM", DIVIDE ( SUMX ( f10b, Ejecucion_SAP_2026[Asignado] ), 1000000 ) + 0 ),
     ROW ( "Codigo", "C11", "Tipo", "Informativo", "Chequeo", "CM 2026: agrupaciones con ejecución mayor que su Post Resolución",
           "Filas", COUNTROWS ( f11 ) + 0, "Monto_MM", DIVIDE ( SUMX ( f11, [EJ] - [PR] ), 1000000 ) + 0 ),
     ROW ( "Codigo", "C12", "Tipo", "Informativo", "Chequeo", "Presupuesto final frente a las láminas: cifras que cambiaron",
@@ -184,16 +116,239 @@ RETURN
     ADDCOLUMNS ( filas, "Estado",
         IF ( [Tipo] = "Control", IF ( [Filas] = 0, "OK", "Revisar" ), IF ( [Filas] = 0, "Sin casos", "Informativo" ) ) )
 
--- ═══ Cascada_Pasos ═══
-Cascada_Pasos =
-// Pasos de la cascada Post Resolución 2026 -> Presupuesto 2027 (igual que la del BI OPEX).
-// Paso = agrupación; se abre a subagrupación y detalle. La barra Total del gráfico es el Presupuesto 2027.
-VAR Pasos =
-    SELECTCOLUMNS ( Dim_Agrupacion,
-        "Tipo", "Paso", "Paso", Dim_Agrupacion[Agrupacion], "Subagrupacion", Dim_Agrupacion[Subagrupacion],
-        "Detalle", Dim_Agrupacion[Detalle], "Clave_Detalle", Dim_Agrupacion[Clave_Detalle] )
-VAR Inicio =
-    DATATABLE ( "Tipo", STRING, "Paso", STRING, "Subagrupacion", STRING, "Detalle", STRING, "Clave_Detalle", STRING,
-        { { "Inicio", "Post Resolución 2026", "Post Resolución 2026", "Post Resolución 2026", "" } } )
-RETURN UNION ( Inicio, Pasos )
+-- ── Dim_Agrupacion ──
+Dim_Agrupacion =
+// Agrupaciones de 2027, de 2026 y de las láminas. Ordenar siempre por las columnas Orden_.
+VAR k27 = SELECTCOLUMNS ( Presupuesto_CAPEX_2027,
+    "Sociedad", Presupuesto_CAPEX_2027[Sociedad], "Agrupacion", Presupuesto_CAPEX_2027[Agrupacion],
+    "Subagrupacion", Presupuesto_CAPEX_2027[Subagrupacion], "Detalle", Presupuesto_CAPEX_2027[Detalle] )
+VAR k26 = SELECTCOLUMNS ( Base_CAPEX_2026,
+    "Sociedad", Base_CAPEX_2026[Sociedad], "Agrupacion", Base_CAPEX_2026[Agrupacion],
+    "Subagrupacion", Base_CAPEX_2026[Subagrupacion], "Detalle", Base_CAPEX_2026[Detalle] )
+VAR kl = SELECTCOLUMNS ( FILTER ( Cifras_Presentacion, Cifras_Presentacion[Nivel] = 3 ),
+    "Sociedad", Cifras_Presentacion[Sociedad], "Agrupacion", Cifras_Presentacion[Agrupacion],
+    "Subagrupacion", Cifras_Presentacion[Subagrupacion], "Detalle", Cifras_Presentacion[Detalle] )
+VAR base = DISTINCT ( UNION ( k27, k26, kl ) )
+RETURN
+    ADDCOLUMNS (
+        base,
+        "Clave_Detalle", [Sociedad] & "|" & [Agrupacion] & "|" & [Subagrupacion] & "|" & [Detalle],
+        "Clave_Subagrupacion", [Sociedad] & "|" & [Agrupacion] & "|" & [Subagrupacion],
+        "Clave_Agrupacion", [Sociedad] & "|" & [Agrupacion],
+        // Mismos nombres que Dim_Sociedad (no se lee de ella: está relacionada con esta tabla).
+        "Entidad", SWITCH ( [Sociedad], "IP", "Instituto Profesional", "FD", "Fundación Duoc UC", "Liceo", "Liceo Politécnico Andes", [Sociedad] ),
+        "Orden_Entidad", SWITCH ( [Sociedad], "IP", 1, "FD", 2, "Liceo", 3, 9 ),
+        "Orden_Agrupacion", VAR s = [Sociedad] VAR a = [Agrupacion]
+            RETURN COALESCE ( MINX ( FILTER ( Orden_Agrupacion, Orden_Agrupacion[Sociedad] = s && Orden_Agrupacion[Agrupacion] = a ), Orden_Agrupacion[Orden_Agrupacion] ), 99 ),
+        "Orden_Subagrupacion", VAR b = [Subagrupacion]
+            RETURN COALESCE ( MINX ( FILTER ( Orden_Subagrupacion, Orden_Subagrupacion[Subagrupacion] = b ), Orden_Subagrupacion[Orden_Subagrupacion] ), 99 ),
+        "Estado", VAR s = [Sociedad] VAR a = [Agrupacion] VAR b = [Subagrupacion]
+            VAR en2027 = NOT ISEMPTY ( FILTER ( Presupuesto_CAPEX_2027, Presupuesto_CAPEX_2027[Sociedad] = s && Presupuesto_CAPEX_2027[Agrupacion] = a && Presupuesto_CAPEX_2027[Subagrupacion] = b ) )
+            RETURN IF ( a = "Sin equivalencia", "Revisar equivalencia", IF ( en2027, "Presupuesto 2027", "Solo 2026" ) )
+    )
 
+-- ── Dim_ODV ──
+Dim_ODV =
+DATATABLE ( "ODV", STRING, "Orden_ODV", INTEGER, { { "Obra de verano", 1 }, { "Resto", 2 } } )
+
+-- ── Dim_Sede ──
+Dim_Sede =
+DISTINCT ( UNION (
+    SELECTCOLUMNS ( Presupuesto_CAPEX_2027, "Sede", Presupuesto_CAPEX_2027[Sede] ),
+    SELECTCOLUMNS ( Base_CAPEX_2026, "Sede", Base_CAPEX_2026[Sede] )
+) )
+
+-- ── Dim_Unidad ──
+Dim_Unidad =
+VAR u = DISTINCT ( UNION (
+    SELECTCOLUMNS ( Presupuesto_CAPEX_2027, "Unidad", Presupuesto_CAPEX_2027[Unidad] ),
+    SELECTCOLUMNS ( Base_CAPEX_2026, "Unidad", Base_CAPEX_2026[Unidad] )
+) )
+RETURN ADDCOLUMNS ( u, "Tipo_Unidad", IF ( LEFT ( [Unidad], 10 ) = "Escuela de", "Escuela", "Unidad / dirección" ) )
+
+-- ── Escenario_Cascada ──
+Escenario_Cascada =
+DATATABLE ( "Escenario", STRING, "Orden_Escenario", INTEGER, { { "Ejecución 2026", 1 }, { "Presupuesto 2027", 2 } } )
+
+-- ── ODV_2027 ──
+ODV_2027 =
+DATATABLE ( "ID_Matriz", INTEGER, "Sociedad", STRING, "Categoria_ODV", STRING, "Proyecto_ODV", STRING, {
+    { 74, "IP", "CAPE", "5 Salas Híbridas Esc. Administración y Negocios · CAPE 2024" },
+    { 76, "IP", "CAPE", "5 Salas Híbridas Esc. Administración y Negocios · CAPE 2024" },
+    { 77, "IP", "CAPE", "5 Salas Híbridas Esc. Administración y Negocios · CAPE 2024" },
+    { 78, "IP", "CAPE", "5 Salas Híbridas Esc. Administración y Negocios · CAPE 2024" },
+    { 79, "IP", "CAPE", "5 Salas Híbridas Esc. Administración y Negocios · CAPE 2024" },
+    { 80, "IP", "CAPE", "5 Salas Híbridas Esc. Administración y Negocios · CAPE 2024" },
+    { 366, "IP", "CAPE", "Laboratorio Escuela de Salud: Maipú y San Bernardo · CAPE 2027" },
+    { 370, "IP", "CAPE", "Laboratorio Escuela de Salud: Maipú y San Bernardo · CAPE 2027" },
+    { 468, "IP", "CAPE", "Laboratorio Escuela de Salud: Maipú y San Bernardo · CAPE 2027" },
+    { 472, "IP", "CAPE", "Laboratorio Escuela de Salud: Maipú y San Bernardo · CAPE 2027" },
+    { 870, "IP", "Experiencia del Alumno", "Renovación baños pisos -2/-1/5 · Alameda" },
+    { 879, "IP", "Espacios Académicos", "Normalización Laboratorio 102 y CAA · Alameda" },
+    { 880, "IP", "Espacios Académicos", "Normalización Laboratorio 102 y CAA · Alameda" },
+    { 891, "IP", "Espacios Académicos", "Salas y Laboratorios AV y Frobel · Antonio Varas" },
+    { 892, "IP", "Espacios Académicos", "Salas y Laboratorios AV y Frobel · Antonio Varas" },
+    { 893, "IP", "Espacios Académicos", "Salas y Laboratorios AV y Frobel · Antonio Varas" },
+    { 894, "IP", "Espacios Académicos", "Salas y Laboratorios AV y Frobel · Antonio Varas" },
+    { 895, "IP", "Espacios Académicos", "Salas y Laboratorios AV y Frobel · Antonio Varas" },
+    { 897, "IP", "Espacios Administrativos", "Sala descanso SSGG · Antonio Varas" },
+    { 898, "IP", "Espacios Administrativos", "Equipamiento Sala Servidores · Antonio Varas" },
+    { 907, "IP", "Clima", "Cielos y climatización Salas piso 2 AV · Antonio Varas" },
+    { 908, "IP", "Espacios Administrativos", "Sellado cámara aguas lluvias · Antonio Varas" },
+    { 921, "IP", "Espacios Académicos", "Electricidad salas Edificio H · Concepción" },
+    { 943, "IP", "Espacios Académicos", "Electricidad y mobiliario Edificio E · Concepción" },
+    { 944, "IP", "Espacios Académicos", "Electricidad y mobiliario Edificio E · Concepción" },
+    { 952, "IP", "Espacios Académicos", "Remod. eléctrica talleres cocina · Concepción" },
+    { 953, "IP", "Espacios Académicos", "Acceso pañol Esc. Comunicación · Concepción" },
+    { 954, "IP", "Espacios Académicos", "Acceso pañol Esc. Comunicación · Concepción" },
+    { 956, "IP", "Espacios Académicos", "Reconversión salas híbridas · Maipú" },
+    { 957, "IP", "Espacios Académicos", "Reconversión salas híbridas · Maipú" },
+    { 958, "IP", "Espacios Académicos", "Reconversión salas híbridas · Maipú" },
+    { 964, "IP", "Espacios Académicos", "Luminarias LED salas de clases · Maipú" },
+    { 973, "IP", "Experiencia del Alumno", "Oficina técnica de Construcción · Maipú" },
+    { 974, "IP", "Experiencia del Alumno", "Pasto sintético cancha 1 · Maipú" },
+    { 975, "IP", "Experiencia del Alumno", "Oficina técnica Construcción · Melipilla" },
+    { 976, "IP", "Experiencia del Alumno", "Oficina técnica Construcción · Melipilla" },
+    { 983, "IP", "Espacios Académicos", "Reconversión salas 301–304 · Melipilla" },
+    { 987, "IP", "Experiencia del Alumno", "Lockers Ing. y Construcción · Melipilla" },
+    { 989, "IP", "Espacios Académicos", "Habilitación Sala Híbrida 511 · Plaza Norte" },
+    { 990, "IP", "Espacios Académicos", "Habilitación Sala Híbrida 511 · Plaza Norte" },
+    { 991, "IP", "Experiencia del Alumno", "Mejora acceso HUB de Innovación · Plaza Norte" },
+    { 1010, "IP", "Espacios Académicos", "Unión salas 403–404 · Plaza Oeste" },
+    { 1017, "IP", "Experiencia del Alumno", "Ampliación DD Hub · Plaza Vespucio" },
+    { 1021, "IP", "Espacios Administrativos", "Mejora cortina acceso Boulevard · Plaza Vespucio" },
+    { 1023, "IP", "Clima", "Aire acondicionado laboratorio CTA · Plaza Vespucio" },
+    { 1036, "IP", "Experiencia del Alumno", "Centro atención estudiante CASE · Puente Alto" },
+    { 1051, "IP", "Espacios Académicos", "Cielos acústicos · Puerto Montt" },
+    { 1053, "IP", "Experiencia del Alumno", "Alero cierre tenso casino · Puerto Montt" },
+    { 1054, "IP", "Experiencia del Alumno", "Alero cierre tenso casino · Puerto Montt" },
+    { 1059, "IP", "Espacios Académicos", "Portón taller dinamómetro · Puerto Montt" },
+    { 1060, "IP", "Espacios Académicos", "Portón taller dinamómetro · Puerto Montt" },
+    { 1061, "IP", "Espacios Académicos", "Mejora extracción taller de mecánica · San Bernardo" },
+    { 1072, "IP", "Experiencia del Alumno", "Casilleros metálicos Ing. y Constr. · San Bernardo" },
+    { 1073, "IP", "Espacios Académicos", "Mobiliario Laboratorios PC SC2 · San Carlos" },
+    { 1074, "IP", "Espacios Académicos", "Conectividad Laboratorios SC2 · San Carlos" },
+    { 1075, "IP", "Espacios Académicos", "Electricidad y mobiliario Lab. SC1 · San Carlos" },
+    { 1076, "IP", "Espacios Académicos", "Electricidad y mobiliario Lab. SC1 · San Carlos" },
+    { 1077, "IP", "Espacios Académicos", "Conversión salas actuación · San Carlos" },
+    { 1090, "IP", "Espacios Académicos", "Panel acústico · Valparaíso" },
+    { 1091, "IP", "Espacios Académicos", "Luminaria salas de clases · Valparaíso" },
+    { 1092, "IP", "Espacios Académicos", "Campana taller 401 Cousiño · Valparaíso" },
+    { 1093, "IP", "Espacios Académicos", "Mesones Laboratorio PC · Valparaíso" },
+    { 1094, "IP", "Espacios Académicos", "Sillas Laboratorio PC · Valparaíso" },
+    { 1099, "IP", "Experiencia del Alumno", "Nuevo sistema de control de acceso · Valparaíso" },
+    { 1104, "IP", "Experiencia del Alumno", "Mejora piso multicancha · Villarrica" },
+    { 1114, "IP", "Espacios Académicos", "Sillas CTA / Estudio de Sonido · Viña del Mar" },
+    { 1154, "IP", "Espacios Académicos", "Sillas CTA / Estudio de Sonido · Viña del Mar" },
+    { 1134, "IP", "Espacios Académicos", "Sala Proyectos TP1 Edificio CTI · Viña del Mar" },
+    { 1135, "IP", "Espacios Académicos", "Acústica salas Edificios Norte/Sur · Viña del Mar" },
+    { 1136, "IP", "Infraestructura (normalización)", "Habilitación espacios estudiantiles: Casino y Cowork · Alameda y Antonio Varas" },
+    { 1137, "IP", "Infraestructura (normalización)", "Habilitación espacios estudiantiles: Casino y Cowork · Alameda y Antonio Varas" },
+    { 1138, "IP", "Infraestructura (normalización)", "Habilitación espacios estudiantiles: Casino y Cowork · Alameda y Antonio Varas" },
+    { 1143, "IP", "Infraestructura (normalización)", "Pintura epóxica talleres de mecánica · San Bernardo y San Joaquín" },
+    { 1151, "IP", "Infraestructura (normalización)", "Pintura epóxica talleres de mecánica · San Bernardo y San Joaquín" },
+    { 1153, "IP", "Espacios Académicos", "Salas y Laboratorios AV y Frobel · Antonio Varas" },
+    { 1158, "IP", "Espacios Administrativos", "Espacios valija y bodega · Casa Central" },
+    { 1159, "IP", "Centralizado", "Biometría facial control de acceso · 12 sedes" },
+    { 1160, "IP", "Centralizado", "Biometría facial control de acceso · 12 sedes" },
+    { 1161, "IP", "Centralizado", "Biometría facial control de acceso · 12 sedes" },
+    { 1162, "IP", "Centralizado", "Biometría facial control de acceso · 12 sedes" },
+    { 1163, "IP", "Centralizado", "Biometría facial control de acceso · 12 sedes" },
+    { 1164, "IP", "Centralizado", "Biometría facial control de acceso · 12 sedes" },
+    { 1166, "IP", "Centralizado", "Biometría facial control de acceso · 12 sedes" },
+    { 1167, "IP", "Centralizado", "Biometría facial control de acceso · 12 sedes" },
+    { 1168, "IP", "Centralizado", "Biometría facial control de acceso · 12 sedes" },
+    { 1169, "IP", "Centralizado", "Biometría facial control de acceso · 12 sedes" },
+    { 1170, "IP", "Centralizado", "Biometría facial control de acceso · 12 sedes" },
+    { 1171, "IP", "Centralizado", "Biometría facial control de acceso · 12 sedes" },
+    { 1252, "FD", "Habilitación de espacios", "Centro de acondicionamiento físico · Alonso Ovalle" },
+    { 1253, "FD", "Baños e instalaciones sanitarias", "Remodelación baños 3er piso SC1 · San Carlos" },
+    { 1255, "FD", "Seguridad: incendio y control de acceso", "Cierre perimetral CTA Quillota · Valparaíso" },
+    { 1259, "FD", "Baños e instalaciones sanitarias", "Estandarización baños etapa 1 · Valparaíso" },
+    { 1271, "FD", "Regularización y normalización", "Regularización · Alameda" },
+    { 1273, "FD", "Accesibilidad universal", "Ascensor etapa 2 · Viña del Mar" }
+} )
+
+-- ── Plan_Mensual_2027 ──
+Plan_Mensual_2027 =
+// Plan mensual 2027 de la matriz (columnas 01_Enero a 12_Diciembre), una fila por línea y mes.
+VAR meses = DATATABLE ( "Orden_Mes", INTEGER, "Mes", STRING, {
+    { 1, "Enero" },
+    { 2, "Febrero" },
+    { 3, "Marzo" },
+    { 4, "Abril" },
+    { 5, "Mayo" },
+    { 6, "Junio" },
+    { 7, "Julio" },
+    { 8, "Agosto" },
+    { 9, "Septiembre" },
+    { 10, "Octubre" },
+    { 11, "Noviembre" },
+    { 12, "Diciembre" }
+} )
+VAR lineas = SELECTCOLUMNS ( Presupuesto_CAPEX_2027,
+    "Clave_Detalle", Presupuesto_CAPEX_2027[Clave_Detalle], "Sede", Presupuesto_CAPEX_2027[Sede],
+    "Unidad", Presupuesto_CAPEX_2027[Unidad], "Tipo_Item", Presupuesto_CAPEX_2027[Tipo_Item],
+    "Ejecutor", Presupuesto_CAPEX_2027[Ejecutor],
+    "M01", Presupuesto_CAPEX_2027[Mes_01],
+    "M02", Presupuesto_CAPEX_2027[Mes_02],
+    "M03", Presupuesto_CAPEX_2027[Mes_03],
+    "M04", Presupuesto_CAPEX_2027[Mes_04],
+    "M05", Presupuesto_CAPEX_2027[Mes_05],
+    "M06", Presupuesto_CAPEX_2027[Mes_06],
+    "M07", Presupuesto_CAPEX_2027[Mes_07],
+    "M08", Presupuesto_CAPEX_2027[Mes_08],
+    "M09", Presupuesto_CAPEX_2027[Mes_09],
+    "M10", Presupuesto_CAPEX_2027[Mes_10],
+    "M11", Presupuesto_CAPEX_2027[Mes_11],
+    "M12", Presupuesto_CAPEX_2027[Mes_12] )
+VAR cruce = ADDCOLUMNS ( GENERATE ( lineas, meses ), "Monto",
+    SWITCH ( [Orden_Mes], 1, [M01], 2, [M02], 3, [M03], 4, [M04], 5, [M05], 6, [M06], 7, [M07], 8, [M08], 9, [M09], 10, [M10], 11, [M11], 12, [M12] ) )
+RETURN
+    SELECTCOLUMNS ( FILTER ( cruce, [Monto] <> 0 ),
+        "Clave_Detalle", [Clave_Detalle], "Sede", [Sede], "Unidad", [Unidad], "Tipo_Item", [Tipo_Item],
+        "Ejecutor", [Ejecutor], "Orden_Mes", [Orden_Mes], "Mes", [Mes], "Monto", [Monto] )
+
+-- ═══ Columnas calculadas ═══
+
+-- Obra de verano o Resto (filtro ODV común a 2026 y 2027).
+Base_CAPEX_2026[ODV] =
+IF ( Base_CAPEX_2026[ID_Solicitud] IN { "2026-0100-0759", "2026-0400-0632", "2026-0500-0243", "2026-0500-0249", "2026-0500-0275", "2026-0600-0678", "2026-0600-0679", "2026-0600-0692", "2026-0600-0693", "2026-0600-0694", "2026-0600-0695", "2026-0600-0698", "2026-0600-0704", "2026-0900-0574", "2026-1000-0143", "2026-1000-0144", "2026-1100-0409", "2026-1100-0414", "2026-1100-0415", "2026-1100-0419", "2026-1200-0388", "2026-1300-0462", "2026-1400-0294", "2026-1400-0296", "2026-1400-0306", "2026-1400-0312", "2026-1400-0314", "2026-1400-0318", "2026-1800-0538", "2026-1900-0368", "2026-1900-0372", "2026-2400-0333", "2026-2600-0163", "2026-2600-0165", "2026-2800-0655", "APCA-2024-0500-0003", "APCA-2026-1800-0002", "CAPE-2024-0600-0041", "CAPE-2024-0800-0007", "CAPE-2024-1000-0004", "CAPE-2024-1100-0026", "CAPE-2024-1200-0024", "CAPE-2024-1300-0028", "CAPE-2024-1400-0013", "CAPE-2024-1800-0032", "CAPE-2024-1900-0022", "CAPE-2026-0600-0014" }, "Obra de verano", "Resto" )
+
+-- Regla de la lámina «Resumen final» (IP): agrupaciones aprobadas completas (IP: SIS-ERP, RT y CAPE continuidad); solo da el color de la fila. La aprobación por línea (con ODV) está en Presupuesto_CAPEX_2027[Aprobacion_2027].
+Dim_Agrupacion[Estado_Aprobacion] =
+IF ( Dim_Agrupacion[Sociedad] = "IP", IF ( Dim_Agrupacion[Agrupacion] IN { "SIS-ERP", "Renovación tecnológica (RT)", "CAPE continuidad" }, "Aprobado", "Por aprobar" ), "Por aprobar" )
+
+-- Nombre corto para el eje del puente del Resumen.
+Dim_Agrupacion[Agrupacion_Cascada] =
+SUBSTITUTE ( Dim_Agrupacion[Agrupacion], "Equipamiento", "Equip." )
+
+-- Sede agrupada: las que no tienen presupuesto 2027 van a «Sin presupuesto 2027» (no cambia los totales).
+Dim_Sede[Sede_2027] =
+VAR v = Dim_Sede[Sede] RETURN IF ( ISEMPTY ( FILTER ( Presupuesto_CAPEX_2027, Presupuesto_CAPEX_2027[Sede] = v && Presupuesto_CAPEX_2027[Monto] <> 0 ) ), "Sin presupuesto 2027", v )
+
+Dim_Sede[Orden_Sede_2027] =
+VAR v = Dim_Sede[Sede] RETURN IF ( ISEMPTY ( FILTER ( Presupuesto_CAPEX_2027, Presupuesto_CAPEX_2027[Sede] = v && Presupuesto_CAPEX_2027[Monto] <> 0 ) ), 100000, COUNTROWS ( FILTER ( ALL ( Dim_Sede[Sede] ), Dim_Sede[Sede] < v ) ) )
+
+-- Unidad agrupada: las que no tienen presupuesto 2027 van a «Sin presupuesto 2027» (no cambia los totales).
+Dim_Unidad[Unidad_2027] =
+VAR v = Dim_Unidad[Unidad] RETURN IF ( ISEMPTY ( FILTER ( Presupuesto_CAPEX_2027, Presupuesto_CAPEX_2027[Unidad] = v && Presupuesto_CAPEX_2027[Monto] <> 0 ) ), "Sin presupuesto 2027", v )
+
+Dim_Unidad[Orden_Unidad_2027] =
+VAR v = Dim_Unidad[Unidad] RETURN IF ( ISEMPTY ( FILTER ( Presupuesto_CAPEX_2027, Presupuesto_CAPEX_2027[Unidad] = v && Presupuesto_CAPEX_2027[Monto] <> 0 ) ), 100000, COUNTROWS ( FILTER ( ALL ( Dim_Unidad[Unidad] ), Dim_Unidad[Unidad] < v ) ) )
+
+-- Nombre abreviado para ejes de gráficos (los ejes de barras no ajustan texto).
+Dim_Unidad[Unidad_Corta] =
+SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( Dim_Unidad[Unidad], "Escuela de ", "Esc. " ), "Dirección General de ", "Dir. Gral. " ), "Dirección de ", "Dir. " ), "Vicerrectoría ", "VR " ), "Comunicación y Extensión", "Com. y Ext." )
+
+-- Categoría de Obra de Verano 2027 (lámina ODV) cuando la línea es ODV; en blanco si no lo es.
+Presupuesto_CAPEX_2027[Categoria_ODV] =
+IF ( Presupuesto_CAPEX_2027[Es_ODV], COALESCE ( LOOKUPVALUE ( ODV_2027[Categoria_ODV], ODV_2027[ID_Matriz], Presupuesto_CAPEX_2027[ID_Matriz] ), "Sin categoría de lámina" ) )
+
+-- Aprobado = IP: SIS-ERP, RT y CAPE continuidad, más las Obras de Verano IP y FD. El resto, Por aprobar.
+Presupuesto_CAPEX_2027[Aprobacion_2027] =
+IF ( ( Presupuesto_CAPEX_2027[Sociedad] = "IP" && Presupuesto_CAPEX_2027[Agrupacion] IN { "SIS-ERP", "Renovación tecnológica (RT)", "CAPE continuidad" } ) || Presupuesto_CAPEX_2027[Es_ODV], "Aprobado", "Por aprobar" )
+
+-- Obra de verano o Resto (filtro ODV común a 2026 y 2027).
+Presupuesto_CAPEX_2027[ODV] =
+IF ( Presupuesto_CAPEX_2027[Es_ODV], "Obra de verano", "Resto" )

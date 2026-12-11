@@ -3,10 +3,10 @@
   "name": "3cef92c33c73a1bb549e",
   "position": {
     "x": 916.4039408866995,
-    "y": 195.51724137931035,
+    "y": 169.51724137931035,
     "z": 6000,
-    "height": 864.53201970443342,
-    "width": 988.22660098522158,
+    "height": 890.5320197044334,
+    "width": 988.2266009852216,
     "tabOrder": 6000
   },
   "visual": {
@@ -43,11 +43,11 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Ejecución 2026"
+                  "Property": "Ejecución 2026 (sede)"
                 }
               },
-              "queryRef": "_Medidas.Ejecución 2026",
-              "nativeQueryRef": "Ejecución 2026",
+              "queryRef": "_Medidas.Ejecución 2026 (sede)",
+              "nativeQueryRef": "Ejecución 2026 (sede)",
               "displayName": "Ejecución 2026"
             },
             {
@@ -58,11 +58,11 @@
                       "Entity": "_Medidas"
                     }
                   },
-                  "Property": "Presupuesto 2027 etiqueta"
+                  "Property": "Presupuesto 2027 etiqueta (sede)"
                 }
               },
-              "queryRef": "_Medidas.Presupuesto 2027 etiqueta",
-              "nativeQueryRef": "Presupuesto 2027 etiqueta",
+              "queryRef": "_Medidas.Presupuesto 2027 etiqueta (sede)",
+              "nativeQueryRef": "Presupuesto 2027 etiqueta (sede)",
               "displayName": "Presupuesto 2027"
             }
           ]
@@ -78,7 +78,7 @@
                     "Entity": "_Medidas"
                   }
                 },
-                "Property": "Presupuesto 2027 etiqueta"
+                "Property": "Presupuesto 2027 etiqueta (sede)"
               }
             },
             "direction": "Descending"
@@ -119,7 +119,7 @@
             }
           },
           "selector": {
-            "metadata": "_Medidas.Ejecución 2026"
+            "metadata": "_Medidas.Ejecución 2026 (sede)"
           }
         },
         {
@@ -137,7 +137,7 @@
             }
           },
           "selector": {
-            "metadata": "_Medidas.Presupuesto 2027 etiqueta"
+            "metadata": "_Medidas.Presupuesto 2027 etiqueta (sede)"
           }
         }
       ],
@@ -300,40 +300,13 @@
           }
         }
       ],
-      "visualTooltip": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "type": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Canvas'"
-                }
-              }
-            },
-            "section": {
-              "expr": {
-                "Literal": {
-                  "Value": "'b7c0f1e2a3d4c5b60226'"
-                }
-              }
-            }
-          }
-        }
-      ],
       "subTitle": [
         {
           "properties": {
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             },
@@ -427,7 +400,7 @@
                 "Entity": "_Medidas"
               }
             },
-            "Property": "Ejecución 2026"
+            "Property": "Ejecución 2026 (sede)"
           }
         },
         "type": "Advanced"
@@ -442,7 +415,7 @@
                 "Entity": "_Medidas"
               }
             },
-            "Property": "Presupuesto 2027"
+            "Property": "Presupuesto 2027 (sede)"
           }
         },
         "type": "Advanced",
@@ -469,7 +442,7 @@
                               "Source": "_"
                             }
                           },
-                          "Property": "Presupuesto 2027"
+                          "Property": "Presupuesto 2027 (sede)"
                         }
                       },
                       "Right": {

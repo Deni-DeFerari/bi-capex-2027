@@ -246,12 +246,44 @@ table _Medidas
 
 		formatStringDefinition = "#,0"" · " & SUBSTITUTE ( FORMAT ( [% del total 2027], "0.0 %" ), ".", "," ) & """"
 
+	/// 1 si la sede tiene Presupuesto 2027 o Ejecución 2026 en la sociedad elegida, sin mirar Agrupación, Subagrupación, Escuela ni Obra de verano.
+	measure 'Sede visible' = CALCULATE ( NOT ISBLANK ( [Presupuesto 2027] ) || ( NOT ISBLANK ( [Ejecución 2026] ) && [Ejecución 2026] <> 0 ), REMOVEFILTERS ( Dim_Agrupacion[Agrupacion] ), REMOVEFILTERS ( Dim_Agrupacion[Subagrupacion] ), REMOVEFILTERS ( Dim_Unidad ), REMOVEFILTERS ( Dim_ODV ) )
+		isHidden
+		displayFolder: 9. Interactivo
+		lineageTag: 7d0c5a11-2027-4b16-9e16-0a2f1e2d2717
+
+	/// Hoja Sede: Ejecución 2026 en 0 (no en blanco) para las sedes de la sociedad, aunque un filtro las deje sin monto.
+	measure 'Ejecución 2026 (sede)' = IF ( [Sede visible], [Ejecución 2026] + 0 )
+		formatString: #,0;-#,0;0
+		displayFolder: 9. Interactivo
+		lineageTag: 7d0c5a11-2027-4b16-9e16-0a2f1e2d2718
+
+	/// Hoja Sede: Presupuesto 2027 en 0 (no en blanco) para las sedes de la sociedad.
+	measure 'Presupuesto 2027 (sede)' = IF ( [Sede visible], [Presupuesto 2027] + 0 )
+		formatString: #,0;-#,0;0
+		displayFolder: 9. Interactivo
+		lineageTag: 7d0c5a11-2027-4b16-9e16-0a2f1e2d2719
+
+	/// Hoja Sede: etiqueta «MM$ · %» del gráfico, en 0 para las sedes sin monto.
+	measure 'Presupuesto 2027 etiqueta (sede)' = IF ( [Sede visible], [Presupuesto 2027] + 0 )
+		isHidden
+		displayFolder: 9. Interactivo
+		lineageTag: 7d0c5a11-2027-4b16-9e16-0a2f1e2d2720
+
+		formatStringDefinition = "#,0"" · " & SUBSTITUTE ( FORMAT ( [% del total 2027], "0.0 %" ), ".", "," ) & """"
+
+	/// Proyectos con Presupuesto 2027: cada combinación nombre de solicitud + sede es un proyecto.
+	measure 'N° de proyectos 2027' = COUNTROWS ( SUMMARIZE ( FILTER ( Presupuesto_CAPEX_2027, Presupuesto_CAPEX_2027[Monto] <> 0 ), Presupuesto_CAPEX_2027[Nombre_Solicitud], Presupuesto_CAPEX_2027[Sede] ) ) + 0
+		formatString: #,0
+		displayFolder: 5. Detalle
+		lineageTag: 7d0c5a11-2027-4b16-9e16-0a2f1e2d2716
+
 	/// Título de los tooltips: lo que está bajo el mouse (tipo de ítem, ejecutor, sede o escuela / unidad).
 	measure 'Tooltip Título' =
 			VAR t = IF ( ISFILTERED ( Presupuesto_CAPEX_2027[Tipo_Item] ) && HASONEVALUE ( Presupuesto_CAPEX_2027[Tipo_Item] ), VALUES ( Presupuesto_CAPEX_2027[Tipo_Item] ) )
 			VAR e = IF ( ISFILTERED ( Presupuesto_CAPEX_2027[Ejecutor] ) && HASONEVALUE ( Presupuesto_CAPEX_2027[Ejecutor] ), "Ejecutor " & VALUES ( Presupuesto_CAPEX_2027[Ejecutor] ) )
-			VAR s = IF ( ISFILTERED ( Dim_Sede[Sede] ) && HASONEVALUE ( Dim_Sede[Sede] ), "Sede " & VALUES ( Dim_Sede[Sede] ) )
-			VAR u = IF ( ISFILTERED ( Dim_Unidad[Unidad] ) && HASONEVALUE ( Dim_Unidad[Unidad] ), VALUES ( Dim_Unidad[Unidad] ) )
+			VAR s = SWITCH ( TRUE (), ISFILTERED ( Dim_Sede[Sede] ) && HASONEVALUE ( Dim_Sede[Sede] ), "Sede " & VALUES ( Dim_Sede[Sede] ), ISFILTERED ( Dim_Sede[Sede_2027] ) && HASONEVALUE ( Dim_Sede[Sede_2027] ), "Sede " & VALUES ( Dim_Sede[Sede_2027] ) )
+			VAR u = SWITCH ( TRUE (), ISFILTERED ( Dim_Unidad[Unidad] ) && HASONEVALUE ( Dim_Unidad[Unidad] ), VALUES ( Dim_Unidad[Unidad] ), ISFILTERED ( Dim_Unidad[Unidad_2027] ) && HASONEVALUE ( Dim_Unidad[Unidad_2027] ), VALUES ( Dim_Unidad[Unidad_2027] ) )
 			VAR c = SWITCH ( TRUE (),
 			    ISFILTERED ( Cascada_Pasos[Detalle] ) && HASONEVALUE ( Cascada_Pasos[Detalle] ), VALUES ( Cascada_Pasos[Detalle] ),
 			    ISFILTERED ( Cascada_Pasos[Subagrupacion] ) && HASONEVALUE ( Cascada_Pasos[Subagrupacion] ), VALUES ( Cascada_Pasos[Subagrupacion] ),

@@ -3,9 +3,9 @@
   "name": "10daab6013bedabd578d",
   "position": {
     "x": 200,
-    "y": 196,
+    "y": 170,
     "z": 6000,
-    "height": 864,
+    "height": 890,
     "width": 810,
     "tabOrder": 6000
   },
@@ -571,6 +571,33 @@
               "expr": {
                 "Literal": {
                   "Value": "13D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualTooltip": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "type": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Canvas'"
+                }
+              }
+            },
+            "section": {
+              "expr": {
+                "Literal": {
+                  "Value": "'b7c0f1e2a3d4c5b60226'"
                 }
               }
             }

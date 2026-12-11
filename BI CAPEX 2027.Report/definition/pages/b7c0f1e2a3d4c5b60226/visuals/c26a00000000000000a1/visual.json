@@ -38,6 +38,21 @@
                       "Entity": "_Medidas"
                     }
                   },
+                  "Property": "N° de proyectos 2027"
+                }
+              },
+              "queryRef": "_Medidas.N° de proyectos 2027",
+              "nativeQueryRef": "N° de proyectos 2027",
+              "displayName": "N° de proyectos"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
                   "Property": "Ejecución 2026"
                 }
               },
