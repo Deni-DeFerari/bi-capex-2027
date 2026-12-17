@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "5409e465d2e7ed54ba01",
+  "position": {
+    "x": 1056,
+    "y": 196,
+    "z": 11000,
+    "height": 120,
+    "width": 420,
+    "tabOrder": 11000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Tarjeta Centros de Costo"
+                }
+              },
+              "queryRef": "_Medidas.Tarjeta Centros de Costo",
+              "nativeQueryRef": "Tarjeta Centros de Costo",
+              "displayName": "Centros de costo"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

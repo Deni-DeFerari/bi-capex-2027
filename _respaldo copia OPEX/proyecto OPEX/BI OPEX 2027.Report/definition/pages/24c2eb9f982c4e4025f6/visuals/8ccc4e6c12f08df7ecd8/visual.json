@@ -1,0 +1,233 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "8ccc4e6c12f08df7ecd8",
+  "position": {
+    "x": 1440,
+    "y": 560,
+    "z": 7000,
+    "height": 460,
+    "width": 450,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "pythonVisual",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Mapa_Cuenta_Directorio"
+                    }
+                  },
+                  "Property": "Agrupacion"
+                }
+              },
+              "queryRef": "Mapa_Cuenta_Directorio.Agrupacion",
+              "nativeQueryRef": "Agrupacion",
+              "displayName": "Código"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Mapa_Cuenta_Directorio"
+                    }
+                  },
+                  "Property": "Agrupacion_Directorio"
+                }
+              },
+              "queryRef": "Mapa_Cuenta_Directorio.Agrupacion_Directorio",
+              "nativeQueryRef": "Agrupacion_Directorio",
+              "displayName": "Agrupación"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Mapa_Cuenta_Directorio"
+                    }
+                  },
+                  "Property": "Orden_Directorio"
+                }
+              },
+              "queryRef": "Mapa_Cuenta_Directorio.Orden_Directorio",
+              "nativeQueryRef": "Orden_Directorio",
+              "displayName": "Orden"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Mapa_Cuenta_Directorio"
+                    }
+                  },
+                  "Property": "Grupo_Directorio"
+                }
+              },
+              "queryRef": "Mapa_Cuenta_Directorio.Grupo_Directorio",
+              "nativeQueryRef": "Grupo_Directorio",
+              "displayName": "Grupo de cuenta"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Mapa_Cuenta_Directorio"
+                    }
+                  },
+                  "Property": "Grupo_Cuenta"
+                }
+              },
+              "queryRef": "Mapa_Cuenta_Directorio.Grupo_Cuenta",
+              "nativeQueryRef": "Grupo_Cuenta",
+              "displayName": "Cuenta"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "C Var A"
+                }
+              },
+              "queryRef": "_Medidas.C Var A",
+              "nativeQueryRef": "C Var A",
+              "displayName": "Variación A"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "C Var B"
+                }
+              },
+              "queryRef": "_Medidas.C Var B",
+              "nativeQueryRef": "C Var B",
+              "displayName": "Variación B"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Py Nombre A"
+                }
+              },
+              "queryRef": "_Medidas.Py Nombre A",
+              "nativeQueryRef": "Py Nombre A",
+              "displayName": "Nombre A"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Py Nombre B"
+                }
+              },
+              "queryRef": "_Medidas.Py Nombre B",
+              "nativeQueryRef": "Py Nombre B",
+              "displayName": "Nombre B"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Py Abrir Agrupación"
+                }
+              },
+              "queryRef": "_Medidas.Py Abrir Agrupación",
+              "nativeQueryRef": "Py Abrir Agrupación",
+              "displayName": "Abrir agrupación"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Py Abrir Grupo"
+                }
+              },
+              "queryRef": "_Medidas.Py Abrir Grupo",
+              "nativeQueryRef": "Py Abrir Grupo",
+              "displayName": "Abrir grupo"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "script": [
+        {
+          "properties": {
+            "source": {
+              "expr": {
+                "Literal": {
+                  "Value": "'# The following code to create a dataframe and remove duplicated rows is always executed and acts as a preamble for your script: \n\n# dataset = pandas.DataFrame(...)\n# dataset = dataset.drop_duplicates()\n\n# Paste or type your script code here:\nimport matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.text(0.5, 0.6, \"OK\", ha=\"center\", va=\"center\", fontsize=40, color=\"#1B1A17\")\nax.text(0.5, 0.3, \"Filas: \" + str(len(dataset)) + \"   Columnas: \" + \", \".join(str(c) for c in dataset.columns), ha=\"center\", va=\"center\", fontsize=10, wrap=True)\nax.axis(\"off\")\nplt.show()\n'"
+                }
+              }
+            },
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Python'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'8 · Mismos campos que la cascada comparativa'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

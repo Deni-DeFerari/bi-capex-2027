@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "2e05e67c0311a4d70dbd",
+  "position": {
+    "x": 542,
+    "y": 196,
+    "z": 3000,
+    "height": 120,
+    "width": 334,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Tarjeta Egresos Directorio 2027"
+                }
+              },
+              "queryRef": "_Medidas.Tarjeta Egresos Directorio 2027",
+              "nativeQueryRef": "Tarjeta Egresos Directorio 2027",
+              "displayName": "Total Gastos Operacionales lámina 6 · MM$"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

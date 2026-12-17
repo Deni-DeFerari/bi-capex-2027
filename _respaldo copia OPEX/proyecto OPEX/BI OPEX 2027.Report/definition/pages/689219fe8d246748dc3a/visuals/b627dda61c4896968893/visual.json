@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "b627dda61c4896968893",
+  "position": {
+    "x": 628,
+    "y": 196,
+    "z": 9000,
+    "height": 120,
+    "width": 420,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Tarjeta Egresos 2027"
+                }
+              },
+              "queryRef": "_Medidas.Tarjeta Egresos 2027",
+              "nativeQueryRef": "Tarjeta Egresos 2027",
+              "displayName": "Total Gastos Operacionales · Presupuesto 2027 MM$"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

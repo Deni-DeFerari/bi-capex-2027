@@ -236,3 +236,23 @@ Se comparó con el Cuadro de Mando 2026, con SAP al 30-11.
   - Medidas nuevas: Sede visible (oculta), Ejecución 2026 (sede), Presupuesto 2027 (sede) y Presupuesto 2027 etiqueta (sede).
   - El filtro «Fila con datos» de la tabla se reemplazó por «Presupuesto 2027 (sede) no en blanco».
   - Casa Central sigue fuera, porque no es sede. Script: patch_v216b.py.
+
+## v2_17 (11-dic-2026)
+
+- Presupuesto_CAPEX_2027: nuevas columnas **Tipo_Item_Criterio** (texto tal cual la matriz, con prefijo ODV_) e **ID_Proyecto**. Tipo_Item se mantiene (sin prefijo ODV_).
+- ID_Proyecto se lee del Excel si trae la columna; si no, se cruza por IDMatriz con la lista SharePoint Matriz_CAPEX_2027 (sitio SDPSub-direccindeProyectos). Script: 04. Formato/generador/patch_v217.py; respaldo previo en _respaldo copia OPEX/antes_v2_17_Presupuesto_CAPEX_2027.tmdl.
+
+## v2_18 (11-dic-2026)
+
+- Presupuesto_CAPEX_2027 deja de leer el Excel de 03. Fuentes y lee directo la lista SharePoint de la matriz (sitio SDPSub-direccindeProyectos, /Lists/Matriz_CAPEX_2027, Id f37e72e4-6930-43a5-9c5b-45c2876d5212; título actual «Matriz_CAPEX_27»). Reemplaza el cruce de v2_17.
+- Nueva columna Estado_Linea. Fila_Origen = ID del elemento en la lista; Archivo_Origen = «Lista SharePoint Matriz_CAPEX_2027».
+- Script: 04. Formato/generador/patch_v218.py; respaldo en _respaldo copia OPEX/antes_v2_18_Presupuesto_CAPEX_2027.tmdl.
+
+## v2_19 (11-dic-2026)
+
+- Hoja 2 (Maestro presupuesto 2027): la tabla pasa a matriz en formato tabular, sin subtotales y abierta en todos sus niveles; cada proyecto (y sede, escuela, subagrupación) aparece una sola vez. Se quita «Total del proyecto», se agregan «ID proyecto» y «Tipo de ítem» (Tipo_Item_Criterio) antes de Ítem; el monto de la línea queda en la última columna. Anchos ajustados para que quepa sin scroll horizontal (letra igual: 12 encabezados / 11 valores).
+- Recuadro amarillo a la izquierda (c0a2d7e1f2027b0de019): al hacer clic en un proyecto muestra su total. Medidas nuevas «Tarjeta proyecto $» y «Tarjeta proyecto título».
+- Hoja 5: el árbol abre por Ejecutor (nivel 1) y Tipo de ítem criterio (nivel 2, rama CC); Tipo_Item reemplazado por Tipo_Item_Criterio.
+- ID_Proyecto vacío se muestra como «(sin ID)».
+- Script: 04. Formato/generador/patch_v219.py; respaldo en _respaldo copia OPEX/proyecto_dispositivo_11dic_1710.tgz.
+- Ajustes 14-dic (revisión en pantalla): matriz en presentación «Tabular» (objects.general.layout), título del recuadro en blanco y «$» sin espacio en «Tarjeta proyecto $». Guardado desde Power BI.

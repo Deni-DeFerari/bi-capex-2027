@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "b727c7fa82875b01ac63",
+  "position": {
+    "x": 884,
+    "y": 196,
+    "z": 4000,
+    "height": 120,
+    "width": 334,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Tarjeta Diferencia Directorio 2027"
+                }
+              },
+              "queryRef": "_Medidas.Tarjeta Diferencia Directorio 2027",
+              "nativeQueryRef": "Tarjeta Diferencia Directorio 2027",
+              "displayName": "Diferencia BI − lámina 6 · MM$"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
