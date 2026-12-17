@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "d9a7dc4195a9a617abf8",
+  "position": {
+    "x": 1226,
+    "y": 196,
+    "z": 5000,
+    "height": 120,
+    "width": 334,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Tarjeta Cobertura 2027"
+                }
+              },
+              "queryRef": "_Medidas.Tarjeta Cobertura 2027",
+              "nativeQueryRef": "Tarjeta Cobertura 2027",
+              "displayName": "Egresos aprobados que vienen del libro"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

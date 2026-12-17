@@ -2,7 +2,7 @@
 
 Informe Power BI, en formato proyecto `.pbip` (informe PBIR y modelo TMDL), con el **Presupuesto CAPEX 2027 final** frente a la **Ejecución 2026**. Abarca el Instituto Profesional (IP), la Fundación Duoc UC (FD) y el Liceo Politécnico Andes. Lo prepara la Subdirección de Presupuesto para el directorio. Se construyó a partir del BI OPEX 2027 y usa su diseño y su tema Duoc.
 
-- **Versión vigente:** v2_16b, del 11-dic-2026. El detalle de cada versión está en [`02. Documentacion/Entrega_v2.md`](02.%20Documentacion/Entrega_v2.md).
+- **Versión vigente:** v2_19, del 14-dic-2026. El detalle de cada versión está en [`02. Documentacion/Entrega_v2.md`](02.%20Documentacion/Entrega_v2.md).
 - **Fuente de verdad:** las carpetas `BI CAPEX 2027.Report` y `BI CAPEX 2027.SemanticModel`. Lo demás es apoyo: copias de lectura, scripts y respaldos.
 
 ---
@@ -27,10 +27,10 @@ _respaldo copia OPEX/               respaldos .tgz antes de cada cambio, paquete
 | N° | Página | Contenido |
 |---|---|---|
 | 01 | Resumen CAPEX 2027 | Matriz Agrupación → Subagrupación con formato de lámina, rótulos Aprobado / Por aprobar, cascada Ejecución 2026 → Presupuesto 2027 y botón al Maestro. Filtros: Sociedad, Agrupación, Sede, Escuela / Unidad (con búsqueda) y Obra de verano |
-| 02 | Maestro presupuesto 2027 | Tabla a nivel de línea y proyecto. Página de detalle desde el Resumen (por Agrupación y Subagrupación) y marcador «Maestro sin filtros» |
+| 02 | Maestro presupuesto 2027 | Matriz tabular a nivel de línea: Sede, Escuela / unidad, Subagrupación, ID proyecto, Proyecto, Tipo de ítem (criterio), Ítem, Ejecutor, Cantidad, OCO, Cuenta y Monto. Cada proyecto aparece una sola vez; al hacer clic en uno, el recuadro amarillo de la izquierda muestra su total. Página de detalle desde el Resumen (por Agrupación y Subagrupación) y marcador «Maestro sin filtros» |
 | 03 | Presupuesto por sede | Tabla con tooltip de página y N° de proyectos, más el gráfico Ejecución 2026 frente a Presupuesto 2027. Aparecen todas las sedes de la sociedad, en 0 si un filtro las deja sin monto. Casa Central no es sede y queda fuera |
 | 04 | Presupuesto por escuela y unidad | Tabla con tooltip de página, más el gráfico con nombre abreviado |
-| 05 | Tipo de ítem y ejecutor | Barras por tipo de ítem (se abren por agrupación) y por ejecutor, más un árbol de descomposición |
+| 05 | Tipo de ítem y ejecutor | Barras por tipo de ítem (se abren por agrupación) y por ejecutor, más un árbol de descomposición que parte abierto en Ejecutor → Tipo de ítem (criterio) |
 | 06–08 | Detalle de proyectos 2027 · Detalle de partidas 2026 · Conciliación y control | Páginas ocultas de consulta y control (cuadre con las láminas, controles C01–C13) |
 | — | Tooltip 2026-2027 · Tooltip 2027 · Tooltip cascada | Páginas de tooltip (ocultas) |
 
@@ -38,7 +38,7 @@ _respaldo copia OPEX/               respaldos .tgz antes de cada cambio, paquete
 
 | Tabla | Origen |
 |---|---|
-| `Presupuesto_CAPEX_2027` | Matriz CAPEX 2027 final (hoja «Matriz 2027», columna `Post_Resolucion`). Se lee el archivo `Matriz_CAPEX_2027…` más reciente de la carpeta de fuentes (`fnArchivoFuentes`). Las Obras de Verano vienen con el prefijo `ODV_` en `Tipo_Item`, que el BI quita y marca en `Es_ODV` |
+| `Presupuesto_CAPEX_2027` | Matriz CAPEX 2027 final leída **directo de la lista SharePoint** de la matriz (sitio SDP Subdirección de Proyectos, `/Lists/Matriz_CAPEX_2027`, ubicada por su Id; columna `Presupuesto_Control`). Lo que se corrige en la lista entra al actualizar. Trae `ID_Proyecto`, `Estado_Linea` y `Tipo_Item_Criterio` (tal cual, con `ODV_`); `Tipo_Item` es el mismo criterio sin `ODV_` y `Es_ODV` marca las Obras de Verano (v2_18) |
 | `Base_CAPEX_2026`, `Ejecucion_SAP_2026` | Consultas M del Cuadro de Mando 2026 (matrices CAPEX regular, especiales y CAPE/APCA) más el reporte SAP `capex.txt` |
 | `Dim_Agrupacion`, `Dim_Sede`, `Dim_Unidad`, `Dim_Sociedad`, `Dim_ODV` | Dimensiones comunes a 2026 y 2027 (algunas calculadas) |
 | `Cascada_Pasos`, `Escenario_Cascada`, `Conciliacion_Laminas`, `Control_Calidad`, `Plan_Mensual_2027`, `ODV_2027` | Tablas calculadas de apoyo |
@@ -71,7 +71,7 @@ Cifras de control 2027 (MM$): IP 26.284 · FD 3.849 · Liceo 525 · **Total 30.6
 ## Cómo abrir y actualizar
 
 1. Abrir `BI CAPEX 2027.pbip` en Power BI Desktop (versión noviembre 2026 o posterior) y pulsar **Actualizar**. La primera vez pide credenciales de SharePoint / OneDrive (cuenta Duoc).
-2. Para una matriz nueva, se deja el archivo en `03. Fuentes` y se actualiza: entra solo, porque el BI toma la versión más reciente.
+2. La matriz se lee de la lista SharePoint: los cambios hechos en la lista aparecen al actualizar el BI (desde v2_18 ya no se usa el Excel de `03. Fuentes` para la matriz).
 
 ## Cómo hacer cambios (flujo usado hasta ahora)
 

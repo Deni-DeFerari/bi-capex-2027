@@ -1,0 +1,72 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "536bd6615c20c88bb175",
+  "position": {
+    "x": 268,
+    "y": 132,
+    "z": 3000,
+    "height": 40,
+    "width": 320,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "slicer",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Presupuesto_OPEX"
+                    }
+                  },
+                  "Property": "Vicerrectoria_Direccion"
+                }
+              },
+              "queryRef": "Presupuesto_OPEX.Vicerrectoria_Direccion",
+              "nativeQueryRef": "Vicerrectoria_Direccion",
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "data": [
+        {
+          "properties": {
+            "mode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Dropdown'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "orientation": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true,
+    "syncGroup": {
+      "groupName": "Vicerrectoria",
+      "fieldChanges": true,
+      "filterChanges": true
+    }
+  }
+}

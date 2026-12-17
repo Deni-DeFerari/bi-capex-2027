@@ -1,0 +1,202 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "888af3e2896be4dd3644",
+  "position": {
+    "x": 200,
+    "y": 198,
+    "z": 4000,
+    "height": 400,
+    "width": 1320,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "pythonVisual",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Presupuesto_OPEX"
+                    }
+                  },
+                  "Property": "Vicerrectoria_Direccion"
+                }
+              },
+              "queryRef": "Presupuesto_OPEX.Vicerrectoria_Direccion",
+              "nativeQueryRef": "Vicerrectoria_Direccion",
+              "displayName": "Vicerrectoría / Dirección"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Presupuesto_OPEX"
+                    }
+                  },
+                  "Property": "Unidad_Presentacion"
+                }
+              },
+              "queryRef": "Presupuesto_OPEX.Unidad_Presentacion",
+              "nativeQueryRef": "Unidad_Presentacion",
+              "displayName": "Unidad"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Mapa_Cuenta_Directorio"
+                    }
+                  },
+                  "Property": "Grupo_Directorio"
+                }
+              },
+              "queryRef": "Mapa_Cuenta_Directorio.Grupo_Directorio",
+              "nativeQueryRef": "Grupo_Directorio",
+              "displayName": "Grupo de cuenta"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Cierre Sel"
+                }
+              },
+              "queryRef": "_Medidas.Cierre Sel",
+              "nativeQueryRef": "Cierre Sel",
+              "displayName": "Cierre 2026"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Ppto 2027 Sel"
+                }
+              },
+              "queryRef": "_Medidas.Ppto 2027 Sel",
+              "nativeQueryRef": "Ppto 2027 Sel",
+              "displayName": "Ppto 2027"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Py Abrir Paso"
+                }
+              },
+              "queryRef": "_Medidas.Py Abrir Paso",
+              "nativeQueryRef": "Py Abrir Paso",
+              "displayName": "Abrir paso"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Py Abrir Detalle"
+                }
+              },
+              "queryRef": "_Medidas.Py Abrir Detalle",
+              "nativeQueryRef": "Py Abrir Detalle",
+              "displayName": "Abrir detalle"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "script": [
+        {
+          "properties": {
+            "source": {
+              "expr": {
+                "Literal": {
+                  "Value": "'# The following code to create a dataframe and remove duplicated rows is always executed and acts as a preamble for your script: \n\n# dataset = pandas.DataFrame(...)\n# dataset = dataset.drop_duplicates()\n\n# Paste or type your script code here:\nimport matplotlib.pyplot as plt\ntry:\n    # Cascada Cierre 2026 -> Ppto 2027 por Vicerrectoria / Direccion (visual de Python).\n    # Columnas del dataset, en orden: Vicerrectoria/Direccion, Unidad, Grupo de cuenta,\n    # Cierre 2026, Ppto 2027, Abrir paso, Abrir detalle.\n    import textwrap\n    import pandas as pd\n    import matplotlib.pyplot as plt\n\n    NEGRO, AMARILLO, GRIS, CONECTOR = \"#1B1A17\", \"#F2B300\", \"#9A9388\", \"#BDB7AC\"\n    OTRAS = \"Otras unidades\"\n\n    df = dataset.copy()\n    c = list(df.columns)\n    df = df.rename(columns={c[0]: \"VR\", c[1]: \"Unidad\", c[2]: \"Grupo\", c[3]: \"C\", c[4]: \"P\", c[5]: \"AP\", c[6]: \"AD\"})\n    for k in (\"C\", \"P\"):\n        df[k] = pd.to_numeric(df[k], errors=\"coerce\").fillna(0.0)\n    abrir_paso = str(df[\"AP\"].dropna().iloc[0]) if df[\"AP\"].notna().any() else \"\"\n    abrir_det = str(df[\"AD\"].dropna().iloc[0]) if df[\"AD\"].notna().any() else \"\"\n    abrir_paso = \"\" if abrir_paso == \"nan\" else abrir_paso\n    abrir_det = \"\" if abrir_det == \"nan\" else abrir_det\n    for k in (\"VR\", \"Unidad\", \"Grupo\"):\n        df[k] = df[k].fillna(\"(Sin asignar)\").astype(str)\n    df[\"D\"] = df[\"P\"] - df[\"C\"]\n\n\n    def miles(v, signo=False):\n        t = f\"{abs(v):,.0f}\".replace(\",\", \".\")\n        if signo:\n            return (\"+\" if v > 0 else \"-\" if v < 0 else \"\") + t\n        return (\"-\" if v < 0 else \"\") + t\n\n\n    def recortar(serie, padre, maximo=8):\n        \"\"\"Pasos propios para lo que suma el 80 % de la variaci\\u00f3n absoluta (m\\u00e1ximo 8); el resto en un paso.\"\"\"\n        serie = serie[serie.round(0) != 0]\n        orden = serie.abs().sort_values(ascending=False)\n        total = orden.sum(); acum = 0; propios = []\n        for k, a in orden.items():\n            if acum < 0.8 * total and len(propios) < maximo:\n                propios.append(k); acum += a\n        pasos = [(k, serie[k]) for k in propios]\n        resto = serie.drop(propios).sum() if len(propios) < len(serie) else 0\n        if round(resto) != 0:\n            pasos.append((f\"Resto de {padre}\", resto))\n        return pasos\n\n\n    def cascada(ax, inicio, pasos, fin):\n        \"\"\"inicio, fin: (etiqueta, valor). pasos: lista de (etiqueta, variaci\\u00f3n).\"\"\"\n        etiquetas = [inicio[0]] + [p[0] for p in pasos] + [fin[0]]\n        niveles, bases, alturas, colores, textos = [], [], [], [], []\n        acum = inicio[1]\n        bases.append(0); alturas.append(inicio[1]); colores.append(NEGRO); textos.append(miles(inicio[1]))\n        niveles.append(acum)\n        for _, d in pasos:\n            bases.append(acum); alturas.append(d); colores.append(AMARILLO if d >= 0 else GRIS)\n            textos.append(miles(d, True)); acum += d; niveles.append(acum)\n        bases.append(0); alturas.append(fin[1]); colores.append(NEGRO); textos.append(miles(fin[1]))\n        x = range(len(etiquetas))\n        ax.bar(x, alturas, bottom=bases, color=colores, width=0.66, zorder=2)\n        # conectores horizontales entre el final de una barra y el inicio de la siguiente\n        for i in range(len(etiquetas) - 1):\n            y = niveles[i] if i < len(niveles) else fin[1]\n            ax.plot([i + 0.33, i + 1 - 0.33], [y, y], color=CONECTOR, linewidth=1, zorder=1)\n        tops = [max(b, b + h) for b, h in zip(bases, alturas)]\n        lows = [min(b, b + h) for b, h in zip(bases, alturas)]\n        lo, hi = min(lows + [0]), max(tops + [0])\n        todo_pos = min(lows) > 0\n        if todo_pos:   # no a escala, como en las laminas 8 y 9\n            lo = max(0, min(lows) - (max(tops) - min(lows)) * 0.6)\n        rango = (hi - lo) or 1\n        ax.set_ylim(lo, hi + rango * 0.12)\n        for i, (b, h, t) in enumerate(zip(bases, alturas, textos)):\n            arriba = (b + h) >= b if i not in (0, len(etiquetas) - 1) else h >= 0\n            y = max(b, b + h) if arriba else min(b, b + h)\n            ax.text(i, y + (rango * 0.015 if arriba else -rango * 0.015), t, ha=\"center\",\n                    va=\"bottom\" if arriba else \"top\", fontsize=9 if len(etiquetas) <= 14 else 7.5, color=NEGRO)\n        ax.set_xticks(list(x))\n        n = len(etiquetas)\n        ancho = 16 if n <= 12 else 12 if n <= 18 else 9\n        ax.set_xticklabels([\"\\n\".join(textwrap.wrap(e, ancho, break_long_words=False)) for e in etiquetas], fontsize=8 if n <= 14 else 7, color=\"#4A4740\")\n        for s in ax.spines.values():\n            s.set_visible(False)\n        ax.yaxis.set_visible(False)\n        ax.tick_params(axis=\"x\", length=0)\n\n\n    fig, ax = plt.subplots()\n    fig.patch.set_facecolor(\"white\")\n    if df.empty or (df[\"C\"] == 0).all() and (df[\"P\"] == 0).all():\n        ax.axis(\"off\"); ax.text(0.5, 0.5, \"Sin datos para la selecci\\u00f3n\", ha=\"center\", va=\"center\", color=NEGRO)\n    else:\n        inicio = df[\"C\"].sum(); fin = df[\"P\"].sum()\n        # Regla 80/20 con el valor elegido y los filtros\n        por_vr = df.groupby(\"VR\")[\"D\"].sum()\n        por_vr = por_vr[por_vr != 0]\n        orden = por_vr.abs().sort_values(ascending=False)\n        total = orden.sum(); acum = 0; propias = []\n        for vr, a in orden.items():\n            if acum < 0.8 * total:\n                propias.append(vr); acum += a\n        otras = [v for v in orden.index if v not in propias]\n        # Pasos de primer nivel\n        if abrir_paso and abrir_paso not in propias and abrir_paso != OTRAS and abrir_paso in otras:\n            abrir_det, abrir_paso = abrir_paso, OTRAS     # se eligio una unidad que esta dentro de Otras\n        pasos = []\n\n        def abrir(sub, nivel_hijo, nombre_abierto, nivel_nieto, padre):\n            \"\"\"Pasos de los hijos de un paso abierto; el hijo elegido se abre en sus nietos.\"\"\"\n            out = []\n            for h, v in recortar(sub.groupby(nivel_hijo)[\"D\"].sum(), padre):\n                if nombre_abierto and h == nombre_abierto and nivel_nieto:\n                    out += recortar(sub[sub[nivel_hijo] == h].groupby(nivel_nieto)[\"D\"].sum(), h)\n                else:\n                    out.append((h, v))\n            return out\n\n        for vr in propias:\n            if vr == abrir_paso:\n                pasos += abrir(df[df[\"VR\"] == vr], \"Unidad\", abrir_det, \"Grupo\", vr)\n            else:\n                pasos.append((vr, por_vr[vr]))\n        if otras:\n            if abrir_paso == OTRAS:\n                pasos += abrir(df[df[\"VR\"].isin(otras)], \"VR\", abrir_det, \"Grupo\", OTRAS.lower())\n            else:\n                pasos.append((OTRAS, por_vr[otras].sum()))\n        cascada(ax, (\"Cierre 2026\", inicio), pasos, (\"Ppto 2027\", fin))\n    plt.tight_layout()\n    plt.show()\n\nexcept Exception:\n    import traceback\n    plt.close(\"all\")\n    fig = plt.figure()\n    fig.text(0.01, 0.99, \"Error en el script de Python:\\n\\n\" + traceback.format_exc()[-1800:], va=\"top\", ha=\"left\", fontsize=7, family=\"monospace\", wrap=True)\n    plt.show()\n'"
+                }
+              }
+            },
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Python'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Título Cascada Temporal"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

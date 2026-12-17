@@ -1,0 +1,81 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "d0f16a2d956120b00b69",
+  "position": {
+    "x": 30,
+    "y": 60,
+    "z": 0,
+    "height": 460,
+    "width": 450,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "pythonVisual",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Tipo_Valor"
+                    }
+                  },
+                  "Property": "Valor"
+                }
+              },
+              "queryRef": "Tipo_Valor.Valor",
+              "nativeQueryRef": "Valor"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "script": [
+        {
+          "properties": {
+            "source": {
+              "expr": {
+                "Literal": {
+                  "Value": "'# The following code to create a dataframe and remove duplicated rows is always executed and acts as a preamble for your script: \n\n# dataset = pandas.DataFrame(...)\n# dataset = dataset.drop_duplicates()\n\n# Paste or type your script code here:\nimport matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.text(0.5, 0.6, \"OK\", ha=\"center\", va=\"center\", fontsize=40, color=\"#1B1A17\")\nax.text(0.5, 0.3, \"Filas: \" + str(len(dataset)) + \"   Columnas: \" + \", \".join(str(c) for c in dataset.columns), ha=\"center\", va=\"center\", fontsize=10, wrap=True)\nax.axis(\"off\")\nplt.show()\n'"
+                }
+              }
+            },
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Python'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'1 · Solo Tipo_Valor[Valor]'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

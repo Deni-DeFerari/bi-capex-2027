@@ -10,10 +10,10 @@
     "tabOrder": 9000
   },
   "visual": {
-    "visualType": "tableEx",
+    "visualType": "pivotTable",
     "query": {
       "queryState": {
-        "Values": {
+        "Rows": {
           "projections": [
             {
               "field": {
@@ -28,6 +28,7 @@
               },
               "queryRef": "Dim_Sede.Sede",
               "nativeQueryRef": "Sede",
+              "active": true,
               "displayName": "Sede"
             },
             {
@@ -43,6 +44,7 @@
               },
               "queryRef": "Dim_Unidad.Unidad",
               "nativeQueryRef": "Unidad",
+              "active": true,
               "displayName": "Escuela / unidad"
             },
             {
@@ -58,7 +60,24 @@
               },
               "queryRef": "Dim_Agrupacion.Subagrupacion",
               "nativeQueryRef": "Subagrupacion",
+              "active": true,
               "displayName": "Subagrupación"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Presupuesto_CAPEX_2027"
+                    }
+                  },
+                  "Property": "ID_Proyecto"
+                }
+              },
+              "queryRef": "Presupuesto_CAPEX_2027.ID_Proyecto",
+              "nativeQueryRef": "ID_Proyecto",
+              "active": true,
+              "displayName": "ID proyecto"
             },
             {
               "field": {
@@ -73,22 +92,24 @@
               },
               "queryRef": "Presupuesto_CAPEX_2027.Nombre_Solicitud",
               "nativeQueryRef": "Nombre_Solicitud",
+              "active": true,
               "displayName": "Proyecto"
             },
             {
               "field": {
-                "Measure": {
+                "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "_Medidas"
+                      "Entity": "Presupuesto_CAPEX_2027"
                     }
                   },
-                  "Property": "Total del proyecto 2027 $"
+                  "Property": "Tipo_Item_Criterio"
                 }
               },
-              "queryRef": "_Medidas.Total del proyecto 2027 $",
-              "nativeQueryRef": "Total del proyecto 2027 $",
-              "displayName": "Total del proyecto $"
+              "queryRef": "Presupuesto_CAPEX_2027.Tipo_Item_Criterio",
+              "nativeQueryRef": "Tipo_Item_Criterio",
+              "active": true,
+              "displayName": "Tipo de ítem"
             },
             {
               "field": {
@@ -103,22 +124,8 @@
               },
               "queryRef": "Presupuesto_CAPEX_2027.Item",
               "nativeQueryRef": "Item",
+              "active": true,
               "displayName": "Ítem"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Medidas"
-                    }
-                  },
-                  "Property": "Presupuesto 2027 $"
-                }
-              },
-              "queryRef": "_Medidas.Presupuesto 2027 $",
-              "nativeQueryRef": "Presupuesto 2027 $",
-              "displayName": "Monto de la línea $"
             },
             {
               "field": {
@@ -133,6 +140,7 @@
               },
               "queryRef": "Presupuesto_CAPEX_2027.Ejecutor",
               "nativeQueryRef": "Ejecutor",
+              "active": true,
               "displayName": "Ejecutor"
             },
             {
@@ -148,6 +156,7 @@
               },
               "queryRef": "Presupuesto_CAPEX_2027.Cantidad",
               "nativeQueryRef": "Cantidad",
+              "active": true,
               "displayName": "Cantidad"
             },
             {
@@ -163,6 +172,7 @@
               },
               "queryRef": "Presupuesto_CAPEX_2027.OCO",
               "nativeQueryRef": "OCO",
+              "active": true,
               "displayName": "OCO"
             },
             {
@@ -178,7 +188,27 @@
               },
               "queryRef": "Presupuesto_CAPEX_2027.Cuenta",
               "nativeQueryRef": "Cuenta",
+              "active": true,
               "displayName": "Cuenta"
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Presupuesto 2027 $"
+                }
+              },
+              "queryRef": "_Medidas.Presupuesto 2027 $",
+              "nativeQueryRef": "Presupuesto 2027 $",
+              "displayName": "Monto de la línea $"
             }
           ]
         }
@@ -193,28 +223,224 @@
                     "Entity": "_Medidas"
                   }
                 },
-                "Property": "Total del proyecto 2027 $"
+                "Property": "Presupuesto 2027 $"
               }
             },
             "direction": "Descending"
-          },
-          {
-            "field": {
-              "Column": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "Presupuesto_CAPEX_2027"
-                  }
-                },
-                "Property": "Nombre_Solicitud"
-              }
-            },
-            "direction": "Ascending"
           }
         ],
         "isDefaultSort": true
       }
     },
+    "expansionStates": [
+      {
+        "roles": [
+          "Rows"
+        ],
+        "levels": [
+          {
+            "queryRefs": [
+              "Dim_Sede.Sede"
+            ],
+            "identityKeys": [
+              {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Sede"
+                    }
+                  },
+                  "Property": "Sede"
+                }
+              }
+            ],
+            "isPinned": true
+          },
+          {
+            "queryRefs": [
+              "Dim_Unidad.Unidad"
+            ],
+            "identityKeys": [
+              {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Unidad"
+                    }
+                  },
+                  "Property": "Unidad"
+                }
+              }
+            ],
+            "isPinned": true
+          },
+          {
+            "queryRefs": [
+              "Dim_Agrupacion.Subagrupacion"
+            ],
+            "identityKeys": [
+              {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Agrupacion"
+                    }
+                  },
+                  "Property": "Subagrupacion"
+                }
+              }
+            ],
+            "isPinned": true
+          },
+          {
+            "queryRefs": [
+              "Presupuesto_CAPEX_2027.ID_Proyecto"
+            ],
+            "identityKeys": [
+              {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Presupuesto_CAPEX_2027"
+                    }
+                  },
+                  "Property": "ID_Proyecto"
+                }
+              }
+            ],
+            "isPinned": true
+          },
+          {
+            "queryRefs": [
+              "Presupuesto_CAPEX_2027.Nombre_Solicitud"
+            ],
+            "identityKeys": [
+              {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Presupuesto_CAPEX_2027"
+                    }
+                  },
+                  "Property": "Nombre_Solicitud"
+                }
+              }
+            ],
+            "isPinned": true
+          },
+          {
+            "queryRefs": [
+              "Presupuesto_CAPEX_2027.Tipo_Item_Criterio"
+            ],
+            "identityKeys": [
+              {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Presupuesto_CAPEX_2027"
+                    }
+                  },
+                  "Property": "Tipo_Item_Criterio"
+                }
+              }
+            ],
+            "isPinned": true
+          },
+          {
+            "queryRefs": [
+              "Presupuesto_CAPEX_2027.Item"
+            ],
+            "identityKeys": [
+              {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Presupuesto_CAPEX_2027"
+                    }
+                  },
+                  "Property": "Item"
+                }
+              }
+            ],
+            "isPinned": true
+          },
+          {
+            "queryRefs": [
+              "Presupuesto_CAPEX_2027.Ejecutor"
+            ],
+            "identityKeys": [
+              {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Presupuesto_CAPEX_2027"
+                    }
+                  },
+                  "Property": "Ejecutor"
+                }
+              }
+            ],
+            "isPinned": true
+          },
+          {
+            "queryRefs": [
+              "Presupuesto_CAPEX_2027.Cantidad"
+            ],
+            "identityKeys": [
+              {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Presupuesto_CAPEX_2027"
+                    }
+                  },
+                  "Property": "Cantidad"
+                }
+              }
+            ],
+            "isPinned": true
+          },
+          {
+            "queryRefs": [
+              "Presupuesto_CAPEX_2027.OCO"
+            ],
+            "identityKeys": [
+              {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Presupuesto_CAPEX_2027"
+                    }
+                  },
+                  "Property": "OCO"
+                }
+              }
+            ],
+            "isPinned": true
+          },
+          {
+            "queryRefs": [
+              "Presupuesto_CAPEX_2027.Cuenta"
+            ],
+            "isCollapsed": true,
+            "identityKeys": [
+              {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Presupuesto_CAPEX_2027"
+                    }
+                  },
+                  "Property": "Cuenta"
+                }
+              }
+            ],
+            "isPinned": true
+          }
+        ],
+        "root": {}
+      }
+    ],
     "objects": {
       "columnHeaders": [
         {
@@ -332,6 +558,13 @@
                   }
                 }
               }
+            },
+            "wordWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
             }
           }
         }
@@ -378,132 +611,13 @@
           }
         }
       ],
-      "total": [
-        {
-          "properties": {
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#FFFFFF'"
-                    }
-                  }
-                }
-              }
-            },
-            "backColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#1B1A17'"
-                    }
-                  }
-                }
-              }
-            },
-            "fontFamily": {
-              "expr": {
-                "Literal": {
-                  "Value": "'''Segoe UI Semibold'', wf_segoe-ui_semibold, helvetica, arial, sans-serif'"
-                }
-              }
-            }
-          }
-        }
-      ],
       "columnWidth": [
         {
           "properties": {
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "300D"
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "Presupuesto_CAPEX_2027.Nombre_Solicitud"
-          }
-        },
-        {
-          "properties": {
-            "value": {
-              "expr": {
-                "Literal": {
-                  "Value": "297.0326363977375D"
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "Presupuesto_CAPEX_2027.Item"
-          }
-        },
-        {
-          "properties": {
-            "value": {
-              "expr": {
-                "Literal": {
-                  "Value": "110.74634871455052D"
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "_Medidas.Presupuesto 2027 $"
-          }
-        },
-        {
-          "properties": {
-            "value": {
-              "expr": {
-                "Literal": {
-                  "Value": "105.29559924792756D"
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "_Medidas.Total del proyecto 2027 $"
-          }
-        },
-        {
-          "properties": {
-            "value": {
-              "expr": {
-                "Literal": {
-                  "Value": "51.64779448705496D"
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "Presupuesto_CAPEX_2027.Cantidad"
-          }
-        },
-        {
-          "properties": {
-            "value": {
-              "expr": {
-                "Literal": {
-                  "Value": "252.36591295339534D"
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "Dim_Unidad.Unidad"
-          }
-        },
-        {
-          "properties": {
-            "value": {
-              "expr": {
-                "Literal": {
-                  "Value": "107D"
+                  "Value": "100D"
                 }
               }
             }
@@ -517,7 +631,21 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "213.0843770330183D"
+                  "Value": "165D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Dim_Unidad.Unidad"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "160D"
                 }
               }
             }
@@ -531,13 +659,55 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "71D"
+                  "Value": "110D"
                 }
               }
             }
           },
           "selector": {
-            "metadata": "Presupuesto_CAPEX_2027.Ejecutor"
+            "metadata": "Presupuesto_CAPEX_2027.ID_Proyecto"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "280D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Presupuesto_CAPEX_2027.Nombre_Solicitud"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "150D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Presupuesto_CAPEX_2027.Tipo_Item_Criterio"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "280D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Presupuesto_CAPEX_2027.Item"
           }
         },
         {
@@ -551,6 +721,48 @@
             }
           },
           "selector": {
+            "metadata": "Presupuesto_CAPEX_2027.Ejecutor"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "70D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Presupuesto_CAPEX_2027.Cantidad"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "80D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Presupuesto_CAPEX_2027.OCO"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "80D"
+                }
+              }
+            }
+          },
+          "selector": {
             "metadata": "Presupuesto_CAPEX_2027.Cuenta"
           }
         },
@@ -559,13 +771,102 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "93.59177294960645D"
+                  "Value": "115D"
                 }
               }
             }
           },
           "selector": {
-            "metadata": "Presupuesto_CAPEX_2027.OCO"
+            "metadata": "_Medidas.Presupuesto 2027 $"
+          }
+        }
+      ],
+      "rowHeaders": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1B1A17'"
+                    }
+                  }
+                }
+              }
+            },
+            "backColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFDF8'"
+                    }
+                  }
+                }
+              }
+            },
+            "wordWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "stepped": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "showExpandCollapseButtons": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTotals": [
+        {
+          "properties": {
+            "rowSubtotals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "columnSubtotals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "layout": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Tabular'"
+                }
+              }
+            }
           }
         }
       ]
@@ -611,7 +912,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Total del proyecto: suma de todas sus líneas según los filtros aplicados. Ordenado de mayor a menor monto por proyecto.'"
+                  "Value": "'Cada proyecto aparece una sola vez. Haz clic en un proyecto para ver su total en el recuadro amarillo de la izquierda. Ordenado de mayor a menor monto.'"
                 }
               }
             },
